@@ -1,4 +1,5 @@
 ﻿using SylverInk.Mvvm;
+using System.Globalization;
 using System.Text;
 using System.Windows.Markup;
 
@@ -21,11 +22,24 @@ internal sealed partial class XamlConverter : ITextConverter
         if (string.IsNullOrWhiteSpace(text))
             return new();
 
-        var escaped = ImageTagRegex().Replace(text.Replace("{}{", "{"), string.Empty);
+        var images = new List<string>();
+
+        string stripped = Base64RunRegex().Replace(text, match =>
+        {
+            images.Add(match.Groups[1].Value);
+            return $"<Run Tag=\"base64\">{images.Count - 1}</Run>";
+        });
+
+        stripped = Base64BlockRegex().Replace(stripped, match =>
+        {
+            images.Add(match.Groups[1].Value);
+            return $"<Paragraph Tag=\"base64\">{images.Count - 1}</Paragraph>";
+        });
+
+        var escaped = ImageTagRegex().Replace(stripped.Replace("{}{", "{"), string.Empty);
 
         if (!escaped.StartsWith("<FlowDocument", StringComparison.OrdinalIgnoreCase))
             escaped = $"{FlowDocumentOpening}{escaped}";
-
         if (!escaped.EndsWith(FlowDocumentClosing, StringComparison.OrdinalIgnoreCase))
             escaped = $"{escaped}{FlowDocumentClosing}";
 
@@ -40,43 +54,39 @@ internal sealed partial class XamlConverter : ITextConverter
                 continue;
             }
 
-            if (pointer.GetAdjacentElement(LogicalDirection.Forward) is Paragraph paragraph
-                && paragraph.Tag is "base64")
+            var element = pointer.GetAdjacentElement(LogicalDirection.Forward);
+
+            if (element is Run run && run.Tag is "base64")
             {
-                // Block image, preserved for legacy compatibility.
-                while (string.IsNullOrEmpty(pointer.GetTextInRun(LogicalDirection.Forward)))
-                    pointer = pointer.GetNextContextPosition(LogicalDirection.Forward);
-
-                InlineUIContainer imageContainer = new(ImageContainer.FromBase64(pointer.GetTextInRun(LogicalDirection.Forward)));
-                paragraph.Inlines.Clear();
-                paragraph.Inlines.Add(imageContainer);
-                paragraph.Tag = string.Empty;
-
-                while (pointer.GetPointerContext(LogicalDirection.Forward) != TextPointerContext.ElementStart)
+                if (int.TryParse(run.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int index)
+                    && index >= 0 && index < images.Count)
+                {
+                    var container = new InlineUIContainer(ImageContainer.FromBase64(images[index]));
+                    pointer.Paragraph.Inlines.InsertAfter(run, container);
+                    pointer.Paragraph.Inlines.Remove(run);
                     pointer = pointer.GetNextContextPosition(LogicalDirection.Backward);
-
-                pointer = pointer.GetNextContextPosition(LogicalDirection.Backward) ?? document.ContentStart;
+                }
             }
-            else if (pointer.GetAdjacentElement(LogicalDirection.Forward) is Run run
-                && run.Tag is "base64")
+            else if (element is Paragraph paragraph && paragraph.Tag is "base64")
             {
-                // Inline image.
-                while (string.IsNullOrEmpty(pointer.GetTextInRun(LogicalDirection.Forward)))
-                    pointer = pointer.GetNextContextPosition(LogicalDirection.Forward);
-
-                InlineUIContainer imageContainer = new(ImageContainer.FromBase64(pointer.GetTextInRun(LogicalDirection.Forward)));
-                pointer.Paragraph.Inlines.Add(imageContainer);
-                pointer.Paragraph.Inlines.Remove(run);
-
-                while (pointer.GetPointerContext(LogicalDirection.Forward) != TextPointerContext.ElementStart)
+                // Block-level legacy form.
+                if (paragraph.Inlines.FirstInline is Run r
+                    && int.TryParse(r.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int index)
+                    && index >= 0 && index < images.Count)
+                {
+                    var container = new InlineUIContainer(ImageContainer.FromBase64(images[index]));
+                    paragraph.Inlines.Clear();
+                    paragraph.Inlines.Add(container);
+                    paragraph.Tag = string.Empty;
                     pointer = pointer.GetNextContextPosition(LogicalDirection.Backward);
-
-                pointer = pointer.GetNextContextPosition(LogicalDirection.Backward) ?? document.ContentStart;
+                }
             }
 
             pointer = pointer.GetNextContextPosition(LogicalDirection.Forward);
         }
 
+        // ImageContainers now own the decoded bytes; let the base64 strings go.
+        images.Clear();
         return document;
     }
 
@@ -113,6 +123,12 @@ internal sealed partial class XamlConverter : ITextConverter
     }
 
     private string ToXamlFromPlaintext(string text) => Save(TextConverter.Parse(text, TextFormat.Plaintext));
+
+    [GeneratedRegex(@"<Run Tag=""base64"">([^<]*)</Run>", RegexOptions.Singleline)]
+    private static partial Regex Base64RunRegex();
+
+    [GeneratedRegex(@"<Paragraph Tag=""base64"">(.*?)</Paragraph>", RegexOptions.Singleline)]
+    private static partial Regex Base64BlockRegex();
 
     [GeneratedRegex(@"<Image.*?>.*?</Image>")]
     private static partial Regex ImageTagRegex();
