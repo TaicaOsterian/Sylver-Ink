@@ -649,8 +649,6 @@ public sealed partial class NoteRecord
     {
         var limit = Math.Min(oldVersion.Length, newVersion.Length);
         uint StartIndex = 0;
-        int ReplacementLength = -1;
-        string Substring = string.Empty;
 
         for (int i = 0; i < limit; i++)
         {
@@ -661,26 +659,24 @@ public sealed partial class NoteRecord
         }
 
         if (StartIndex == 0)
-            return (StartIndex, ReplacementLength, newVersion);
+            return (StartIndex, -1, newVersion);
 
         int i1 = oldVersion.Length - 1;
         int i2 = newVersion.Length - 1;
 
-        while (i1 > StartIndex && oldVersion[i1].Equals(newVersion[i2]))
+        while (i1 >= StartIndex &&
+               i2 >= StartIndex &&
+               oldVersion[i1].Equals(newVersion[i2]))
         {
             i1--;
             i2--;
         }
 
-        if (i1 > StartIndex)
-            ReplacementLength = (int)(i1 - StartIndex + 1);
-        else if (i1 == StartIndex)
-            ReplacementLength = 0;
+        int ReplacementLength = i1 >= StartIndex
+            ? i1 - (int)StartIndex + 1
+            : 0;
 
-        if (ReplacementLength == -1)
-            Substring = newVersion[(int)StartIndex..];
-        else if (i1 != i2)
-            Substring = newVersion[(int)StartIndex..(i2 + 1)];
+        string Substring = newVersion[(int)StartIndex..(i2 + 1)];
 
         return (StartIndex, ReplacementLength, Substring);
     }

@@ -59,13 +59,17 @@ internal sealed class Database : IDisposable
         {
             if (!string.IsNullOrWhiteSpace(lockDir))
                 Directory.CreateDirectory(lockDir);
+
+            Controller.Autosave(lockFile, cts);
         }
         catch (Exception e)
         {
             App.LogException(e);
         }
-
-        Controller.Autosave(lockFile, cts);
+        finally
+        {
+            GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
+        }
     }
 
     internal static async Task Create(string dbFile)
@@ -488,24 +492,28 @@ internal sealed class Database : IDisposable
         {
             if (!string.IsNullOrWhiteSpace(targetDir))
                 Directory.CreateDirectory(targetDir);
+
+            if (DBFile.Equals(targetFile, SystemStringComparison))
+                MakeBackup(true);
+
+            if (!Controller.Open($"{targetFile}", true))
+                return;
+
+            Controller.SerializeRecords();
+
+            FileUtils.Erase(GetLockFile(targetFile));
+
+            if (targetFile.Contains(Subfolders[Subfolder.Databases]))
+                File.WriteAllText(Path.Join(targetDir, "uuid.dat"), UUID.ToString());
         }
         catch (Exception e)
         {
             App.LogException(e);
         }
-
-        if (DBFile.Equals(targetFile, SystemStringComparison))
-            MakeBackup(true);
-
-        if (!Controller.Open($"{targetFile}", true))
-            return;
-
-        Controller.SerializeRecords();
-
-        FileUtils.Erase(GetLockFile(targetFile));
-
-        if (targetFile.Contains(Subfolders[Subfolder.Databases]))
-            File.WriteAllText(Path.Join(targetDir, "uuid.dat"), UUID.ToString());
+        finally
+        {
+            GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
+        }
     }
 
     internal byte[]? SerializeRecords(bool inMemory = false) => Controller.SerializeRecords(inMemory);

@@ -11,7 +11,6 @@ namespace SylverInk.Mvvm;
 [ValueSerializer(typeof(ImageContainerValueSerializer))]
 public sealed class ImageContainer : Image, IDisposable
 {
-    private string? _cachedBase64;
     private readonly List<BitmapSource> _compositedFrames = [];
     private long _currentDelay;
     private readonly DispatcherTimer _delayTimer;
@@ -354,9 +353,10 @@ public sealed class ImageContainer : Image, IDisposable
         _ => BitmapDecoder.Create(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad),
     };
 
-    private static ImageContainer Decode(Stream stream, string? format = null)
+    private static ImageContainer Decode(Stream stream, string? format = null) => Decode(ReadAllBytes(stream), format);
+
+    private static ImageContainer Decode(byte[] originalBytes, string? format = null)
     {
-        var originalBytes = ReadAllBytes(stream);
         var container = new ImageContainer { OriginalBytes = originalBytes };
 
         if (originalBytes.Length == 0)
@@ -371,7 +371,7 @@ public sealed class ImageContainer : Image, IDisposable
 
         using (var probeStream = new MemoryStream(originalBytes, writable: false))
         {
-            var probe = BitmapDecoder.Create(probeStream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            var probe = BitmapDecoder.Create(probeStream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
 
             mime = !string.IsNullOrWhiteSpace(format) ? format! : probe.CodecInfo.MimeTypes.Split(',')[0];
             animated = probe.CodecInfo.SupportsAnimation && probe.Frames.Count > 1;
@@ -557,26 +557,24 @@ public sealed class ImageContainer : Image, IDisposable
 
     internal static ImageContainer FromBase64(string data)
     {
+        var decoded = BitmapUtils.DecodeBase64(data);
+        return FromBytes(decoded.Bytes, decoded.Format);
+    }
+
+    internal static ImageContainer FromBytes(byte[] bytes, string? format = null)
+    {
         try
         {
-            var dataID = string.Empty;
-            if (data.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
-            {
-                dataID = data[..10];
-                if (dataID.EndsWith(';'))
-                    dataID = dataID[..^1];
-                data = data[dataID.Length..];
-                if (data.StartsWith(";base64,", StringComparison.OrdinalIgnoreCase))
-                    data = data[8..];
-            }
-
-            using MemoryStream stream = new(Convert.FromBase64String(data));
-            return Decode(stream, dataID);
+            return Decode(bytes, format);
         }
         catch (Exception ex)
         {
             App.LogException(ex);
             return new();
+        }
+        finally
+        {
+            GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
         }
     }
 
@@ -597,6 +595,10 @@ public sealed class ImageContainer : Image, IDisposable
             App.LogException(ex);
             return container;
         }
+        finally
+        {
+            GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
+        }
     }
 
     internal static ImageContainer FromStream(Stream stream)
@@ -609,6 +611,10 @@ public sealed class ImageContainer : Image, IDisposable
         {
             App.LogException(ex);
             return new();
+        }
+        finally
+        {
+            GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
         }
     }
 
@@ -693,7 +699,7 @@ public sealed class ImageContainer : Image, IDisposable
         return mem.ToArray();
     }
 
-    internal string ToBase64() => _cachedBase64 ??= $"{Format};base64,{Convert.ToBase64String(ToByteArray())}";
+    internal string ToBase64() => $"{Format};base64,{Convert.ToBase64String(ToByteArray())}";
 
     internal byte[] ToByteArray(string? exportFormat = null)
     {
@@ -703,7 +709,6 @@ public sealed class ImageContainer : Image, IDisposable
             return _originalBytes;
 
         exportFormat ??= _format;
-        _cachedBase64 = null;
 
         // Pasted images have no original bytes; use the frames we hold.
         List<BitmapFrame> frames = _rawFrames.Count > 0 ? _rawFrames : DecodeFullResolutionFrames();
@@ -726,7 +731,7 @@ public sealed class ImageContainer : Image, IDisposable
 
         using var buffer = new MemoryStream();
         encoder.Save(buffer);
-        byte[] result = buffer.ToArray();
+        _originalBytes = buffer.ToArray();
 
         if (encoder is GifBitmapEncoder)
         {
@@ -742,9 +747,9 @@ public sealed class ImageContainer : Image, IDisposable
             foreach (BitmapFrame frame in frames)
                 rawMetadata.Add(frame.Metadata as BitmapMetadata);
 
-            result = BitmapUtils.RewriteGif(result, timing, rawMetadata);
+            _originalBytes = BitmapUtils.RewriteGif(_originalBytes, timing, rawMetadata);
         }
 
-        return result;
+        return _originalBytes;
     }
 }

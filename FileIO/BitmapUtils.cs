@@ -5,6 +5,53 @@ namespace SylverInk.FileIO;
 
 internal static class BitmapUtils
 {
+    /// <summary>
+    /// Splits a "format;base64,payload" string (as emitted by
+    /// <see cref="ImageContainer.ToBase64"/>) into the MIME type and decoded bytes.
+    /// A bare base64 payload with no prefix is also accepted; <paramref name="Format"/>
+    /// will be empty in that case so the decoder can sniff it.
+    /// </summary>
+    internal static (byte[] Bytes, string Format) DecodeBase64(ReadOnlySpan<char> data)
+    {
+        try
+        {
+            var format = string.Empty;
+
+            if (data.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+            {
+                int semi = data.IndexOf(';');
+                int comma = semi >= 0 ? data.IndexOf(',') : -1;
+
+                if (semi < 0 || comma <= semi)
+                    return ([], string.Empty); // Malformed prefix; caller gets a blank container.
+
+                format = data[..semi].ToString();
+                data = data[(comma + 1)..];
+            }
+
+            // Exact sizing for the common case (no whitespace - ToBase64 never emits any).
+            // Whitespace only inflates Length, so this is a safe upper bound in all cases.
+            int exact = (data.Length / 4) * 3;
+            if (data.Length >= 1 && data[^1] == '=')
+                exact -= data.Length >= 2 && data[^2] == '=' ? 2 : 1;
+
+            var bytes = new byte[Math.Max(0, exact)];
+
+            if (!Convert.TryFromBase64Chars(data, bytes, out int written))
+                return ([], format);
+
+            if (written != bytes.Length)
+                Array.Resize(ref bytes, written); // Only fires if the input contained whitespace.
+
+            return (bytes, format);
+        }
+        catch (Exception ex)
+        {
+            App.LogException(ex);
+            return ([], string.Empty);
+        }
+    }
+
     private static int GetGlobalColorTableSize(byte[] gif)
     {
         byte packed = gif[10];
