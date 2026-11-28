@@ -1,6 +1,5 @@
 ﻿using SylverInk.Mvvm;
 using System.Windows.Controls.Primitives;
-using static SylverInk.Notes.DatabaseUtils;
 
 namespace SylverInk.XAML.Menus;
 
@@ -159,6 +158,6 @@ internal sealed class NetworkMenuViewModel : ViewModelBase
 
         codePopup.IsOpen = true;
         this.AddressCode = CurrentDatabase.Server.AddressCode ?? string.Empty;
-        codeBox.Text = AddressCode ?? NetworkUtils.LoopbackCode;
+        codeBox.Text = AddressCode ?? LoopbackCode;
     }
 }

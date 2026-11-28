@@ -2,7 +2,6 @@
 using SylverInk.Mvvm;
 using SylverInk.Mvvm.Events;
 using System.Globalization;
-using static SylverInk.Notes.DatabaseUtils;
 
 namespace SylverInk.XAML.Controls;
 
@@ -114,6 +113,9 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
             return;
         }
 
+        if (HistoricalDocument is null)
+            return;
+
         var blocks = new Block[HistoricalDocument.Blocks.Count];
 
         HistoricalDocument.Blocks.CopyTo(blocks, 0);
@@ -178,7 +180,7 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
 
     internal void EndSave()
     {
-        if (!Saving)
+        if (!Saving || Document is null)
             return;
 
         var newText = TextConverter.Save(Document, TextFormat.Xaml);
@@ -276,7 +278,7 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
         HistoricalDocument?.Blocks.Clear();
         HistoricalDocument = null;
         if (disposing)
-            base.Dispose();
+            Dispose();
         GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
         GC.WaitForPendingFinalizers();
     }

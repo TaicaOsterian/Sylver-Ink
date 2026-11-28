@@ -1,6 +1,5 @@
 ﻿using SylverInk.Mvvm;
 using SylverInk.XAML.Controls;
-using static SylverInk.Notes.DatabaseUtils;
 
 namespace SylverInk.XAML.ViewModels;
 
@@ -31,7 +30,7 @@ internal sealed class StickyNoteViewModel : NoteEditorViewModel
         if (Edited)
             SaveRecord();
 
-        Record?.DB?.Transmit(NetworkUtils.MessageType.RecordUnlock, Record?.UUID.ToString() ?? string.Empty);
+        Record?.DB?.Transmit(MessageType.RecordUnlock, Record?.UUID.ToString() ?? string.Empty);
         OpenQueries.RemoveAll(query => query.ViewModel.Record.Equals(Record));
     }
 

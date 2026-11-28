@@ -1,6 +1,5 @@
 ﻿using SylverInk.Mvvm;
 using System.Globalization;
-using static SylverInk.Notes.DatabaseUtils;
 
 namespace SylverInk.XAML.ViewModels;
 

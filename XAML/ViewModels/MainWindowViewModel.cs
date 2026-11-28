@@ -1,7 +1,5 @@
 ﻿using SylverInk.Mvvm;
 using SylverInk.XAML.Menus;
-using static SylverInk.Notes.DatabaseUtils;
-using static SylverInk.XAMLUtils.MainWindowUtils;
 
 namespace SylverInk.XAML.ViewModels;
 

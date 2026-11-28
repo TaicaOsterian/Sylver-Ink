@@ -17,7 +17,7 @@ public sealed partial class ImageView : Popout
     internal ImageView()
     {
         DataContext = new ImageViewViewModel();
-        base.Construct((ImageViewViewModel)DataContext);
+        Construct((ImageViewViewModel)DataContext);
         ViewModel.RequestClose += (_, _) => HandleClose();
         InitializeComponent();
     }

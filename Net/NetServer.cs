@@ -4,7 +4,6 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Sockets;
 using System.Threading;
-using static SylverInk.Net.NetworkUtils;
 
 namespace SylverInk.Net;
 

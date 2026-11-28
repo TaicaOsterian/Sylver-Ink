@@ -12,7 +12,7 @@ public sealed partial class StickyNote : Popout
     internal StickyNote()
     {
         DataContext = new StickyNoteViewModel();
-        base.Construct((StickyNoteViewModel)DataContext);
+        Construct((StickyNoteViewModel)DataContext);
         ViewModel.ForceClose += (_, _) => HandleClose(true);
         ViewModel.RequestClose += (_, _) => HandleClose();
         InitializeComponent();
@@ -46,9 +46,9 @@ public sealed partial class StickyNote : Popout
     {
         ViewModel.TextChanged();
 
-        var caret = RichTextBoxUtils.GetDocumentCaret(NoteBox.Document);
+        var caret = GetDocumentCaret(NoteBox.Document);
         if (caret != 0)
-            RichTextBoxUtils.SetDocumentCaret(NoteBox, caret); // Raise the event and let it fully go through once the document's parent reference is set.
+            SetDocumentCaret(NoteBox, caret); // Raise the event and let it fully go through once the document's parent reference is set.
     }
 
     internal void RequestClose(NoteRecord? source = null)
@@ -72,7 +72,7 @@ public sealed partial class StickyNote : Popout
 
     internal void RequestUnlock(NoteRecord record) => ViewModel.RequestUnlock(record);
 
-    private void RichTextBox_Pasting(object? sender, DataObjectPastingEventArgs e) => RichTextBoxUtils.HandlePaste(sender, e);
+    private void RichTextBox_Pasting(object? sender, DataObjectPastingEventArgs e) => HandlePaste(sender, e);
 
     protected override void WindowLoaded(object? sender, RoutedEventArgs e)
     {

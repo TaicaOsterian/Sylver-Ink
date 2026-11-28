@@ -7,7 +7,7 @@ public sealed partial class Trim : Window
 {
     internal TrimViewModel ViewModel => (TrimViewModel)DataContext;
 
-    public Trim()
+    internal Trim()
     {
         DataContext = new TrimViewModel();
         ViewModel.RequestClose += (_, _) => Close();

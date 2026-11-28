@@ -1,11 +1,8 @@
 ﻿using SylverInk.FileIO;
-using SylverInk.Interop;
 using SylverInk.XAML.Controls;
 using System.Globalization;
 using System.Text;
 using System.Threading;
-using static SylverInk.FileIO.FileUtils;
-using static SylverInk.Notes.DatabaseUtils;
 
 namespace SylverInk.Notes;
 
@@ -103,7 +100,7 @@ internal sealed class Database : IDisposable
             if (entry.Length > 0)
                 outBuffer.AddRange(Encoding.UTF8.GetBytes(entry.ToString()));
 
-            Transmit(NetworkUtils.MessageType.RecordAdd, [.. outBuffer]);
+            Transmit(MessageType.RecordAdd, [.. outBuffer]);
         }
 
         RefreshRecentNotes();
@@ -123,7 +120,7 @@ internal sealed class Database : IDisposable
             if (entry.Length > 0)
                 outBuffer.AddRange(Encoding.UTF8.GetBytes(entry.ToString()));
 
-            Transmit(NetworkUtils.MessageType.RecordAdd, [.. outBuffer]);
+            Transmit(MessageType.RecordAdd, [.. outBuffer]);
         }
 
         RefreshRecentNotes();
@@ -146,7 +143,7 @@ internal sealed class Database : IDisposable
         if (newVersion.Length > 0)
             outBuffer.AddRange(Encoding.UTF8.GetBytes(newVersion));
 
-        Transmit(NetworkUtils.MessageType.TextInsert, [.. outBuffer]);
+        Transmit(MessageType.TextInsert, [.. outBuffer]);
     }
 
     internal void CreateRevision(NoteRecord record, string newVersion, bool local = true) => CreateRevision(record.UUID, newVersion, local);
@@ -156,7 +153,7 @@ internal sealed class Database : IDisposable
         Controller.DeleteRecord(uuid);
 
         if (local)
-            Transmit(NetworkUtils.MessageType.RecordRemove, uuid.ToString());
+            Transmit(MessageType.RecordRemove, uuid.ToString());
     }
 
     internal void DeleteRecord(NoteRecord record, bool local = true) => DeleteRecord(record.UUID, local);
@@ -363,7 +360,7 @@ internal sealed class Database : IDisposable
 
         if (local)
         {
-            Transmit(NetworkUtils.MessageType.RecordLock, uuid.ToString());
+            Transmit(MessageType.RecordLock, uuid.ToString());
             return;
         }
 
@@ -553,7 +550,7 @@ internal sealed class Database : IDisposable
     {
         if (local)
         {
-            Transmit(NetworkUtils.MessageType.RecordUnlock, uuid.ToString());
+            Transmit(MessageType.RecordUnlock, uuid.ToString());
             return;
         }
 

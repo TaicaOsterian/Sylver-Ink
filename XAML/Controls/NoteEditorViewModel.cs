@@ -162,13 +162,10 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
 
     private async void Autosave()
     {
-        if (!FinishedLoading)
+        if (!FinishedLoading || !Edited || Autosaving)
             return;
 
-        if (Autosaving)
-            return;
-
-        if (!Edited)
+        if (Document is null)
             return;
 
         try
@@ -213,10 +210,7 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
 
     internal void CancelAutosave()
     {
-        if (!FinishedLoading)
-            return;
-
-        if (!Autosaving)
+        if (!FinishedLoading || !Autosaving)
             return;
 
         try
@@ -269,7 +263,7 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         else
         {
             LastChange = Record.GetLastChange();
-            Record.DB?.Transmit(NetworkUtils.MessageType.RecordUnlock, Record.UUID.ToString());
+            Record.DB?.Transmit(MessageType.RecordUnlock, Record.UUID.ToString());
         }
 
         Document = Record.GetDocument() ?? new();
@@ -292,7 +286,11 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
     internal virtual void Deconstruct()
     {
         CancelAutosave();
-        RichTextBoxUtils.SetDocumentCaret(Document, CaretPosition.DocumentStart.GetOffsetToPosition(CaretPosition));
+
+        if (Document is null)
+            return;
+
+        SetDocumentCaret(Document, CaretPosition.DocumentStart.GetOffsetToPosition(CaretPosition));
     }
 
     protected virtual void Dispose(bool disposing)
@@ -348,7 +346,7 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
 
     internal void SaveRecord()
     {
-        if (Record is null)
+        if (Record is null || Document is null)
             return;
 
         EraseAutosave();

@@ -2,8 +2,6 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Threading;
-using static SylverInk.FileIO.FileUtils;
-using static SylverInk.Notes.DatabaseUtils;
 
 namespace SylverInk.Notes;
 
@@ -297,6 +295,7 @@ internal sealed partial class NoteController : IDisposable
 
     internal void InitializeRecords(bool newDatabase = true)
     {
+        DelayVisualUpdates = true;
         while (OpenQueries.Count > 0)
             OpenQueries[^1].RequestClose();
 
@@ -304,6 +303,7 @@ internal sealed partial class NoteController : IDisposable
             Records.Clear();
 
         DeserializeRecords();
+        DelayVisualUpdates = false;
     }
 
     internal void MakeBackup()

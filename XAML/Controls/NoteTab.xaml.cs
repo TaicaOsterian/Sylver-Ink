@@ -59,9 +59,9 @@ public sealed partial class NoteTab : UserControl
         ViewModel.TextChanged();
         UpdateTextColorButton();
 
-        var caret = RichTextBoxUtils.GetDocumentCaret(NoteBox.Document);
+        var caret = GetDocumentCaret(NoteBox.Document);
         if (caret != 0)
-            RichTextBoxUtils.SetDocumentCaret(NoteBox, caret); // Raise the event and let it fully go through once the document's parent reference is set.
+            SetDocumentCaret(NoteBox, caret); // Raise the event and let it fully go through once the document's parent reference is set.
     }
 
     private void NoteBox_SelectionChanged(object sender, RoutedEventArgs e) => UpdateTextColorButton();
@@ -91,11 +91,11 @@ public sealed partial class NoteTab : UserControl
         e.Handled = true;
     }
 
-    private void RefreshRequested(object? sender, DocumentRefreshEventArgs e) => RichTextBoxUtils.SetAtomicBlocks(NoteBox, e.NewBlocks);
+    private void RefreshRequested(object? sender, DocumentRefreshEventArgs e) => SetAtomicBlocks(NoteBox, e.NewBlocks);
 
     internal void RequestUnlock(NoteRecord record) => ViewModel.RequestUnlock(record);
 
-    private void RichTextBox_Pasting(object? sender, DataObjectPastingEventArgs e) => RichTextBoxUtils.HandlePaste(sender, e);
+    private void RichTextBox_Pasting(object? sender, DataObjectPastingEventArgs e) => HandlePaste(sender, e);
 
     private void SelectColor(object? sender, RoutedEventArgs e)
     {

@@ -1,5 +1,4 @@
-﻿using SylverInk.FileIO;
-using SylverInk.Mvvm;
+﻿using SylverInk.Mvvm;
 using System.Globalization;
 using System.Text;
 using System.Windows.Markup;
@@ -27,14 +26,14 @@ internal sealed partial class XamlConverter : ITextConverter
 
         string stripped = Base64RunRegex().Replace(text, match =>
         {
-            var (bytes, format) = BitmapUtils.DecodeBase64(match.Groups[1].ValueSpan);
+            var (bytes, format) = DecodeBase64(match.Groups[1].ValueSpan);
             images.Add((bytes, format));
             return $"<Run Tag=\"base64\">{images.Count - 1}</Run>";
         });
 
         stripped = Base64BlockRegex().Replace(stripped, match =>
         {
-            var (bytes, format) = BitmapUtils.DecodeBase64(match.Groups[1].ValueSpan);
+            var (bytes, format) = DecodeBase64(match.Groups[1].ValueSpan);
             images.Add((bytes, format));
             return $"<Paragraph Tag=\"base64\">{images.Count - 1}</Paragraph>";
         });

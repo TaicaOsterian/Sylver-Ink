@@ -1,9 +1,6 @@
-﻿using SylverInk.FileIO;
-using SylverInk.Mvvm;
+﻿using SylverInk.Mvvm;
 using System.Globalization;
 using System.Text;
-using static SylverInk.Notes.DatabaseUtils;
-using static SylverInk.XAMLUtils.MainWindowUtils;
 
 namespace SylverInk.XAML.ViewModels;
 
@@ -481,7 +478,7 @@ internal sealed class ImportViewModel : ViewModelBase
 
     private async Task OpenFileAsync()
     {
-        string file = FileUtils.DialogFileSelect(outgoing: false, filterIndex: 3);
+        string file = DialogFileSelect(outgoing: false, filterIndex: 3);
         if (string.IsNullOrEmpty(file))
             return;
 

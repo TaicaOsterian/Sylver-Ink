@@ -1,6 +1,4 @@
-﻿using static SylverInk.Notes.DatabaseUtils;
-
-namespace SylverInk.XAML;
+﻿namespace SylverInk.XAML;
 
 /// <summary>
 /// Interaction logic for Search.xaml

@@ -1,6 +1,5 @@
 ﻿using System.Globalization;
 using System.Text;
-using static SylverInk.FileIO.FileUtils;
 
 namespace SylverInk.FileIO;
 
@@ -329,7 +328,7 @@ internal sealed class Serializer : IDisposable
         if (!_isOpen)
             return null;
 
-        int nextSize = DatabaseFormat > 12 ? (int)ReadUInt16() : (int)ReadUInt32();
+        int nextSize = DatabaseFormat > 12 ? ReadUInt16() : (int)ReadUInt32();
         if (nextSize == 0)
             return null;
 

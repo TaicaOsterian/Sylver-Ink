@@ -1,9 +1,6 @@
 ﻿using Microsoft.Win32;
 using SylverInk.XAML;
 using System.Threading;
-using static SylverInk.FileIO.FileUtils;
-using static SylverInk.Notes.DatabaseUtils;
-using static SylverInk.XAMLUtils.MainWindowUtils;
 
 namespace SylverInk;
 

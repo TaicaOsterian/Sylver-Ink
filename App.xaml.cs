@@ -1,6 +1,4 @@
 ﻿using Microsoft.Win32;
-using SylverInk.FileIO;
-using SylverInk.Interop;
 using System.Globalization;
 using System.Text;
 using System.Windows.Markup;
@@ -46,7 +44,7 @@ public sealed partial class App : Application
 
             var sbOut = sb.ToString();
             Debug.WriteLine(sbOut);
-            File.AppendAllText(FileUtils.ErrorFile, sbOut);
+            File.AppendAllText(ErrorFile, sbOut);
         }
         catch
         {
@@ -71,9 +69,9 @@ public sealed partial class App : Application
 
         try
         {
-            File.Create(FileUtils.SessionFile);
+            File.Create(SessionFile);
             Settings.Save();
-            await DatabaseUtils.AutosaveDatabases();
+            await AutosaveDatabases();
         }
         catch (Exception ex)
         {

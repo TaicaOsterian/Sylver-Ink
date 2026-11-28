@@ -1,6 +1,5 @@
 ﻿using Microsoft.Win32;
 using System.Globalization;
-using static SylverInk.Notes.DatabaseUtils;
 
 namespace SylverInk.FileIO;
 

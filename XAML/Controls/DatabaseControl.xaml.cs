@@ -1,6 +1,4 @@
-﻿using static SylverInk.Notes.DatabaseUtils;
-
-namespace SylverInk.XAML.Controls;
+﻿namespace SylverInk.XAML.Controls;
 
 /// <summary>
 /// Interaction logic for DatabaseControl.xaml

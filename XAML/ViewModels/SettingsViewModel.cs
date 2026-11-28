@@ -1,8 +1,6 @@
-﻿using SylverInk.Interop;
-using SylverInk.Mvvm;
+﻿using SylverInk.Mvvm;
 using SylverInk.Visuals;
 using System.Globalization;
-using static SylverInk.XAMLUtils.MainWindowUtils;
 
 namespace SylverInk.XAML.ViewModels;
 

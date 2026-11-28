@@ -1,7 +1,5 @@
 ﻿using SylverInk.Mvvm;
 using System.Globalization;
-using static SylverInk.FileIO.FileUtils;
-using static SylverInk.Notes.DatabaseUtils;
 
 namespace SylverInk.XAML.Menus;
 

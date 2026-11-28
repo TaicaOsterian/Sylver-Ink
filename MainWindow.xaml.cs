@@ -1,10 +1,6 @@
-﻿using SylverInk.Interop;
-using SylverInk.Visuals;
+﻿using SylverInk.Visuals;
 using SylverInk.XAML.Controls;
 using System.ComponentModel;
-using static SylverInk.FileIO.FileUtils;
-using static SylverInk.Notes.DatabaseUtils;
-using static SylverInk.Visuals.VisualUtils;
 
 namespace SylverInk;
 

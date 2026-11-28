@@ -1,21 +1,23 @@
 ﻿using SylverInk.FileIO;
-using SylverInk.Interop;
 using System.Globalization;
 using System.Threading;
-using static SylverInk.Notes.DatabaseUtils;
 using static SylverInk.Text.FlowDocumentUtils;
-using static SylverInk.XAMLUtils.MainWindowUtils;
 
 namespace SylverInk.Notes;
 
-internal struct NoteRevision(long created = -1, bool isAutosave = false, int length = -1, uint startIndex = 0, string? substring = null, Guid? uuid = null)
+internal struct NoteRevision()
 {
-    internal long Created { get; set; } = created;
-    internal bool IsAutosave { get; set; } = isAutosave;
-    internal int Length { get; set; } = length;
-    internal uint StartIndex { get; set; } = startIndex;
-    internal string? Substring { get; set; } = substring;
-    internal Guid Uuid { get; set; } = uuid ?? MakeUUID(UUIDType.Revision);
+    internal long Created;
+    internal StringDiff Diff;
+    internal bool IsAutosave;
+    internal Guid Uuid;
+}
+
+internal struct StringDiff()
+{
+    internal uint StartIndex;
+    internal string? Substring;
+    internal int ReplacementLength;
 }
 
 public sealed partial class NoteRecord
@@ -28,6 +30,7 @@ public sealed partial class NoteRecord
     private DateTime LastChangeObject = DateTime.UtcNow;
     private string LastQuery = string.Empty;
     private bool LatestDirty = true;
+    private bool PreviewDirty = true;
     private readonly LinkedStack<NoteRevision> Revisions = [];
     private readonly List<string> Tags = [];
     private bool TagsDirty = true;
@@ -62,7 +65,7 @@ public sealed partial class NoteRecord
     {
         get
         {
-            if (_cachedPreview is not null && !LatestDirty)
+            if (_cachedPreview is not null && !PreviewDirty)
                 return _cachedPreview;
 
             // Never parse the Base64 payload just for a preview string.
@@ -75,6 +78,8 @@ public sealed partial class NoteRecord
 
             while (p.Contains("  "))
                 p = p.Replace("  ", " ");
+
+            PreviewDirty = false;
 
             return _cachedPreview = string.IsNullOrEmpty(p) ? Strings.EmptyNote! : p;
         }
@@ -140,6 +145,7 @@ public sealed partial class NoteRecord
 
         Revisions.Push(revision);
         LatestDirty = true;
+        PreviewDirty = true;
         TagsDirty = true;
     }
 
@@ -163,15 +169,11 @@ public sealed partial class NoteRecord
         if (NewVersion.Equals(Current, StringComparison.Ordinal))
             return;
 
-        var (StartIndex, ReplacementLength, Substring) = StringDiff(Current, NewVersion);
-
         Add(new()
         {
             Created = DateTime.UtcNow.ToBinary(),
+            Diff = StringDiff(Current, NewVersion),
             IsAutosave = Autosave,
-            Length = ReplacementLength,
-            StartIndex = StartIndex,
-            Substring = Substring,
             Uuid = MakeUUID(UUIDType.Revision)
         });
 
@@ -188,6 +190,7 @@ public sealed partial class NoteRecord
         Initial = string.Empty;
         LastChange = DateTime.UtcNow.ToBinary();
         LatestDirty = true;
+        PreviewDirty = true;
         Revisions.Clear();
         TagsDirty = true;
 
@@ -201,6 +204,7 @@ public sealed partial class NoteRecord
         LastChange = GetNumRevisions() == 0 ? Created : Revisions.Peek().Created;
         LastChangeObject = DateTime.FromBinary(LastChange);
         LatestDirty = true;
+        PreviewDirty = true;
 
         RefreshRecentNotes();
     }
@@ -246,12 +250,12 @@ public sealed partial class NoteRecord
                 _revision.IsAutosave = (flags & 1) == 1;
             }
 
-            _revision.StartIndex = serializer?.ReadUInt32() ?? 0;
+            _revision.Diff.StartIndex = serializer?.ReadUInt32() ?? 0;
 
             if (serializer?.DatabaseFormat >= 17)
-                _revision.Length = serializer.ReadInt32() ?? -1;
+                _revision.Diff.ReplacementLength = serializer.ReadInt32() ?? -1;
 
-            _revision.Substring = serializer?.ReadString();
+            _revision.Diff.Substring = serializer?.ReadString();
 
             Add(_revision);
         }
@@ -316,12 +320,12 @@ public sealed partial class NoteRecord
                 serializer?.WriteByte(flags);
             }
 
-            serializer?.WriteUInt32(revision.StartIndex);
+            serializer?.WriteUInt32(revision.Diff.StartIndex);
 
             if (serializer?.DatabaseFormat >= 17)
-                serializer?.WriteInt32(revision.Length);
+                serializer?.WriteInt32(revision.Diff.ReplacementLength);
 
-            serializer?.WriteString(revision.Substring);
+            serializer?.WriteString(revision.Diff.Substring);
         }
     }
 
@@ -343,6 +347,9 @@ public sealed partial class NoteRecord
     {
         while (IsAutosaveRevision())
             DeleteRevision();
+
+        LatestDirty = true;
+        PreviewDirty = true;
     }
 
     private int ExtractTags()
@@ -486,7 +493,8 @@ public sealed partial class NoteRecord
         Created = LastChange;
         Initial = text;
         Latest = text;
-        LatestDirty = false;
+        LatestDirty = true;
+        PreviewDirty = false;
         TagsDirty = true;
     }
 
@@ -510,7 +518,7 @@ public sealed partial class NoteRecord
         for (int i = 0; i < Revisions.Count() - Math.Min(backsteps, Revisions.Count()); i++)
         {
             var revision = Revisions.Seek(i);
-            var (start, len, sub) = (revision.StartIndex, revision.Length, revision.Substring ?? string.Empty);
+            var (start, len, sub) = (revision.Diff.StartIndex, revision.Diff.ReplacementLength, revision.Diff.Substring ?? string.Empty);
             int len0 = (int)Math.Min(start, (uint)final.Length);
             int tailStart = (int)Math.Min(len0 + (uint)Math.Max(len, 0), (uint)final.Length);
             final = final[..len0] + sub + final[tailStart..];
@@ -535,14 +543,10 @@ public sealed partial class NoteRecord
             var RString = Substrings[i];
             var ToCompare = i == 0 ? Initial ?? string.Empty : Substrings[i - 1];
 
-            var (StartIndex, ReplacementLength, Substring) = StringDiff(RString, ToCompare);
-
             Add(new NoteRevision()
             {
                 Created = Created,
-                Length = ReplacementLength,
-                StartIndex = StartIndex,
-                Substring = Substring,
+                Diff = StringDiff(RString, ToCompare),
                 Uuid = MakeUUID(UUIDType.Revision)
             });
         }
@@ -582,10 +586,10 @@ public sealed partial class NoteRecord
                 _revision.IsAutosave = (flags & 1) == 1;
             }
 
-            _revision.StartIndex = serializer?.ReadUInt32() ?? 0;
+            _revision.Diff.StartIndex = serializer?.ReadUInt32() ?? 0;
             if (serializer?.DatabaseFormat >= 17)
-                _revision.Length = serializer?.ReadInt32() ?? -1;
-            _revision.Substring = serializer?.ReadString();
+                _revision.Diff.ReplacementLength = serializer?.ReadInt32() ?? -1;
+            _revision.Diff.Substring = serializer?.ReadString();
 
             Add(_revision);
         }
@@ -636,16 +640,16 @@ public sealed partial class NoteRecord
                 serializer?.WriteByte(flags);
             }
 
-            serializer?.WriteUInt32(revision.StartIndex);
+            serializer?.WriteUInt32(revision.Diff.StartIndex);
 
             if (serializer?.DatabaseFormat >= 17)
-                serializer?.WriteInt32(revision.Length);
+                serializer?.WriteInt32(revision.Diff.ReplacementLength);
 
-            serializer?.WriteString(revision.Substring);
+            serializer?.WriteString(revision.Diff.Substring);
         }
     }
 
-    private static (uint, int, string) StringDiff(string oldVersion, string newVersion)
+    private static StringDiff StringDiff(string oldVersion, string newVersion)
     {
         var limit = Math.Min(oldVersion.Length, newVersion.Length);
         uint StartIndex = 0;
@@ -659,26 +663,30 @@ public sealed partial class NoteRecord
         }
 
         if (StartIndex == 0)
-            return (StartIndex, -1, newVersion);
+        {
+            return new()
+            {
+                ReplacementLength = -1,
+                StartIndex = StartIndex,
+                Substring = newVersion,
+            };
+        }
 
         int i1 = oldVersion.Length - 1;
         int i2 = newVersion.Length - 1;
 
-        while (i1 >= StartIndex &&
-               i2 >= StartIndex &&
-               oldVersion[i1].Equals(newVersion[i2]))
+        while (i1 >= StartIndex && i2 >= StartIndex && oldVersion[i1].Equals(newVersion[i2]))
         {
             i1--;
             i2--;
         }
 
-        int ReplacementLength = i1 >= StartIndex
-            ? i1 - (int)StartIndex + 1
-            : 0;
-
-        string Substring = newVersion[(int)StartIndex..(i2 + 1)];
-
-        return (StartIndex, ReplacementLength, Substring);
+        return new()
+        {
+            ReplacementLength = i1 >= StartIndex ? i1 - (int)StartIndex + 1 : 0,
+            StartIndex = StartIndex,
+            Substring = newVersion[(int)StartIndex..(i2 + 1)],
+        };
     }
 
     private void TargetPlaintext()
@@ -699,6 +707,7 @@ public sealed partial class NoteRecord
         Revisions.Clear();
         Initial = ParsedInitial;
         LatestDirty = true;
+        PreviewDirty = true;
 
         ReconstructRevisions(CreatedTags, ReconstructedSubstrings);
     }
@@ -721,6 +730,7 @@ public sealed partial class NoteRecord
         Revisions.Clear();
         Initial = ParsedInitial;
         LatestDirty = true;
+        PreviewDirty = true;
 
         ReconstructRevisions(CreatedTags, ReconstructedSubstrings);
     }

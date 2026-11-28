@@ -1,6 +1,4 @@
-﻿using static SylverInk.Visuals.VisualUtils;
-
-namespace SylverInk.Visuals;
+﻿namespace SylverInk.Visuals;
 
 internal static class Themes
 {

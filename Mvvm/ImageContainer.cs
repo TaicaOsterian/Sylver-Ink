@@ -1,6 +1,4 @@
-﻿using SylverInk.FileIO;
-using SylverInk.Interop;
-using SylverInk.XAML;
+﻿using SylverInk.XAML;
 using System.ComponentModel;
 using System.Windows.Markup;
 using System.Windows.Media.Imaging;
@@ -53,10 +51,7 @@ public sealed class ImageContainer : Image, IDisposable
     internal string Format
     {
         get => _format;
-        private set
-        {
-            _format = value;
-        }
+        private set => _format = value;
     }
 
     /// <summary>
@@ -139,8 +134,8 @@ public sealed class ImageContainer : Image, IDisposable
             return;
 
         BitmapMetadata? firstMeta = decoder.Frames[0].Metadata as BitmapMetadata;
-        int screenWidth = BitmapUtils.GetQuery(firstMeta, "/logscrdesc/Width", (ushort)decoder.Frames[0].PixelWidth);
-        int screenHeight = BitmapUtils.GetQuery(firstMeta, "/logscrdesc/Height", (ushort)decoder.Frames[0].PixelHeight);
+        int screenWidth = GetQuery(firstMeta, "/logscrdesc/Width", (ushort)decoder.Frames[0].PixelWidth);
+        int screenHeight = GetQuery(firstMeta, "/logscrdesc/Height", (ushort)decoder.Frames[0].PixelHeight);
         if (screenWidth <= 0)
             screenWidth = decoder.Frames[0].PixelWidth;
         if (screenHeight <= 0)
@@ -149,13 +144,13 @@ public sealed class ImageContainer : Image, IDisposable
         for (int i = 0; i < decoder.Frames.Count; i++)
         {
             var metadata = decoder.Frames[i].Metadata as BitmapMetadata;
-            int left = BitmapUtils.GetQuery<ushort>(metadata, "/imgdesc/Left", 0);
-            int top = BitmapUtils.GetQuery<ushort>(metadata, "/imgdesc/Top", 0);
+            int left = GetQuery<ushort>(metadata, "/imgdesc/Left", 0);
+            int top = GetQuery<ushort>(metadata, "/imgdesc/Top", 0);
             screenWidth = Math.Max(screenWidth, left + decoder.Frames[i].PixelWidth);
             screenHeight = Math.Max(screenHeight, top + decoder.Frames[i].PixelHeight);
         }
 
-        byte bgIndex = BitmapUtils.GetQuery<byte>(firstMeta, "/logscrdesc/BackgroundColorIndex", 0);
+        byte bgIndex = GetQuery<byte>(firstMeta, "/logscrdesc/BackgroundColorIndex", 0);
 
         int largestDim = Math.Max(screenWidth, screenHeight);
         double scale = largestDim > _maxCompositeDimension ? (double)_maxCompositeDimension / largestDim : 1.0;
@@ -178,13 +173,13 @@ public sealed class ImageContainer : Image, IDisposable
             var frame = decoder.Frames[i];
             var metadata = frame.Metadata as BitmapMetadata;
 
-            int left = BitmapUtils.GetQuery<ushort>(metadata, "/imgdesc/Left", 0);
-            int top = BitmapUtils.GetQuery<ushort>(metadata, "/imgdesc/Top", 0);
-            byte disposal = BitmapUtils.GetQuery<byte>(metadata, "/grctlext/Disposal", 0);
+            int left = GetQuery<ushort>(metadata, "/imgdesc/Left", 0);
+            int top = GetQuery<ushort>(metadata, "/imgdesc/Top", 0);
+            byte disposal = GetQuery<byte>(metadata, "/grctlext/Disposal", 0);
             if (disposal == 0)
                 disposal = 1;
-            bool hasTransparency = BitmapUtils.GetQuery(metadata, "/grctlext/TransparencyFlag", false);
-            byte transparentIndex = BitmapUtils.GetQuery<byte>(metadata, "/grctlext/TransparentColorIndex", 0);
+            bool hasTransparency = GetQuery(metadata, "/grctlext/TransparencyFlag", false);
+            byte transparentIndex = GetQuery<byte>(metadata, "/grctlext/TransparentColorIndex", 0);
 
             BitmapPalette? palette = frame.Palette;
             Color bgColor = hasTransparency && palette != null && bgIndex < palette.Colors.Count
@@ -300,7 +295,7 @@ public sealed class ImageContainer : Image, IDisposable
                 }
             }
 
-            CompositedFrames.Add(BitmapUtils.Snapshot(canvas));
+            CompositedFrames.Add(Snapshot(canvas));
 
             // Disposal semantics (region recomputed in canvas space).
             switch (disposal)
@@ -413,7 +408,7 @@ public sealed class ImageContainer : Image, IDisposable
             }
 
             if (container.CompositedFrames.Count == 0)
-                container.CompositedFrames.Add(BitmapUtils.Snapshot(decoder.Frames[0])); // Fallback for non-animated images.
+                container.CompositedFrames.Add(Snapshot(decoder.Frames[0])); // Fallback for non-animated images.
         }
 
         container.Init(mime);
@@ -557,7 +552,7 @@ public sealed class ImageContainer : Image, IDisposable
 
     internal static ImageContainer FromBase64(string data)
     {
-        var decoded = BitmapUtils.DecodeBase64(data);
+        var decoded = DecodeBase64(data);
         return FromBytes(decoded.Bytes, decoded.Format);
     }
 
@@ -584,7 +579,7 @@ public sealed class ImageContainer : Image, IDisposable
 
         try
         {
-            var frame = BitmapFrame.Create(BitmapUtils.Snapshot(source));
+            var frame = BitmapFrame.Create(Snapshot(source));
             container.RawFrames.Add(frame);
             container.CompositedFrames.Add(frame);
             container.Init();
@@ -747,7 +742,7 @@ public sealed class ImageContainer : Image, IDisposable
             foreach (BitmapFrame frame in frames)
                 rawMetadata.Add(frame.Metadata as BitmapMetadata);
 
-            _originalBytes = BitmapUtils.RewriteGif(_originalBytes, timing, rawMetadata);
+            _originalBytes = RewriteGif(_originalBytes, timing, rawMetadata);
         }
 
         return _originalBytes;

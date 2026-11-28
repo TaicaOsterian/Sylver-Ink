@@ -1,5 +1,4 @@
 ﻿using SylverInk.FileIO;
-using SylverInk.Interop;
 using SylverInk.Mvvm;
 using SylverInk.Visuals;
 using SylverInk.XAML;
@@ -7,10 +6,6 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using static SylverInk.FileIO.FileUtils;
-using static SylverInk.Notes.DatabaseUtils;
-using static SylverInk.Visuals.VisualUtils;
-using static SylverInk.XAMLUtils.MainWindowUtils;
 
 namespace SylverInk;
 
@@ -30,7 +25,7 @@ internal readonly ref struct ContextFreeze
         _context.HighContrastAssist = false;
     }
 
-    internal void Dispose() => _context.HighContrastAssist = _highContrastAssist;
+    public void Dispose() => _context.HighContrastAssist = _highContrastAssist;
 }
 
 public sealed class ContextSettings : ViewModelBase
@@ -65,8 +60,8 @@ public sealed class ContextSettings : ViewModelBase
     private bool _promptForUpdate = true;
     private bool _queryAllDatabases;
     private IReadOnlyList<NoteRecord> _recentNotes = [];
-    private bool _StickyNotesOnTop = true;
-    private bool _StickyNotesInTaskbar;
+    private bool _stickyNotesOnTop = true;
+    private bool _stickyNotesInTaskbar;
     private Theme _selectedTheme = Themes.Default;
     private bool _snapStickyNotes = true;
 
@@ -342,6 +337,7 @@ public sealed class ContextSettings : ViewModelBase
             OnPropertyChanged();
         }
     }
+
     public bool QueryAllDatabases
     {
         get => _queryAllDatabases;
@@ -351,7 +347,9 @@ public sealed class ContextSettings : ViewModelBase
             OnPropertyChanged();
         }
     }
+
     public ObservableCollection<PathItem> RecentDatabases { get; } = [];
+
     public IReadOnlyList<NoteRecord> RecentNotes
     {
         get => _recentNotes;
@@ -361,26 +359,30 @@ public sealed class ContextSettings : ViewModelBase
             OnPropertyChanged();
         }
     }
+
     public ObservableCollection<NoteRecord> SearchResults { get; } = [];
+
     public bool StickyNotesOnTop
     {
-        get => _StickyNotesOnTop;
+        get => _stickyNotesOnTop;
         set
         {
-            _StickyNotesOnTop = value;
+            _stickyNotesOnTop = value;
             StickyNotesInTaskbar = !value;
             OnPropertyChanged();
         }
     }
+
     public bool StickyNotesInTaskbar
     {
-        get => _StickyNotesInTaskbar;
+        get => _stickyNotesInTaskbar;
         set
         {
-            _StickyNotesInTaskbar = value;
+            _stickyNotesInTaskbar = value;
             OnPropertyChanged();
         }
     }
+
     public Theme SelectedTheme
     {
         get => _selectedTheme;
@@ -392,7 +394,9 @@ public sealed class ContextSettings : ViewModelBase
             SwitchTheme(value);
         }
     }
+
     public double SmallFontSize => MainFontSize - 1.0;
+
     public bool SnapStickyNotes
     {
         get => _snapStickyNotes;
@@ -403,6 +407,7 @@ public sealed class ContextSettings : ViewModelBase
         }
     }
     public List<Theme> ThemeCollection { get; } = [];
+
     public string VersionString { get; } = $"v. {Assembly.GetExecutingAssembly().GetName().Version?.ToString(3)} © Taica, {GetBuildYear(Assembly.GetExecutingAssembly())}";
 
     private static int GetBuildYear(Assembly assembly)

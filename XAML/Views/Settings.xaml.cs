@@ -1,5 +1,4 @@
 ﻿using System.ComponentModel;
-using static SylverInk.XAMLUtils.MainWindowUtils;
 
 namespace SylverInk.XAML;
 
@@ -70,6 +69,6 @@ public sealed partial class Settings : Window
         var tag = new EnumConverter(typeof(DisplayType)).ConvertFromString((string?)item?.Tag ?? "Content") as DisplayType?;
         RibbonTabContent = tag ?? DisplayType.Content;
 
-        DatabaseUtils.UpdateRibbonTabs();
+        UpdateRibbonTabs();
     }
 }
