@@ -250,7 +250,7 @@ public sealed partial class NoteRecord
                 _revision.IsAutosave = (flags & 1) == 1;
             }
 
-            _revision.Diff.StartIndex = serializer?.ReadUInt32() ?? 0;
+            _revision.Diff.StartIndex = serializer?.ReadUInt32(true) ?? 0;
 
             if (serializer?.DatabaseFormat >= 17)
                 _revision.Diff.ReplacementLength = serializer.ReadInt32() ?? -1;
@@ -320,7 +320,7 @@ public sealed partial class NoteRecord
                 serializer?.WriteByte(flags);
             }
 
-            serializer?.WriteUInt32(revision.Diff.StartIndex);
+            serializer?.WriteUInt32(revision.Diff.StartIndex, true);
 
             if (serializer?.DatabaseFormat >= 17)
                 serializer?.WriteInt32(revision.Diff.ReplacementLength);
@@ -586,7 +586,7 @@ public sealed partial class NoteRecord
                 _revision.IsAutosave = (flags & 1) == 1;
             }
 
-            _revision.Diff.StartIndex = serializer?.ReadUInt32() ?? 0;
+            _revision.Diff.StartIndex = serializer?.ReadUInt32(true) ?? 0;
             if (serializer?.DatabaseFormat >= 17)
                 _revision.Diff.ReplacementLength = serializer?.ReadInt32() ?? -1;
             _revision.Diff.Substring = serializer?.ReadString();
@@ -640,7 +640,7 @@ public sealed partial class NoteRecord
                 serializer?.WriteByte(flags);
             }
 
-            serializer?.WriteUInt32(revision.Diff.StartIndex);
+            serializer?.WriteUInt32(revision.Diff.StartIndex, true);
 
             if (serializer?.DatabaseFormat >= 17)
                 serializer?.WriteInt32(revision.Diff.ReplacementLength);

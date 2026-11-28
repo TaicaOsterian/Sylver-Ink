@@ -37,7 +37,7 @@ internal sealed class Serializer : IDisposable
         _isOpen = true;
         _writing = true;
 
-        Flags = 1; // Use LZW
+        Flags = 1; // UseLZW
 
         WriteHeader((byte)HighestSIDBFormat);
     }
@@ -280,14 +280,14 @@ internal sealed class Serializer : IDisposable
         int read = ReadFully(_fileStream!, _buffer, 0, 5);
         if (read < 5)
         {
-            DatabaseFormat = byte.MaxValue;
+            DatabaseFormat = (byte)HighestSIDBFormat;
             return;
         }
 
         string header = Encoding.UTF8.GetString(_buffer);
         if (!header.StartsWith("SYL ", StringComparison.Ordinal))
         {
-            DatabaseFormat = byte.MaxValue;
+            DatabaseFormat = (byte)HighestSIDBFormat;
             return;
         }
 
@@ -398,13 +398,21 @@ internal sealed class Serializer : IDisposable
         return (ushort)((data[0] << 8) + data[1]);
     }
 
-    internal uint ReadUInt32()
+    private uint ReadUInt32()
     {
         var data = ReadBytes(4);
         return (uint)((data[0] << 24)
         + (data[1] << 16)
         + (data[2] << 8)
         + data[3]);
+    }
+
+    internal uint ReadUInt32(bool constrained) // For legacy compatibility, decode a length-defined constant similar to a string.
+    {
+        if (!constrained)
+            return ReadUInt32();
+
+        return (uint?)ReadInt32() ?? 0;
     }
 
     internal void WriteByte(byte data)
@@ -512,5 +520,16 @@ internal sealed class Serializer : IDisposable
         (byte)(data & 0xFF)
     ]);
 
-    internal void WriteUInt32(uint data) => WriteBytes(data.ToByteArray());
+    private void WriteUInt32(uint data) => WriteBytes(data.ToByteArray());
+
+    internal void WriteUInt32(uint data, bool constrained) // For legacy compatibility, encode a length-defined constant similar to a string.
+    {
+        if (!constrained)
+        {
+            WriteUInt32(data);
+            return;
+        }
+
+        WriteInt32((int)data);
+    }
 }
