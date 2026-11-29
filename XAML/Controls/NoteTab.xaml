@@ -559,7 +559,8 @@
             </Border>
         </Popup>
 
-        <RichTextBox utils:RichTextBoxUtils.BoundCaret="{Binding CaretPosition, Mode=TwoWay}"
+        <RichTextBox utils:RichTextBoxUtils.AcceptFileDrop="True"
+                     utils:RichTextBoxUtils.BoundCaret="{Binding CaretPosition, Mode=TwoWay}"
                      DataObject.Pasting="RichTextBox_Pasting"
                      utils:RichTextBoxUtils.Document="{Binding Document, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                      Focusable="{Binding IsLive}"

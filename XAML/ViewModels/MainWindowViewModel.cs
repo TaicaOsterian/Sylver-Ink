@@ -37,7 +37,17 @@ internal sealed class MainWindowViewModel : ViewModelBase
         var records = CurrentDatabase.Sort(RecentEntriesSortMode);
         var result = new List<NoteRecord>(target);
         for (int i = 0; i < target; i++)
-            result.Add(records[i]);
+        {
+            try
+            {
+                result.Add(records[i]);
+            }
+            catch (IndexOutOfRangeException)
+            {
+                // Very rarely, a race can occur between here and the target being assigned.
+                break;
+            }
+        }
 
         return result;
     }

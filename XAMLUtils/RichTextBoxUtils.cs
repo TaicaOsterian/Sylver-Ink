@@ -1,7 +1,5 @@
 ﻿using SylverInk.Mvvm;
-using SylverInk.Visuals;
 using System.Windows.Controls.Primitives;
-using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
 namespace SylverInk.XAMLUtils;
@@ -12,7 +10,18 @@ namespace SylverInk.XAMLUtils;
 internal static class RichTextBoxUtils
 {
     private static RichTextBox? _cachedRTB;
+    internal static readonly HashSet<string> ImageFileExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".bmp", ".gif", ".jpeg", ".jpg", ".png", ".tif", ".tiff",
+    };
     private static bool _refreshQueued;
+
+    internal static readonly DependencyProperty AcceptFileDropProperty =
+        DependencyProperty.RegisterAttached(
+            "AcceptFileDrop",
+            typeof(bool),
+            typeof(RichTextBoxUtils),
+            new PropertyMetadata(false, OnAcceptFileDropChanged));
 
     internal static readonly DependencyProperty AtomicBlocksProperty =
         DependencyProperty.RegisterAttached(
@@ -49,6 +58,8 @@ internal static class RichTextBoxUtils
             typeof(RichTextBoxUtils),
             new PropertyMetadata(false, OnObserveCaretChanged));
 
+    internal static bool GetAcceptFileDrop(DependencyObject source) => (bool)source.GetValue(AcceptFileDropProperty);
+
     internal static IEnumerable<Block> GetAtomicBlocks(DependencyObject element) => (IEnumerable<Block>)element.GetValue(AtomicBlocksProperty);
 
     internal static TextPointer GetBoundCaret(DependencyObject source) => (TextPointer)source.GetValue(BoundCaretProperty);
@@ -59,37 +70,12 @@ internal static class RichTextBoxUtils
 
     internal static bool GetObserveCaret(DependencyObject source) => (bool)source.GetValue(ObserveCaretProperty);
 
-    internal static void HandlePaste(object? sender, DataObjectPastingEventArgs e)
+    private static bool HasImageFile(IDataObject data)
     {
-        if (sender is not RichTextBox rtb)
-            return;
+        if (data.GetData(DataFormats.FileDrop) is not string[] files)
+            return false;
 
-        if (!e.DataObject.GetDataPresent(DataFormats.Bitmap))
-            return;
-
-        e.CancelCommand();
-
-        try
-        {
-            var src = e.DataObject.GetData(DataFormats.Bitmap, true);
-
-            ImageContainer? img = src switch
-            {
-                _ when src is BitmapSource bitmap => ImageContainer.FromSource(bitmap),
-                _ when src is MemoryStream stream => ImageContainer.FromStream(stream),
-                _ => null,
-            };
-
-            if (img is null)
-                return;
-
-            InsertImage(rtb, img);
-            rtb.Focus();
-        }
-        catch (Exception ex)
-        {
-            App.LogException(ex);
-        }
+        return files.Any(f => ImageFileExtensions.Contains(Path.GetExtension(f)));
     }
 
     internal static void InsertImage(RichTextBox rtb, ImageContainer img)
@@ -120,6 +106,23 @@ internal static class RichTextBoxUtils
         }
 
         rtb.CaretPosition = container.ElementEnd;
+    }
+
+    private static void OnAcceptFileDropChanged(DependencyObject source, DependencyPropertyChangedEventArgs e)
+    {
+        if (source is not RichTextBox rtb)
+            return;
+
+        if ((bool)e.NewValue)
+        {
+            rtb.PreviewDragOver += RichTextBox_PreviewDragOver;
+            rtb.PreviewDrop += RichTextBox_PreviewDrop;
+        }
+        else
+        {
+            rtb.PreviewDragOver -= RichTextBox_PreviewDragOver;
+            rtb.PreviewDrop -= RichTextBox_PreviewDrop;
+        }
     }
 
     private static void OnAtomicBlocksChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -234,7 +237,7 @@ internal static class RichTextBoxUtils
         {
             RefreshToolbarStates(_cachedRTB);
             _refreshQueued = false;
-        }), DispatcherPriority.Background); // This could be concurrent, but the background priority reduces resource frontloading and is worth the extra line of code.
+        }), DispatcherPriority.Background); // This could be concurrent, but the background priority reduces resource frontloading.
     }
 
     /// <summary>
@@ -265,7 +268,7 @@ internal static class RichTextBoxUtils
             pointer = LogicalTreeHelper.GetParent(pointer) ?? (pointer as FrameworkElement)?.Parent;
         }
 
-        foreach (var button in VisualUtils.FindVisualChildren<ToggleButton>(window))
+        foreach (var button in FindVisualChildren<ToggleButton>(window))
         {
             if (button.CommandTarget != rtb)
                 continue;
@@ -288,6 +291,51 @@ internal static class RichTextBoxUtils
         }
     }
 
+    private static void RichTextBox_PreviewDragOver(object sender, DragEventArgs e)
+    {
+        if (sender is not RichTextBox rtb)
+            return;
+
+        if (!HasImageFile(e.Data))
+            return;
+
+        var pt = e.GetPosition(rtb);
+        if (rtb.GetPositionFromPoint(pt, true) is TextPointer dropPos)
+            rtb.CaretPosition = dropPos;
+
+        e.Effects = DragDropEffects.Copy;
+        e.Handled = true;
+    }
+
+    private static void RichTextBox_PreviewDrop(object sender, DragEventArgs e)
+    {
+        if (sender is not RichTextBox rtb)
+            return;
+
+        if (!HasImageFile(e.Data))
+            return;
+
+        string[] files = (string[])e.Data.GetData(DataFormats.FileDrop);
+
+        foreach (var file in files)
+        {
+            if (!ImageFileExtensions.Contains(Path.GetExtension(file)))
+                continue;
+
+            try
+            {
+                InsertImage(rtb, ImageContainer.Load(file));
+            }
+            catch (Exception ex)
+            {
+                App.LogException(ex);
+            }
+        }
+
+        e.Handled = true;
+        rtb.Focus();
+    }
+
     private static void RichTextBox_SelectionChanged(object sender, RoutedEventArgs e)
     {
         if (sender is not RichTextBox rtb)
@@ -301,6 +349,8 @@ internal static class RichTextBoxUtils
         SetBoundCaret(rtb, rtb.CaretPosition);
         RefreshToolbarStates(rtb);
     }
+
+    internal static void SetAcceptFileDrop(DependencyObject source, bool value) => source.SetValue(AcceptFileDropProperty, value);
 
     internal static void SetAtomicBlocks(DependencyObject element, IEnumerable<Block> value) => element.SetValue(AtomicBlocksProperty, value);
 

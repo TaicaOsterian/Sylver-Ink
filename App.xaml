@@ -489,6 +489,8 @@
             <Style TargetType="{x:Type RichTextBox}">
                 <Setter Property="AcceptsReturn"
                         Value="True" />
+                <Setter Property="AllowDrop"
+                        Value="True" />
                 <Setter Property="Background"
                         Value="{Binding AppSettings.ListBackground}" />
                 <Setter Property="BorderBrush"

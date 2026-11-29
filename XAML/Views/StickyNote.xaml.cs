@@ -1,4 +1,5 @@
 ﻿using SylverInk.Mvvm;
+using static SylverInk.Interop.ClipboardUtils;
 
 namespace SylverInk.XAML;
 
