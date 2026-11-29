@@ -69,12 +69,23 @@ public sealed partial class NoteTab : UserControl
 
     private void NoteTab_KeyDown(object sender, KeyEventArgs e)
     {
+        // Find
         if (e.Key == Key.F && (Keyboard.Modifiers & ModifierKeys.Control) != 0)
         {
             InternalSearchPopup.IsOpen = true;
             ISPText.Focus();
 
             e.Handled = true;
+            return;
+        }
+
+        // Save
+        if (e.Key == Key.S && (Keyboard.Modifiers & ModifierKeys.Control) != 0)
+        {
+            ViewModel.SaveRecord();
+
+            e.Handled = true;
+            return;
         }
     }
 

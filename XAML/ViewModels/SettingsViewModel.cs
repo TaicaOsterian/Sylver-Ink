@@ -108,6 +108,7 @@ internal sealed class SettingsViewModel : ViewModelBase
                 KeyID = HotKeyUtils.PreviousNoteHotKeyID,
                 Modifiers = ModifierKeys.Control | ModifierKeys.Shift
             };
+            CommonUtils.Settings.PromptOnUnsaved = true;
             RecentEntriesSortMode = SortType.ByChange;
             RibbonTabContent = DisplayType.Content;
             CommonUtils.Settings.StickyNotesOnTop = true;

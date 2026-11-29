@@ -80,4 +80,16 @@ public sealed partial class StickyNote : Popout
         Construct();
         base.WindowLoaded(sender, e);
     }
+
+    private void StickyNote_KeyDown(object sender, KeyEventArgs e)
+    {
+        // Save
+        if (e.Key == Key.S && (Keyboard.Modifiers & ModifierKeys.Control) != 0)
+        {
+            ViewModel.SaveRecord();
+
+            e.Handled = true;
+            return;
+        }
+    }
 }

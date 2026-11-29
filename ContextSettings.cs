@@ -58,6 +58,7 @@ public sealed class ContextSettings : ViewModelBase
         Modifiers = ModifierKeys.Control | ModifierKeys.Shift
     };
     private bool _promptForUpdate = true;
+    private bool _promptOnUnsaved = true;
     private bool _queryAllDatabases;
     private IReadOnlyList<NoteRecord> _recentNotes = [];
     private bool _stickyNotesOnTop = true;
@@ -170,6 +171,7 @@ public sealed class ContextSettings : ViewModelBase
             OnPropertyChanged();
         }
     }
+
     public Brush? ListBackground
     {
         get => _listBackground;
@@ -186,6 +188,7 @@ public sealed class ContextSettings : ViewModelBase
             OnPropertyChanged(null);
         }
     }
+
     public Brush? ListForeground
     {
         get => _listForeground;
@@ -202,6 +205,7 @@ public sealed class ContextSettings : ViewModelBase
             OnPropertyChanged(null);
         }
     }
+
     public FontFamily? MainFontFamily
     {
         get => _mainFontFamily;
@@ -213,6 +217,7 @@ public sealed class ContextSettings : ViewModelBase
             RefreshRecentNotes();
         }
     }
+
     public double MainFontSize
     {
         get => _mainFontSize;
@@ -223,6 +228,7 @@ public sealed class ContextSettings : ViewModelBase
             RefreshRecentNotes();
         }
     }
+
     public Typeface? MainTypeFace
     {
         get => _mainTypeFace;
@@ -233,6 +239,7 @@ public sealed class ContextSettings : ViewModelBase
             RefreshRecentNotes();
         }
     }
+
     public Brush? MenuBackground
     {
         get => _menuBackground;
@@ -249,6 +256,7 @@ public sealed class ContextSettings : ViewModelBase
             OnPropertyChanged(null);
         }
     }
+
     public Brush? MenuForeground
     {
         get => _menuForeground;
@@ -265,6 +273,7 @@ public sealed class ContextSettings : ViewModelBase
             OnPropertyChanged(null);
         }
     }
+
     public HotKey NewNoteHotKey
     {
         get => _newNoteHotKey;
@@ -279,6 +288,7 @@ public sealed class ContextSettings : ViewModelBase
             OnPropertyChanged();
         }
     }
+
     public double NoteClickthrough
     {
         get => _noteClickthrough;
@@ -289,6 +299,7 @@ public sealed class ContextSettings : ViewModelBase
             OnPropertyChanged();
         }
     }
+
     public double NoteClickthroughInverse
     {
         get => _noteClickthroughInverse;
@@ -298,6 +309,7 @@ public sealed class ContextSettings : ViewModelBase
             OnPropertyChanged();
         }
     }
+
     public double NoteTransparency
     {
         get => _noteTransparency;
@@ -314,6 +326,7 @@ public sealed class ContextSettings : ViewModelBase
             OnPropertyChanged();
         }
     }
+
     public HotKey PreviousNoteHotKey
     {
         get => _previousNoteHotKey;
@@ -328,12 +341,23 @@ public sealed class ContextSettings : ViewModelBase
             OnPropertyChanged();
         }
     }
+
     public bool PromptForUpdate
     {
         get => _promptForUpdate;
         set
         {
             _promptForUpdate = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool PromptOnUnsaved
+    {
+        get => _promptOnUnsaved;
+        set
+        {
+            _promptOnUnsaved = value;
             OnPropertyChanged();
         }
     }
@@ -682,6 +706,12 @@ public sealed class ContextSettings : ViewModelBase
 
                     PromptForUpdate = promptForUpdate;
                     break;
+                case "PromptOnUnsaved":
+                    if (!bool.TryParse(keyValue[1], out var promptOnUnsaved))
+                        promptOnUnsaved = true;
+
+                    PromptOnUnsaved = promptOnUnsaved;
+                    break;
                 case "QueryAllDatabases":
                     if (!bool.TryParse(keyValue[1], out var queryAllDatabases))
                         queryAllDatabases = false;
@@ -805,6 +835,7 @@ public sealed class ContextSettings : ViewModelBase
         $"NoteTransparency:{NoteTransparency.ToString(CultureInfo.InvariantCulture)}",
         $"PreviousNoteHotKey:{PreviousNoteHotKey.ToString(false)}",
         $"PromptForUpdate:{PromptForUpdate}",
+        $"PromptOnUnsaved:{PromptOnUnsaved}",
         $"QueryAllDatabases:{QueryAllDatabases}",
         $"RecentDatabases:{string.Join(';', RecentDatabases.Select(item => item.FullPath).Distinct()).Replace(DocumentsFolder, "?\\")}",
         $"RecentNotesSortMode:{((int)RecentEntriesSortMode).ToString(CultureInfo.InvariantCulture)}",

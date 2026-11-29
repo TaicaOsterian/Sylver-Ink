@@ -15,6 +15,7 @@
               Closed="Result_Closed"
               Deactivated="WindowDeactivated"
               Height="225"
+              KeyDown="StickyNote_KeyDown"
               Loaded="WindowLoaded"
               MinHeight="125"
               MinWidth="175"

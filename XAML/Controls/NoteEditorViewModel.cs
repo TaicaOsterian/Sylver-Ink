@@ -230,6 +230,14 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
 
     internal bool ConfirmExit()
     {
+        if (!CommonUtils.Settings.PromptOnUnsaved)
+        {
+            EraseAutosave();
+            SaveRecord();
+            RefreshRecentNotes();
+            return false;
+        }
+
         switch (MessageBox.Show(Strings.ExitMessage_SaveWork, Strings.Title_Notification, MessageBoxButton.YesNoCancel, MessageBoxImage.Information))
         {
             case MessageBoxResult.Cancel:
@@ -244,7 +252,6 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         }
 
         RefreshRecentNotes();
-
         return false;
     }
 
@@ -344,15 +351,19 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         IsEnabled = true;
     }
 
-    internal void SaveRecord()
+    internal string SaveRecord()
     {
         if (Record is null || Document is null)
-            return;
+            return string.Empty;
 
         EraseAutosave();
-        Record?.DB?.CreateRevision(Record, TextConverter.Save(Document, TextFormat.Xaml));
+        var newText = TextConverter.Save(Document, TextFormat.Xaml);
+        Record?.DB?.CreateRevision(Record, newText);
+        Edited = false;
         LastChange = Record?.GetLastChange();
         RefreshRecentNotes();
+
+        return newText;
     }
 
     internal void ScrollTo(int position) => FlowDocumentUtils.ScrollToPosition(Document, position);

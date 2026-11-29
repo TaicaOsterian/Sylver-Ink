@@ -478,6 +478,9 @@ Recuerda presionar Importar para finalizar tus cambios!</value>
   <data name="NoteLocked" xml:space="preserve">
     <value>Nota cerrada por otro usuario</value>
   </data>
+  <data name="NotePromptOnUnsaved" xml:space="preserve">
+    <value>Confirmar guardar una nota adhesiva cuando esté cerrado</value>
+  </data>
   <data name="NoteTransparency" xml:space="preserve">
     <value>Transparencia de nota</value>
   </data>

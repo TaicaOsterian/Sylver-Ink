@@ -504,6 +504,9 @@ Would you like to download and install it now?</value>
   <data name="NoteLocked" xml:space="preserve">
     <value>Note locked by another user</value>
   </data>
+  <data name="NotePromptOnUnsaved" xml:space="preserve">
+    <value>Prompt to save a sticky note when closed</value>
+  </data>
   <data name="NoteTransparency" xml:space="preserve">
     <value>Note transparency</value>
   </data>
