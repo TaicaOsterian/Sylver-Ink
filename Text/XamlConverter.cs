@@ -100,6 +100,9 @@ internal sealed partial class XamlConverter : ITextConverter
 
     public string Save(FlowDocument document)
     {
+        if (document is null)
+            return string.Empty;
+
         var sb = new StringBuilder();
 
         for (var block = document.Blocks.FirstBlock; block is not null; block = block.NextBlock)

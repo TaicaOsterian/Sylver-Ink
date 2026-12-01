@@ -160,7 +160,7 @@ internal sealed partial class NoteController : IDisposable
 
     internal void DeserializeRecords()
     {
-        if (_serializer is null)
+        if (_serializer is null || !_serializer.IsOpen)
             return;
 
         Format = _serializer?.DatabaseFormat ?? HighestSIDBFormat;

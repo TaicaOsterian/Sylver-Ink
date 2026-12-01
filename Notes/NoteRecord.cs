@@ -16,7 +16,7 @@ internal struct NoteRevision()
 internal struct StringDiff()
 {
     internal uint StartIndex;
-    internal string? Substring;
+    internal required string Substring;
     internal int ReplacementLength;
 }
 
@@ -255,7 +255,7 @@ public sealed partial class NoteRecord
             if (serializer?.DatabaseFormat >= 17)
                 _revision.Diff.ReplacementLength = serializer.ReadInt32() ?? -1;
 
-            _revision.Diff.Substring = serializer?.ReadString();
+            _revision.Diff.Substring = serializer?.ReadString() ?? string.Empty;
 
             Add(_revision);
         }
@@ -511,17 +511,23 @@ public sealed partial class NoteRecord
         // We don't use an unsigned int here because the number of upstream conversions would increase exponentially if we did.
         backsteps = Math.Max(backsteps, 0);
 
-        var final = Initial ?? string.Empty;
+        string final = Initial ?? string.Empty;
         if (!Revisions.Any())
             return final;
 
         for (int i = 0; i < Revisions.Count() - Math.Min(backsteps, Revisions.Count()); i++)
         {
             var revision = Revisions.Seek(i);
-            var (start, len, sub) = (revision.Diff.StartIndex, revision.Diff.ReplacementLength, revision.Diff.Substring ?? string.Empty);
-            int len0 = (int)Math.Min(start, (uint)final.Length);
-            int tailStart = (int)Math.Min(len0 + (uint)Math.Max(len, 0), (uint)final.Length);
-            final = final[..len0] + sub + final[tailStart..];
+            var diff = revision.Diff;
+            string newFinal = diff.Substring;
+
+            if (diff.StartIndex != 0)
+                newFinal = final[..(int)diff.StartIndex] + newFinal;
+
+            if (diff.ReplacementLength != -1)
+                newFinal += final[((int)diff.StartIndex + diff.ReplacementLength)..];
+
+            final = newFinal;
         }
 
         final ??= string.Empty;
@@ -589,7 +595,7 @@ public sealed partial class NoteRecord
             _revision.Diff.StartIndex = serializer?.ReadUInt32(true) ?? 0;
             if (serializer?.DatabaseFormat >= 17)
                 _revision.Diff.ReplacementLength = serializer?.ReadInt32() ?? -1;
-            _revision.Diff.Substring = serializer?.ReadString();
+            _revision.Diff.Substring = serializer?.ReadString() ?? string.Empty;
 
             Add(_revision);
         }
@@ -649,7 +655,7 @@ public sealed partial class NoteRecord
         }
     }
 
-    private static StringDiff StringDiff(string oldVersion, string newVersion)
+    private StringDiff StringDiff(string oldVersion, string newVersion)
     {
         var limit = Math.Min(oldVersion.Length, newVersion.Length);
         uint StartIndex = 0;
@@ -662,13 +668,13 @@ public sealed partial class NoteRecord
             StartIndex = (uint)i + 1U;
         }
 
-        if (StartIndex == 0)
+        if (StartIndex == 0 || DB?.Format < 17)
         {
             return new()
             {
                 ReplacementLength = -1,
                 StartIndex = StartIndex,
-                Substring = newVersion,
+                Substring = newVersion[(int)StartIndex..],
             };
         }
 

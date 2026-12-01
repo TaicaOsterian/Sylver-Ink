@@ -10,7 +10,6 @@ internal sealed class Serializer : IDisposable
 {
     private byte[] _buffer = [];
     private Stream? _fileStream;
-    private bool _isOpen;
     private readonly LZWState _lzw = new();
     private string _path = string.Empty;
     private string _pathTmp = string.Empty;
@@ -24,6 +23,7 @@ internal sealed class Serializer : IDisposable
     internal byte Flags { get; set; }
     internal bool Headless { get; private set; }
     internal bool Hidden { get; set; }
+    internal bool IsOpen { get; set; }
     internal bool UseLZW { get; private set; }
 
     /// <summary>
@@ -34,7 +34,7 @@ internal sealed class Serializer : IDisposable
         Close();
 
         _fileStream = new MemoryStream();
-        _isOpen = true;
+        IsOpen = true;
         _writing = true;
 
         Flags = 1; // UseLZW
@@ -60,7 +60,7 @@ internal sealed class Serializer : IDisposable
     /// </summary>
     internal void Close(bool testing = false, bool cancel = false)
     {
-        if (!_isOpen)
+        if (!IsOpen)
             return;
 
         try
@@ -73,7 +73,7 @@ internal sealed class Serializer : IDisposable
             App.LogException(e);
         }
 
-        _isOpen = false;
+        IsOpen = false;
 
         if (testing)
             return;
@@ -130,7 +130,7 @@ internal sealed class Serializer : IDisposable
         var _memoryStream = _fileStream as MemoryStream;
         _testBuffer = _memoryStream?.ToArray() ?? [];
         _fileStream = new MemoryStream(_testBuffer, false);
-        _isOpen = true;
+        IsOpen = true;
         _writing = false;
 
         ReadHeader();
@@ -179,7 +179,7 @@ internal sealed class Serializer : IDisposable
                 FileAccess.Read,
                 FileShare.ReadWrite | FileShare.Delete);
 
-            _isOpen = true;
+            IsOpen = true;
             _path = path;
             _writing = false;
 
@@ -208,7 +208,7 @@ internal sealed class Serializer : IDisposable
             _pathTmp = $"{_path}.tmp";
 
             _fileStream = string.IsNullOrWhiteSpace(_path) ? new MemoryStream() : new FileStream(_pathTmp, FileMode.Create, FileAccess.Write, FileShare.None, 4096);
-            _isOpen = true;
+            IsOpen = true;
             _writing = true;
 
             WriteHeader();
@@ -301,7 +301,7 @@ internal sealed class Serializer : IDisposable
 
     internal int? ReadInt32()
     {
-        if (!_isOpen)
+        if (!IsOpen)
             return null;
 
         int nextSize = (int)ReadUInt32();
@@ -325,7 +325,7 @@ internal sealed class Serializer : IDisposable
 
     internal long? ReadLong()
     {
-        if (!_isOpen)
+        if (!IsOpen)
             return null;
 
         int nextSize = DatabaseFormat > 12 ? ReadUInt16() : (int)ReadUInt32();
@@ -349,7 +349,7 @@ internal sealed class Serializer : IDisposable
 
     internal string? ReadShortString()
     {
-        if (!_isOpen)
+        if (!IsOpen)
             return null;
 
         if (DatabaseFormat < 13)
@@ -373,7 +373,7 @@ internal sealed class Serializer : IDisposable
 
     internal string? ReadString()
     {
-        if (!_isOpen)
+        if (!IsOpen)
             return null;
 
         int nextSize = (int)ReadUInt32();
@@ -466,7 +466,7 @@ internal sealed class Serializer : IDisposable
 
     internal void WriteInt32(int value)
     {
-        if (!_isOpen)
+        if (!IsOpen)
             return;
 
         _buffer = Encoding.UTF8.GetBytes(value.ToString(NumberFormatInfo.InvariantInfo));
@@ -476,7 +476,7 @@ internal sealed class Serializer : IDisposable
 
     internal void WriteLong(long value)
     {
-        if (!_isOpen)
+        if (!IsOpen)
             return;
 
         _buffer = Encoding.UTF8.GetBytes(value.ToString(NumberFormatInfo.InvariantInfo));
@@ -491,7 +491,7 @@ internal sealed class Serializer : IDisposable
 
     internal void WriteShortString(string? value)
     {
-        if (!_isOpen)
+        if (!IsOpen)
             return;
 
         if (DatabaseFormat < 13)
@@ -507,7 +507,7 @@ internal sealed class Serializer : IDisposable
 
     internal void WriteString(string? value)
     {
-        if (!_isOpen)
+        if (!IsOpen)
             return;
 
         _buffer = Encoding.UTF8.GetBytes(value ?? string.Empty);
