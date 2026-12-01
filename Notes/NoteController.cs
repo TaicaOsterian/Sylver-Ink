@@ -496,12 +496,13 @@ internal sealed partial class NoteController : IDisposable
         foreach (NoteRecord record in Records.Values)
             record.Serialize(_serializer);
 
+        byte[]? stream = null;
         if (inMemory)
-            return _serializer?.GetOutgoingStream();
+            stream = _serializer?.GetOutgoingStream();
 
         Changed = false;
         _serializer?.Close();
-        return null;
+        return stream;
     }
 
     internal List<NoteRecord> Sort(SortType type = SortType.ByIndex)
@@ -526,25 +527,28 @@ internal sealed partial class NoteController : IDisposable
 
         try
         {
+            string? _uuid = UUID.ToString();
             string? _name = Name;
             byte? _structure = Structure;
             int recordCount = 0;
 
             _serializer?.BeginCompressionTest();
 
+            _serializer?.WriteString(_uuid);
+            _serializer?.WriteString(_name);
+            _serializer?.WriteByte(_structure ??= 1);
             _serializer?.WriteInt32(Records.Count);
             foreach (NoteRecord record in Records.Values)
                 record.Serialize(_serializer);
-            _serializer?.WriteString(_name);
-            _serializer?.WriteByte(_structure ??= 1);
 
             _serializer?.EndCompressionTest();
 
+            _uuid = _serializer?.ReadString();
+            _name = _serializer?.ReadString();
+            _structure = _serializer?.ReadByte();
             recordCount = _serializer?.ReadInt32() ?? 0;
             for (int i = 0; i < recordCount; i++)
                 new NoteRecord().Deserialize(_serializer);
-            _serializer?.ReadString();
-            _structure = _serializer?.ReadByte();
         }
         catch (Exception e)
         {

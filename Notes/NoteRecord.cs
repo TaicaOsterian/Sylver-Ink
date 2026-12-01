@@ -15,9 +15,9 @@ internal struct NoteRevision()
 
 internal struct StringDiff()
 {
-    internal uint StartIndex;
+    internal uint StartIndex = 0;
     internal required string Substring;
-    internal int ReplacementLength;
+    internal int ReplacementLength = -1;
 }
 
 public sealed partial class NoteRecord
@@ -493,7 +493,7 @@ public sealed partial class NoteRecord
         Created = LastChange;
         Initial = text;
         Latest = text;
-        LatestDirty = true;
+        LatestDirty = false;
         PreviewDirty = false;
         TagsDirty = true;
     }
@@ -513,9 +513,13 @@ public sealed partial class NoteRecord
 
         string final = Initial ?? string.Empty;
         if (!Revisions.Any())
+        {
+            LatestDirty = false;
             return final;
+        }
 
-        for (int i = 0; i < Revisions.Count() - Math.Min(backsteps, Revisions.Count()); i++)
+        var count = Revisions.Count();
+        for (int i = 0; i < count - Math.Min(backsteps, count); i++)
         {
             var revision = Revisions.Seek(i);
             var diff = revision.Diff;
@@ -552,7 +556,7 @@ public sealed partial class NoteRecord
             Add(new NoteRevision()
             {
                 Created = Created,
-                Diff = StringDiff(RString, ToCompare),
+                Diff = StringDiff(ToCompare, RString),
                 Uuid = MakeUUID(UUIDType.Revision)
             });
         }
@@ -705,7 +709,7 @@ public sealed partial class NoteRecord
         for (int i = 0; i < RCount; i++)
         {
             var revision = Revisions.Seek(i);
-            var oldText = Reconstruct(i);
+            var oldText = Reconstruct(RCount - 1 - i);
             CreatedTags.Add(revision.Created);
             ReconstructedSubstrings.Add(TextConverter.Convert(oldText, TextFormat.Xaml, TextFormat.Plaintext));
         }
@@ -728,7 +732,7 @@ public sealed partial class NoteRecord
         for (int i = 0; i < RCount; i++)
         {
             var revision = Revisions.Seek(i);
-            var oldText = Reconstruct(i);
+            var oldText = Reconstruct(RCount - 1 - i);
             CreatedTags.Add(revision.Created);
             ReconstructedSubstrings.Add(TextConverter.Convert(oldText, TextFormat.Plaintext, TextFormat.Xaml));
         }

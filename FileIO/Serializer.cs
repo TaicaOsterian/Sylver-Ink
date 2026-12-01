@@ -441,25 +441,11 @@ internal sealed class Serializer : IDisposable
     private void WriteHeader(byte? testFormat = null)
     {
         var format = testFormat ?? DatabaseFormat;
-        _fileStream?.Write(Encoding.UTF8.GetBytes(
-            $"SYL {(char)(format)}"
-        ));
+        DatabaseFormat = format;
+        _fileStream?.Write(Encoding.UTF8.GetBytes($"SYL {(char)(format)}"));
 
         if (format > 14)
-        {
-            Flags = (byte)(
-                    //0 << 7 |
-                    //0 << 6 |
-                    //0 << 5 |
-                    //0 << 4 |
-                    //0 << 3 |
-                    //0 << 2 |
-                    //0 << 1 |
-                    (UseLZW ? 1 : 0) // << 0
-                );
-
             _fileStream?.Write([Flags]);
-        }
 
         HandleFormat();
     }
