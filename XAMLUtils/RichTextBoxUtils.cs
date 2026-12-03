@@ -1,5 +1,4 @@
-﻿using SylverInk.Mvvm;
-using System.Windows.Controls.Primitives;
+﻿using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 
 namespace SylverInk.XAMLUtils;

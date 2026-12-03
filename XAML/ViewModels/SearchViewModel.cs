@@ -1,5 +1,4 @@
-﻿using SylverInk.Mvvm;
-using System.Threading;
+﻿using System.Threading;
 using System.Windows.Data;
 
 namespace SylverInk.XAML.ViewModels;

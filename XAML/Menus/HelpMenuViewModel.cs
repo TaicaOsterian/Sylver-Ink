@@ -1,6 +1,4 @@
-﻿using SylverInk.Mvvm;
-
-namespace SylverInk.XAML.Menus;
+﻿namespace SylverInk.XAML.Menus;
 
 internal sealed class HelpMenuViewModel : ViewModelBase
 {
@@ -20,7 +18,7 @@ internal sealed class HelpMenuViewModel : ViewModelBase
         if (await UpdateHandler.CheckForUpdates(true))
             return;
 
-        ShowTooltip(UpdateHandler.GracefulExit ? Strings.NoUpdateAvailable! : Strings.FailedUpdateCheck!);
+        EventBus.Publish(new NotificationRequestedEvent(UpdateHandler.GracefulExit ? Strings.NoUpdateAvailable! : Strings.FailedUpdateCheck!));
     }
 
     private void MenuShowAbout(object? param)

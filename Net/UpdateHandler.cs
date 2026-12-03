@@ -98,7 +98,7 @@ internal static class UpdateHandler
         {
             App.LogException(e);
             if (notifyOnFail)
-                ShowTooltip(Strings.FailedUpdateCheck!);
+                EventBus.Publish(new NotificationRequestedEvent(Strings.FailedUpdateCheck!));
 
             GracefulExit = true;
             return true;
@@ -117,7 +117,7 @@ internal static class UpdateHandler
         {
             if (!notifyOnFail)
             {
-                ShowTooltip(Strings.OfferUpdateInHelp!);
+                EventBus.Publish(new NotificationRequestedEvent(Strings.OfferUpdateInHelp!));
                 CommonUtils.Settings.PromptForUpdate = false;
             }
 

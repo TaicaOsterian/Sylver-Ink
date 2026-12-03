@@ -18,6 +18,8 @@ public sealed partial class MainWindow : Window
         DataContext = new MainWindowViewModel();
         ViewModel.FileMenu.RequestSelectDatabase += SelectDatabaseTab;
         InitializeComponent();
+
+        EventBus.Subscribe<NotificationRequestedEvent>(e => ShowTooltip(e.Message));
     }
 
     private void Drag(object? sender, MouseButtonEventArgs e) => DragMove();
@@ -105,7 +107,7 @@ public sealed partial class MainWindow : Window
         CurrentDatabase = newDB;
         Settings.SearchResults.Clear();
         PushViewportMetrics();
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }
 
     protected override void OnClosed(EventArgs e)
@@ -222,7 +224,7 @@ public sealed partial class MainWindow : Window
                 continue;
 
             DatabasesPanel.SelectedItem = item;
-            RefreshRecentNotes();
+            EventBus.Publish(new NotesChangedEvent(db));
             break;
         }
     }

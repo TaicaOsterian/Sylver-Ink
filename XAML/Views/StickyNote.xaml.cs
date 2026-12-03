@@ -1,5 +1,4 @@
-﻿using SylverInk.Mvvm;
-using static SylverInk.Interop.ClipboardUtils;
+﻿using static SylverInk.Interop.ClipboardUtils;
 
 namespace SylverInk.XAML;
 
@@ -17,6 +16,8 @@ public sealed partial class StickyNote : Popout
         ViewModel.ForceClose += (_, _) => HandleClose(true);
         ViewModel.RequestClose += (_, _) => HandleClose();
         InitializeComponent();
+
+        EventBus.Subscribe<RecordClosedOrDeletedEvent>(OnRecordDeleted);
     }
 
     internal void Construct()
@@ -40,8 +41,11 @@ public sealed partial class StickyNote : Popout
             ViewModel.Dispose();
 
         OpenQueries.Remove(this);
+        EventBus.Unsubscribe<RecordClosedOrDeletedEvent>(OnRecordDeleted);
         Close();
     }
+
+    private void OnRecordDeleted(RecordClosedOrDeletedEvent e) => RequestClose(e.Record);
 
     private void ResultBlock_TextChanged(object? sender, TextChangedEventArgs e)
     {
@@ -75,12 +79,6 @@ public sealed partial class StickyNote : Popout
 
     private void RichTextBox_Pasting(object? sender, DataObjectPastingEventArgs e) => HandlePaste(sender, e);
 
-    protected override void WindowLoaded(object? sender, RoutedEventArgs e)
-    {
-        Construct();
-        base.WindowLoaded(sender, e);
-    }
-
     private void StickyNote_KeyDown(object sender, KeyEventArgs e)
     {
         // Save
@@ -91,5 +89,11 @@ public sealed partial class StickyNote : Popout
             e.Handled = true;
             return;
         }
+    }
+
+    protected override void WindowLoaded(object? sender, RoutedEventArgs e)
+    {
+        Construct();
+        base.WindowLoaded(sender, e);
     }
 }

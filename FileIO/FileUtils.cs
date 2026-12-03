@@ -63,7 +63,7 @@ internal static class FileUtils
         catch (Exception e)
         {
             App.LogException(e);
-            ShowTooltip(Strings.FailedDelete!);
+            EventBus.Publish(new NotificationRequestedEvent(Strings.FailedDelete!));
             return false;
         }
     }

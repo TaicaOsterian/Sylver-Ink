@@ -1,6 +1,6 @@
 ﻿using SylverInk.FileIO;
+using System.Collections.Concurrent;
 using System.Globalization;
-using System.Runtime.InteropServices;
 using System.Threading;
 
 namespace SylverInk.Notes;
@@ -34,7 +34,7 @@ internal sealed partial class NoteController : IDisposable
         new(SortType.ByCreation, new Comparison<NoteRecord>((_rev1, _rev2) => _rev2.GetCreatedObject().CompareTo(_rev1.GetCreatedObject()))),
         new(SortType.ByIndex, new Comparison<NoteRecord>((_rev1, _rev2) => _rev1.Index.CompareTo(_rev2.Index)))
         ]);
-    internal Dictionary<Guid, NoteRecord> Records { get; } = [];
+    internal ConcurrentDictionary<Guid, NoteRecord> Records { get; } = [];
     internal Guid UUID { get; set; } = MakeUUID(UUIDType.Database);
     internal Dictionary<string, double> WordPercentages { get; } = [];
 
@@ -72,9 +72,9 @@ internal sealed partial class NoteController : IDisposable
 
     private Guid AddRecord(NoteRecord record)
     {
-        Records.Add(record.UUID, record);
+        Records.TryAdd(record.UUID, record);
         IndicesDirty = true;
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(DB));
         return record.UUID;
     }
 
@@ -138,16 +138,8 @@ internal sealed partial class NoteController : IDisposable
 
     internal void DeleteRecord(Guid uuid)
     {
-        NoteRecord? record = GetRecord(uuid);
-        if (record is null)
+        if (!Records.TryRemove(uuid, out var record))
             return;
-
-        DB?.RemovePreviousNote(record);
-        RemoveRecordTab(record);
-        Records.Remove(uuid);
-
-        for (int i = OpenQueries.Count - 1; i > -1; i--)
-            OpenQueries[i].RequestClose(record);
 
         record.Delete();
 
@@ -155,7 +147,7 @@ internal sealed partial class NoteController : IDisposable
         IndicesDirty = true;
 
         PropagateIndices();
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(DB));
     }
 
     internal void DeserializeRecords()
@@ -243,7 +235,7 @@ internal sealed partial class NoteController : IDisposable
             DeleteRecord(record.UUID);
 
         IndicesDirty = true;
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(DB));
     }
 
     private static string FindBackup(string dbFile)
@@ -314,14 +306,14 @@ internal sealed partial class NoteController : IDisposable
 
         if (!_serializer?.OpenWrite(file) is true)
         {
-            ShowTooltip(string.Format(CultureInfo.CurrentCulture, CacheFailedBackup.Format, file));
+            EventBus.Publish(new NotificationRequestedEvent(string.Format(CultureInfo.CurrentCulture, CacheFailedBackup.Format, file)));
             return;
         }
 
         SerializeRecords();
         ReloadSerializer();
 
-        ShowTooltip(string.Format(CultureInfo.CurrentCulture, CacheBackupSuccess.Format, file));
+        EventBus.Publish(new NotificationRequestedEvent(string.Format(CultureInfo.CurrentCulture, CacheBackupSuccess.Format, file)));
     }
 
     internal bool Open(string path, bool writing = false, bool hidden = false)
@@ -415,16 +407,7 @@ internal sealed partial class NoteController : IDisposable
             if (!Guid.TryParse(uuidString, out var uuid))
                 uuid = MakeUUID(UUIDType.Record);
 
-            ref var record = ref CollectionsMarshal.GetValueRefOrAddDefault(Records, uuid, out bool exists);
-            if (!exists)
-            {
-                record = new NoteRecord(DB)
-                {
-                    UUID = uuid,
-                };
-            }
-
-            record?.RestoreFromAutosave(_serializer);
+            Records.AddOrUpdate(uuid, new NoteRecord() { UUID = uuid }, (key, value) => value.RestoreFromAutosave(_serializer));
         }
 
         _serializer?.Close();
@@ -439,11 +422,6 @@ internal sealed partial class NoteController : IDisposable
 
         foreach (NoteRecord record in recordSnapshot)
         {
-            while (OpenQueries.Count > 0)
-                Concurrent(OpenQueries[^1].RequestClose, record);
-
-            RemoveRecordTab(record);
-
             var RecordDate = record.GetCreatedObject().ToLocalTime();
             if (RecordDate.CompareTo(targetDate) > 0)
             {
@@ -466,7 +444,7 @@ internal sealed partial class NoteController : IDisposable
         Changed = true;
         IndicesDirty = true;
         PropagateIndices();
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(DB));
     }
 
     /// <summary>

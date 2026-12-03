@@ -1,5 +1,4 @@
-﻿using SylverInk.Mvvm;
-using System.Globalization;
+﻿using System.Globalization;
 
 namespace SylverInk.XAML.Controls;
 

@@ -5,7 +5,7 @@ using static SylverInk.Text.FlowDocumentUtils;
 
 namespace SylverInk.Notes;
 
-internal struct NoteRevision()
+internal record struct NoteRevision()
 {
     internal long Created;
     internal StringDiff Diff;
@@ -13,7 +13,7 @@ internal struct NoteRevision()
     internal Guid Uuid;
 }
 
-internal struct StringDiff()
+internal record struct StringDiff()
 {
     internal uint StartIndex = 0;
     internal required string Substring;
@@ -37,6 +37,7 @@ public sealed partial class NoteRecord
     private Guid _uuid;
 
     internal Database? DB { get; set; }
+    internal bool Deleted { get; private set; }
     internal int Index { get => _index; set => _index = value; }
     internal int LastMatchCount { get; set; }
     internal string Latest { get; private set; }
@@ -159,7 +160,7 @@ public sealed partial class NoteRecord
         CreateRevision(TextConverter.Save(document, TextFormat.Xaml), Autosave: true);
         DB?.Autosave(cts);
         DelayVisualUpdates = false;
-        RefreshRecentNotes();
+        SylverInk.Mvvm.EventBus.Publish(new NotesChangedEvent(DB));
     }
 
     internal void CreateRevision(string NewVersion, bool Autosave = false)
@@ -186,6 +187,7 @@ public sealed partial class NoteRecord
     internal void Delete()
     {
         DB = null;
+        Deleted = true;
         Index = -1;
         Initial = string.Empty;
         LastChange = DateTime.UtcNow.ToBinary();
@@ -194,7 +196,8 @@ public sealed partial class NoteRecord
         Revisions.Clear();
         TagsDirty = true;
 
-        RefreshRecentNotes();
+        EventBus.Publish(new RecordClosedOrDeletedEvent(this));
+        EventBus.Publish(new NotesChangedEvent(DB));
     }
 
     internal void DeleteRevision()
@@ -206,7 +209,7 @@ public sealed partial class NoteRecord
         LatestDirty = true;
         PreviewDirty = true;
 
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(DB));
     }
 
     internal NoteRecord Deserialize(Serializer? serializer)

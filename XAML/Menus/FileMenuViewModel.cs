@@ -1,5 +1,4 @@
-﻿using SylverInk.Mvvm;
-using System.Globalization;
+﻿using System.Globalization;
 
 namespace SylverInk.XAML.Menus;
 
@@ -62,7 +61,7 @@ internal sealed class FileMenuViewModel : ViewModelBase
     private static void MenuCreate(object? param)
     {
         AddDatabase();
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }
 
     private static void MenuDelete(object? param)
@@ -72,7 +71,7 @@ internal sealed class FileMenuViewModel : ViewModelBase
 
         Erase(CurrentDatabase.DBFile);
         RemoveDatabase(CurrentDatabase);
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }
 
     private void MenuImport(object? param)
@@ -97,7 +96,7 @@ internal sealed class FileMenuViewModel : ViewModelBase
         }
 
         await Database.Create(dbFile);
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }
 
     private async void MenuOpenRecent(object? param)
@@ -110,14 +109,14 @@ internal sealed class FileMenuViewModel : ViewModelBase
         if (DatabaseFiles.Contains(path))
         {
             RequestSelectDatabase?.Invoke(path);
-            RefreshRecentNotes();
+            EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
             return;
         }
 
         if (Path.Exists(path))
         {
             await Database.Create(dbFile);
-            RefreshRecentNotes();
+            EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
             return;
         }
 

@@ -96,10 +96,10 @@ public sealed partial class DatabaseControl : UserControl
 
     private static void OnDatabaseChanged(DependencyObject source, DependencyPropertyChangedEventArgs e)
     {
-        if (source is not DatabaseControl)
+        if (source is not DatabaseControl control)
             return;
 
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(GetDatabase(source)));
     }
 
     private void ResetViewport()

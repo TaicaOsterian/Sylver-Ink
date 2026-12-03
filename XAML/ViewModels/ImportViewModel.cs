@@ -1,5 +1,4 @@
-﻿using SylverInk.Mvvm;
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
 
 namespace SylverInk.XAML.ViewModels;
@@ -430,7 +429,7 @@ internal sealed class ImportViewModel : ViewModelBase
             return;
         }
 
-        Concurrent(ShowTooltip, Strings.FailedAutodetect!);
+        EventBus.Publish(new NotificationRequestedEvent(Strings.FailedAutodetect!));
         AdaptivePredicate = string.Empty;
         RunningAverage = 0.0;
         RunningCount = 0;
@@ -555,13 +554,13 @@ internal sealed class ImportViewModel : ViewModelBase
         finally
         {
             DelayVisualUpdates = false;
-            RefreshRecentNotes();
+            EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
         }
     }
 
     private async Task RefreshAsync()
     {
-        if (CurrentDatabase == null)
+        if (CurrentDatabase is null)
             return;
 
         CanImport = false;

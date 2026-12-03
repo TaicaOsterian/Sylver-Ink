@@ -1,5 +1,7 @@
 ﻿global using SylverInk.Interop;
 global using SylverInk.Localization;
+global using SylverInk.Mvvm;
+global using SylverInk.Mvvm.Events;
 global using SylverInk.Net;
 global using SylverInk.Notes;
 global using SylverInk.Text;

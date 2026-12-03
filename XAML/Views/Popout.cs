@@ -153,7 +153,7 @@ public partial class Popout : Window, IDisposable
     protected void Result_Closed(object? sender, EventArgs e)
     {
         StopMonitors();
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }
 
     internal bool SetWindowExTransparent()

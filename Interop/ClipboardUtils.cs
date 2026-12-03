@@ -1,5 +1,5 @@
-﻿using SylverInk.Mvvm;
-using System.Net.Http;
+﻿using System.Net.Http;
+using System.Text;
 using System.Windows.Media.Imaging;
 using System.Xml;
 
@@ -7,7 +7,7 @@ namespace SylverInk.Interop;
 
 internal static class ClipboardUtils
 {
-    private static HttpClient fileClient = new();
+    private static readonly HttpClient fileClient = new();
 
     private static Uri? ExtractHtmlImageUri(string baseHtml)
     {
@@ -47,7 +47,7 @@ internal static class ClipboardUtils
         if (fragmentStart is null || fragmentEnd is null)
             return null;
 
-        using var stringReader = new StringReader(baseHtml.Substring((int)fragmentStart, (int)fragmentEnd - (int)fragmentStart));
+        using var stringReader = new StringReader(baseHtml[(int)fragmentStart..(int)fragmentEnd]);
         using var xmlReader = XmlReader.Create(stringReader);
 
         if (!xmlReader.ReadToFollowing("img"))
@@ -59,11 +59,7 @@ internal static class ClipboardUtils
         return Uri.TryCreate(src, UriKind.Absolute, out var uri) ? uri : null;
     }
 
-    private static ImageContainer? HandleBitmapPaste(IDataObject e) => HandleImagePaste(e.GetData(DataFormats.Bitmap));
-
-    private static ImageContainer? HandleDibPaste(IDataObject e) => HandleImagePaste(e.GetData(DataFormats.Dib));
-
-    private static ImageContainer? HandleFileDrop(IDataObject e)
+    private static ImageContainer? HandleFileDrop(IDataObject e, string format)
     {
         if (e.GetData(DataFormats.FileDrop) is not string[] files)
             return null;
@@ -72,20 +68,13 @@ internal static class ClipboardUtils
         return file is null ? null : ImageContainer.Load(file);
     }
 
-    private static ImageContainer? HandleFileStream(object? data) => data is Stream stream
-        ? ImageContainer.FromStream(stream)
-        : null;
-
-    private static ImageContainer? HandleGifStream(IDataObject e) => HandleFileStream(e.GetData("GIF"));
-
-    private static ImageContainer? HandleImagePaste(object? data) => data switch
+    private static ImageContainer? HandleFilePaste(IDataObject e, string format) => e.GetData(format) switch
     {
         BitmapSource bitmap => ImageContainer.FromSource(bitmap),
         MemoryStream stream => ImageContainer.FromStream(stream),
+        byte[] array => ImageContainer.FromBytes(array),
         _ => null,
     };
-
-    private static ImageContainer? HandleJpegStream(IDataObject e) => HandleFileStream(e.GetData("JPEG"));
 
     internal static void HandlePaste(object? sender, DataObjectPastingEventArgs e)
     {
@@ -94,23 +83,42 @@ internal static class ClipboardUtils
 
         try
         {
-            if (e.DataObject.GetDataPresent(DataFormats.Html)
-                && e.DataObject.GetData(DataFormats.Html) is string html
-                && ExtractHtmlImageUri(html) is Uri uri)
+            if (e.DataObject.GetDataPresent(DataFormats.Html))
             {
-                e.CancelCommand();
-                _ = ResolveHtmlAndInsertAsync(rtb, uri);
+                if (e.DataObject.GetData(DataFormats.Html) is string html
+                    && ExtractHtmlImageUri(html) is Uri uri)
+                {
+                    _ = ResolveHtmlAndInsertAsync(rtb, uri);
+                    e.CancelCommand();
+                }
+                else if (e.DataObject.GetData(DataFormats.Html) is MemoryStream stream)
+                {
+                    var buffer = Encoding.UTF8.GetString(stream.GetBuffer());
+                    if (ExtractHtmlImageUri(buffer) is not Uri streamUri)
+                        return;
+
+                    _ = ResolveHtmlAndInsertAsync(rtb, streamUri);
+                    e.CancelCommand();
+                }
+
                 return;
             }
 
-            var handlers = new (string Format, Func<IDataObject, ImageContainer?> Process)[]
+            var handlers = new (string Format, Func<IDataObject, string, ImageContainer?> Process)[]
             {
                 (DataFormats.FileDrop, HandleFileDrop),
-                ("GIF", HandleGifStream),
-                ("JPEG", HandleJpegStream),
-                ("PNG", HandlePngStream),
-                (DataFormats.Bitmap, HandleBitmapPaste),
-                (DataFormats.Dib, HandleDibPaste),
+                ("image/gif", HandleFilePaste),
+                ("image/jpeg", HandleFilePaste),
+                ("image/jfif", HandleFilePaste),
+                ("image/png", HandleFilePaste),
+                ("image/tiff", HandleFilePaste),
+                ("GIF", HandleFilePaste),
+                ("JPEG", HandleFilePaste),
+                ("JFIF", HandleFilePaste),
+                ("PNG", HandleFilePaste),
+                ("TIFF", HandleFilePaste),
+                (DataFormats.Bitmap, HandleFilePaste),
+                (DataFormats.Dib, HandleFilePaste),
             };
 
             foreach (var (format, process) in handlers)
@@ -118,8 +126,8 @@ internal static class ClipboardUtils
                 if (!e.DataObject.GetDataPresent(format))
                     continue;
 
-                if (process(e.DataObject) is not ImageContainer img)
-                    return;
+                if (process(e.DataObject, format) is not ImageContainer img)
+                    continue;
 
                 e.CancelCommand();
                 InsertImage(rtb, img);
@@ -132,8 +140,6 @@ internal static class ClipboardUtils
             App.LogException(ex);
         }
     }
-
-    private static ImageContainer? HandlePngStream(IDataObject e) => HandleFileStream(e.GetData("PNG"));
 
     private static async Task ResolveHtmlAndInsertAsync(RichTextBox rtb, Uri uri)
     {

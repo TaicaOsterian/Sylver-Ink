@@ -1,5 +1,4 @@
-﻿using SylverInk.Mvvm;
-using System.Globalization;
+﻿using System.Globalization;
 
 namespace SylverInk.XAML.ViewModels;
 
@@ -223,7 +222,7 @@ internal sealed partial class PropertiesViewModel : ViewModelBase
         CurrentDatabase.Revert(reversion);
         await Task.Run(InitializeProperties);
 
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }
 
     [GeneratedRegex(@"\S+")]

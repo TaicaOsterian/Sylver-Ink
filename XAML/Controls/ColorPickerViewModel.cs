@@ -1,6 +1,4 @@
-﻿using SylverInk.Mvvm;
-
-namespace SylverInk.XAML.Controls;
+﻿namespace SylverInk.XAML.Controls;
 
 internal sealed class ColorPickerViewModel() : ViewModelBase
 {

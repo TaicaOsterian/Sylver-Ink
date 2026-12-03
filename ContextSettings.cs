@@ -1,5 +1,4 @@
 ﻿using SylverInk.FileIO;
-using SylverInk.Mvvm;
 using SylverInk.Visuals;
 using SylverInk.XAML;
 using System.Collections.ObjectModel;
@@ -214,7 +213,7 @@ public sealed class ContextSettings : ViewModelBase
             _mainFontFamily = value;
             MainTypeFace = new(value, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
             OnPropertyChanged(null);
-            RefreshRecentNotes();
+            EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
         }
     }
 
@@ -225,7 +224,7 @@ public sealed class ContextSettings : ViewModelBase
         {
             _mainFontSize = Math.Min(22.0, Math.Max(9.0, value));
             OnPropertyChanged(null);
-            RefreshRecentNotes();
+            EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
         }
     }
 
@@ -236,7 +235,7 @@ public sealed class ContextSettings : ViewModelBase
         {
             _mainTypeFace = value;
             OnPropertyChanged(null);
-            RefreshRecentNotes();
+            EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
         }
     }
 
@@ -281,7 +280,7 @@ public sealed class ContextSettings : ViewModelBase
         {
             if (!HotKeyUtils.ReRegisterHotKey(HotKeyUtils.NewNoteHotKeyID, value))
             {
-                ShowTooltip(Strings.BadHotKey!);
+                EventBus.Publish(new NotificationRequestedEvent(Strings.BadHotKey!));
                 return;
             }
             _newNoteHotKey = value;
@@ -334,7 +333,7 @@ public sealed class ContextSettings : ViewModelBase
         {
             if (!HotKeyUtils.ReRegisterHotKey(HotKeyUtils.PreviousNoteHotKeyID, value))
             {
-                ShowTooltip(Strings.BadHotKey!);
+                EventBus.Publish(new NotificationRequestedEvent(Strings.BadHotKey!));
                 return;
             }
             _previousNoteHotKey = value;

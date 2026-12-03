@@ -1,5 +1,4 @@
-﻿using SylverInk.Mvvm;
-using System.Windows.Controls.Primitives;
+﻿using System.Windows.Controls.Primitives;
 
 namespace SylverInk.XAML.Menus;
 
@@ -96,7 +95,7 @@ internal sealed class NetworkMenuViewModel : ViewModelBase
         catch (Exception e)
         {
             App.LogException(e);
-            ShowTooltip(Strings.Tooltip_FailedCopy!);
+            EventBus.Publish(new NotificationRequestedEvent(Strings.Tooltip_FailedCopy!));
         }
     }
 

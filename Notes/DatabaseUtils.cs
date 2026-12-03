@@ -48,7 +48,7 @@ internal static class DatabaseUtils
         panel.Items.Add(item);
         panel.SelectedItem = item;
 
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(db));
 
         PathItem recentItem = new() { FullPath = db.DBFile };
 
@@ -221,7 +221,7 @@ internal static class DatabaseUtils
         if (!record?.Locked is true)
             record?.DB?.Lock(record.UUID, true);
 
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(record?.DB));
 
         return resultWindow;
     }
@@ -271,7 +271,7 @@ internal static class DatabaseUtils
                 Databases.RemoveAt(i);
         }
 
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
         db.Dispose();
 
         if (!Path.Exists(file))
@@ -313,7 +313,7 @@ internal static class DatabaseUtils
             }
         }
 
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }
 
     internal static async Task SaveDatabases()

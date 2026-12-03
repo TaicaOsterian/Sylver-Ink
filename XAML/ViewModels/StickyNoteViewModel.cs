@@ -1,5 +1,4 @@
-﻿using SylverInk.Mvvm;
-using SylverInk.XAML.Controls;
+﻿using SylverInk.XAML.Controls;
 
 namespace SylverInk.XAML.ViewModels;
 

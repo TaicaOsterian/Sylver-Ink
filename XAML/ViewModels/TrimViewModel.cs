@@ -1,6 +1,4 @@
-﻿using SylverInk.Mvvm;
-
-namespace SylverInk.XAML.ViewModels;
+﻿namespace SylverInk.XAML.ViewModels;
 
 internal sealed class TrimViewModel : ViewModelBase
 {
@@ -78,8 +76,8 @@ internal sealed class TrimViewModel : ViewModelBase
 
         DeleteEmptyNotes();
         DeleteOldRevisions();
-        RefreshRecentNotes();
 
-        ShowTooltip(Strings.Tooltip_TrimComplete!);
+        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
+        EventBus.Publish(new NotificationRequestedEvent(Strings.Tooltip_TrimComplete!));
     }
 }

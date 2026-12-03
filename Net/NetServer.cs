@@ -7,70 +7,22 @@ using System.Threading;
 
 namespace SylverInk.Net;
 
-internal sealed class NetServer : IDisposable
+internal sealed class NetServer : NetConnection
 {
-    private IPAddress? Address;
     private readonly List<TcpClient> Clients = [];
-    private Database? DB;
     private TcpListener DBServer = new(IPAddress.Any, TcpPort);
-    private bool _disposed;
     private static readonly string[] DNSAddresses = [
         "http://checkip.dyndns.org",
         "https://ifconfig.me/ip",
         "https://icanhazip.com",
         "https://api.ipify.org"
     ];
-    private byte? Flags;
-    private readonly BackgroundWorker ServerTask = new() { WorkerSupportsCancellation = true };
-    private readonly BackgroundWorker WatchTask = new() { WorkerSupportsCancellation = true };
 
-    internal bool Active { get; private set; }
     internal string? AddressCode { get; private set; }
-    internal System.Windows.Shapes.Ellipse? Indicator { get; private set; }
     internal bool Serving { get; private set; }
 
-    internal NetServer(Database DB)
+    internal NetServer(Database DB) : base(DB)
     {
-        this.DB = DB;
-
-        ServerTask.DoWork += async (sender, _) =>
-        {
-            if (sender is not BackgroundWorker task)
-                return;
-
-            while (!task.CancellationPending)
-            {
-                for (int i = Clients.Count - 1; i > -1; i--)
-                {
-                    try
-                    {
-                        var client = Clients[i];
-
-                        if (!client.Connected || !client.GetStream().Socket.Connected)
-                        {
-                            Clients.RemoveAt(i);
-                            continue;
-                        }
-
-                        if (client.Available > 0)
-                            await ReadFromStream(client, DB);
-                    }
-                    catch (Exception e)
-                    {
-                        App.LogException(e);
-                        Clients[i].Close();
-                        Clients.RemoveAt(i);
-                    }
-                }
-            }
-        };
-
-        ServerTask.RunWorkerCompleted += (_, _) =>
-        {
-            foreach (var client in Clients)
-                client.Close();
-        };
-
         WatchTask.DoWork += (sender, _) =>
         {
             if (sender is not BackgroundWorker task)
@@ -78,6 +30,23 @@ internal sealed class NetServer : IDisposable
 
             while (!task.CancellationPending)
             {
+                if (this.DB is null)
+                    return;
+
+                Clients.ForEach(client =>
+                {
+                    if (client.Available <= 0)
+                        return;
+
+                    EventBus.Publish<NetworkMessageReceivedEvent>(new()
+                    {
+                        Client = client,
+                        Database = this.DB
+                    });
+                });
+
+                Thread.Sleep(500);
+
                 if (!DBServer.Pending())
                     continue;
 
@@ -97,6 +66,8 @@ internal sealed class NetServer : IDisposable
                 Clients.Add(client);
             }
         };
+
+        EventBus.Subscribe<NetworkMessageReceivedEvent>(OnMessageReceived);
     }
 
     internal async void Broadcast(MessageType type, byte[] data)
@@ -112,23 +83,20 @@ internal sealed class NetServer : IDisposable
             await client.GetStream().WriteAsync(streamData);
         }
 
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(DB));
     }
 
     internal void Close()
     {
         WatchTask.CancelAsync();
-        ServerTask.CancelAsync();
 
         DBServer.Stop();
 
         Active = false;
         Serving = false;
-
-        UpdateIndicator(Indicator, IndicatorStatus.Inactive);
     }
 
-    private void Dispose(bool disposing)
+    protected override void Dispose(bool disposing)
     {
         if (_disposed)
             return;
@@ -136,26 +104,42 @@ internal sealed class NetServer : IDisposable
         if (disposing)
         {
             DBServer.Dispose();
-            ServerTask.Dispose();
             WatchTask.Dispose();
             Clients.Clear();
-            Address = null;
-            DB = null;
-            Indicator = null;
+            EventBus.Unsubscribe<NetworkMessageReceivedEvent>(OnMessageReceived);
+            base.Dispose();
         }
 
         _disposed = true;
     }
 
-    public void Dispose()
+    private async void OnMessageReceived(NetworkMessageReceivedEvent e)
     {
-        Dispose(true);
-        GC.SuppressFinalize(this);
+        if (!Clients.Contains(e.Client))
+            return;
+
+        try
+        {
+            if (!e.Client.Connected || !e.Client.GetStream().Socket.Connected)
+            {
+                Clients.Remove(e.Client);
+                return;
+            }
+
+            if (e.Client.Available > 0)
+                await ReadFromStream(e.Client);
+        }
+        catch (Exception ex)
+        {
+            App.LogException(ex);
+            e.Client.Close();
+            Clients.Remove(e.Client);
+        }
     }
 
-    private async Task ReadFromStream(TcpClient client, Database DB)
+    private async Task ReadFromStream(TcpClient client)
     {
-        var outBuffer = await NetworkUtils.ReadFromStream(client, DB);
+        var outBuffer = await ParseNetworkMessage(client);
 
         for (int i = Clients.Count - 1; i > -1; i--)
         {
@@ -164,7 +148,7 @@ internal sealed class NetServer : IDisposable
 
             try
             {
-                Clients[i].GetStream().Write(outBuffer);
+                await Clients[i].GetStream().WriteAsync(outBuffer);
             }
             catch (Exception e)
             {
@@ -186,7 +170,6 @@ internal sealed class NetServer : IDisposable
         Active = true;
         Address = IPAddress.Loopback;
         Serving = false;
-        UpdateIndicator(Indicator, IndicatorStatus.Inactive);
 
         this.Flags = Math.Min((byte)15, Flags);
 
@@ -226,18 +209,15 @@ internal sealed class NetServer : IDisposable
         catch (Exception e)
         {
             App.LogException(e);
-            ShowTooltip(string.Format(CultureInfo.CurrentCulture, CacheFailedToOpenServer, TcpPort));
+            EventBus.Publish(new NotificationRequestedEvent(string.Format(CultureInfo.CurrentCulture, CacheFailedToOpenServer, TcpPort)));
             Active = false;
             Serving = false;
             return false;
         }
 
         WatchTask.RunWorkerAsync();
-        ServerTask.RunWorkerAsync();
 
         Serving = true;
-        UpdateIndicator(Indicator, IndicatorStatus.Serving);
-
         return true;
     }
 }

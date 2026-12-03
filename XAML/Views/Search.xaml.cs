@@ -25,7 +25,7 @@ public sealed partial class Search : Window
 
         CommonUtils.Settings.SearchResults.Remove(RecentSelection);
         CurrentDatabase.DeleteRecord(RecentSelection);
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }
 
     private void ContextOpen(object? sender, RoutedEventArgs e)
@@ -34,7 +34,7 @@ public sealed partial class Search : Window
             return;
 
         OpenQuery(RecentSelection);
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }
     private void CreateContextMenu()
     {
@@ -80,20 +80,20 @@ public sealed partial class Search : Window
             return;
 
         OpenQuery(record, scrollTo: ViewModel.QueryString);
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }
 
     private void OnClose(object? sender, EventArgs e)
     {
         ViewModel.CancelSearch();
         CommonUtils.Settings.SearchResults.Clear();
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }
 
     protected override async void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
 
         if (string.IsNullOrWhiteSpace(ViewModel.QueryString))
         {

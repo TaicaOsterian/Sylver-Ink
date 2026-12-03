@@ -30,6 +30,8 @@ internal sealed class Database : IDisposable
         Controller = new(this);
         Loaded = Controller.Loaded;
         Server = new(this);
+
+        EventBus.Subscribe<RecordClosedOrDeletedEvent>(OnRecordClosedOrDeleted);
     }
 
     internal Database(string DBFile)
@@ -39,6 +41,8 @@ internal sealed class Database : IDisposable
         this.DBFile = DBFile;
         Loaded = Controller.Loaded;
         Server = new(this);
+
+        EventBus.Subscribe<RecordClosedOrDeletedEvent>(OnRecordClosedOrDeleted);
     }
 
     internal async Task Autosave(CancellationTokenSource? cts = null)
@@ -84,7 +88,7 @@ internal sealed class Database : IDisposable
             if (db is not null)
                 RemoveDatabase(db);
 
-            ShowTooltip(string.Format(CultureInfo.CurrentCulture, CacheCouldNotLoadDatabase, dbFile));
+            EventBus.Publish(new NotificationRequestedEvent(string.Format(CultureInfo.CurrentCulture, CacheCouldNotLoadDatabase, dbFile)));
         }
     }
 
@@ -103,7 +107,7 @@ internal sealed class Database : IDisposable
             Transmit(MessageType.RecordAdd, [.. outBuffer]);
         }
 
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(this));
 
         return uuid;
     }
@@ -123,7 +127,7 @@ internal sealed class Database : IDisposable
             Transmit(MessageType.RecordAdd, [.. outBuffer]);
         }
 
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(this));
     }
 
     internal void CreateRevision(Guid uuid, string newVersion, bool local = true)
@@ -166,6 +170,7 @@ internal sealed class Database : IDisposable
         PreviousOpenNotes.Clear();
         HeaderPanel?.Children.Clear();
         HeaderPanel = null;
+        EventBus.Unsubscribe<RecordClosedOrDeletedEvent>(OnRecordClosedOrDeleted);
         GC.SuppressFinalize(this);
     }
 
@@ -305,7 +310,7 @@ internal sealed class Database : IDisposable
     internal void Initialize(bool newDatabase = true)
     {
         Controller.InitializeRecords(newDatabase);
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(this));
     }
 
     internal bool Load()
@@ -351,7 +356,7 @@ internal sealed class Database : IDisposable
         if (Path.GetExtension(DBFile).Equals(".sibk", SystemStringComparison))
             Name = $"{Strings.Word_Backup}: {Name}";
 
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(this));
     }
 
     internal void Lock(Guid uuid, bool local = false)
@@ -400,6 +405,12 @@ internal sealed class Database : IDisposable
             File.Copy($"{DBPath}", $"{BKPath}_1.sibk", true);
     }
 
+    private void OnRecordClosedOrDeleted(RecordClosedOrDeletedEvent e)
+    {
+        RemovePreviousNote(e.Record);
+        RemoveRecordTab(e.Record);
+    }
+
     internal bool Open(string path, bool writing = false) => Controller.Open(path, writing);
 
     internal void PopPreviousNote()
@@ -410,7 +421,13 @@ internal sealed class Database : IDisposable
         OpenQuery(PreviousOpenNotes.Pop());
     }
 
-    internal void PushPreviousNote(NoteRecord record) => PreviousOpenNotes.Push(record);
+    internal void PushPreviousNote(NoteRecord record)
+    {
+        if (record.Deleted)
+            return;
+
+        PreviousOpenNotes.Push(record);
+    }
 
     internal void RemovePreviousNote(int index) => PreviousOpenNotes.RemoveAt(index);
 

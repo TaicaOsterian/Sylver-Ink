@@ -1,6 +1,4 @@
-﻿using SylverInk.Mvvm;
-using SylverInk.Mvvm.Events;
-using static SylverInk.Interop.ClipboardUtils;
+﻿using static SylverInk.Interop.ClipboardUtils;
 
 namespace SylverInk.XAML.Controls;
 

@@ -1,5 +1,4 @@
-﻿using SylverInk.Mvvm;
-using System.Globalization;
+﻿using System.Globalization;
 
 namespace SylverInk.XAML.Menus;
 
@@ -69,7 +68,7 @@ internal sealed class DatabaseMenuViewModel : ViewModelBase
         }
 
         RemoveDatabase(CurrentDatabase);
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }
 
     private void MenuProperties(object? param)
@@ -108,7 +107,7 @@ internal sealed class DatabaseMenuViewModel : ViewModelBase
             if (!RenameDatabaseName.Equals(db.Name, StringComparison.OrdinalIgnoreCase))
                 continue;
 
-            ShowTooltip(Strings.Message_DatabaseExists!);
+            EventBus.Publish(new NotificationRequestedEvent(Strings.Message_DatabaseExists!));
             return;
         }
 
@@ -123,6 +122,6 @@ internal sealed class DatabaseMenuViewModel : ViewModelBase
 
         CurrentDatabase.Rename(RenameDatabaseName);
         RenamePopupVisible = false;
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }
 }

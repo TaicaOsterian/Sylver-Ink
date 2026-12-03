@@ -1,5 +1,4 @@
-﻿using SylverInk.Mvvm;
-using System.Threading;
+﻿using System.Threading;
 
 namespace SylverInk.XAML.Controls;
 
@@ -234,7 +233,7 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         {
             EraseAutosave();
             SaveRecord();
-            RefreshRecentNotes();
+            EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
             return false;
         }
 
@@ -251,7 +250,7 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
                 break;
         }
 
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
         return false;
     }
 
@@ -339,7 +338,7 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
     protected void EraseAutosave()
     {
         Record?.EraseAutosave();
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }
 
     internal void RequestUnlock(NoteRecord source)
@@ -361,7 +360,7 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         Record?.DB?.CreateRevision(Record, newText);
         Edited = false;
         LastChange = Record?.GetLastChange();
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
 
         return newText;
     }
@@ -378,6 +377,6 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         // This base class contains no save function, so it's up to an inheritor (e.g. NoteTab or StickyNote) to reset the Edited variable when needed.
         Edited = Edited || CalculateIsEdited();
         Autosave();
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }
 }

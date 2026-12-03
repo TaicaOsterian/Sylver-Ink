@@ -1,5 +1,4 @@
-﻿using SylverInk.Mvvm;
-using SylverInk.Visuals;
+﻿using SylverInk.Visuals;
 using System.Globalization;
 
 namespace SylverInk.XAML.ViewModels;
@@ -56,7 +55,7 @@ internal sealed class SettingsViewModel : ViewModelBase
             case HotKeyUtils.NewNoteHotKeyID:
                 if (AppSettings.PreviousNoteHotKey.CombinationEquals(hotKey))
                 {
-                    ShowTooltip(string.Format(CultureInfo.CurrentCulture, CacheKeyInUse, hotKey));
+                    EventBus.Publish(new NotificationRequestedEvent(string.Format(CultureInfo.CurrentCulture, CacheKeyInUse, hotKey)));
                     return;
                 }
                 AppSettings.NewNoteHotKey = hotKey;
@@ -64,7 +63,7 @@ internal sealed class SettingsViewModel : ViewModelBase
             case HotKeyUtils.PreviousNoteHotKeyID:
                 if (AppSettings.NewNoteHotKey.CombinationEquals(hotKey))
                 {
-                    ShowTooltip(string.Format(CultureInfo.CurrentCulture, CacheKeyInUse, hotKey));
+                    EventBus.Publish(new NotificationRequestedEvent(string.Format(CultureInfo.CurrentCulture, CacheKeyInUse, hotKey)));
                     return;
                 }
                 AppSettings.PreviousNoteHotKey = hotKey;
@@ -115,7 +114,7 @@ internal sealed class SettingsViewModel : ViewModelBase
             CommonUtils.Settings.SnapStickyNotes = true;
         }
 
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }
 
     private void SmartAssistChanged(object? param = null) => CommonUtils.Settings.HighContrastAssist = SmartAssistChecked;

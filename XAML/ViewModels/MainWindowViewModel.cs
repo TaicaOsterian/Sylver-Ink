@@ -1,5 +1,4 @@
-﻿using SylverInk.Mvvm;
-using SylverInk.XAML.Menus;
+﻿using SylverInk.XAML.Menus;
 
 namespace SylverInk.XAML.ViewModels;
 
@@ -21,6 +20,8 @@ internal sealed class MainWindowViewModel : ViewModelBase
         DatabaseMenu = new();
         NetworkMenu = new();
         HelpMenu = new();
+
+        EventBus.Subscribe<NotesChangedEvent>(OnNotesChanged);
     }
 
     private static List<NoteRecord> BuildRecentNotesSnapshot(double viewportHeight, double pixelsPerInchY)
@@ -52,12 +53,23 @@ internal sealed class MainWindowViewModel : ViewModelBase
         return result;
     }
 
+    private async void OnNotesChanged(NotesChangedEvent e)
+    {
+        if (e.SourceDatabase is null)
+            return;
+
+        if (DelayVisualUpdates)
+            return;
+
+        await RefreshRecentNotesAsync();
+    }
+
     internal void OnViewportMetricsChanged(double width, double height, double pixelsPerInchY)
     {
         _viewportWidth = width;
         _viewportHeight = height;
         _pixelsPerInchY = pixelsPerInchY;
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }
 
     internal async Task RefreshRecentNotesAsync()

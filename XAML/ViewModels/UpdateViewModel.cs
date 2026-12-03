@@ -1,6 +1,4 @@
-﻿using SylverInk.Mvvm;
-
-namespace SylverInk.XAML.ViewModels;
+﻿namespace SylverInk.XAML.ViewModels;
 
 internal sealed class UpdateViewModel : ViewModelBase
 {

@@ -1,6 +1,4 @@
 ﻿using Microsoft.Win32;
-using SylverInk.Mvvm;
-using SylverInk.Mvvm.Events;
 using System.Globalization;
 
 namespace SylverInk.XAML.Controls;
@@ -100,6 +98,8 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
         SaveCommand = new RelayCommand(BeginSave);
 
         _historicalDocument = new();
+
+        EventBus.Subscribe<RecordClosedOrDeletedEvent>(OnRecordDeleted);
     }
 
     private void BeginSave(object? param)
@@ -145,7 +145,7 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
                 ? string.Format(CultureInfo.CurrentCulture, CacheNoteEntryCreated, Record.GetCreated())
                 : string.Format(CultureInfo.CurrentCulture, CacheNoteEntryModified, Record.GetLastChange());
 
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(Record.DB));
     }
 
     internal override void Deconstruct()
@@ -158,13 +158,13 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
         if (!Record.Locked)
             Record.DB?.Unlock(Record.UUID, true);
 
-        CurrentDatabase.PushPreviousNote(Record);
-
         IsDeconstructed = true;
 
         ReleaseDocument(true);
         RemoveRecordTab(Record);
-        RefreshRecentNotes();
+        CurrentDatabase.PushPreviousNote(Record);
+        EventBus.Publish(new NotesChangedEvent(Record.DB));
+        EventBus.Unsubscribe<RecordClosedOrDeletedEvent>(OnRecordDeleted);
     }
 
     private void Delete(object? param)
@@ -175,7 +175,7 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
         Deconstruct();
         Concurrent(CurrentDatabase.DeleteRecord, Record, true);
         ReleaseDocument(true);
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(Record.DB));
     }
 
     internal void EndSave()
@@ -195,7 +195,7 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
         SaveLabel = Strings.Word_Save!;
         Saving = false;
 
-        RefreshRecentNotes();
+        EventBus.Publish(new NotesChangedEvent(Record.DB));
     }
 
     private void FindNext(object? param) => FlowDocumentUtils.ScrollToText(Document, SearchText);
@@ -266,6 +266,14 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
             ? string.Format(CultureInfo.CurrentCulture, CacheNoteEntryCreated, revisionTime)
             : string.Format(CultureInfo.CurrentCulture, CacheNoteRevisionID, BackstepIndex, revisionTime);
         SaveLabel = Strings.Word_Restore!;
+    }
+
+    private void OnRecordDeleted(RecordClosedOrDeletedEvent e)
+    {
+        if (!e.Record.Equals(Record))
+            return;
+
+        Deconstruct();
     }
 
     private void ReleaseDocument(bool disposing = false)

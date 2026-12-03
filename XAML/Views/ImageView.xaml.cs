@@ -1,6 +1,4 @@
-﻿using SylverInk.Mvvm;
-
-namespace SylverInk.XAML;
+﻿namespace SylverInk.XAML;
 
 /// <summary>
 /// Interaction logic for ImageView.xaml

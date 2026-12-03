@@ -1,5 +1,4 @@
 ﻿using Microsoft.Win32;
-using SylverInk.Mvvm;
 using System.Globalization;
 
 namespace SylverInk.XAML.ViewModels;
@@ -66,11 +65,11 @@ internal sealed class ImageViewViewModel : PopoutViewModel
         }
         catch (Exception ex)
         {
-            ShowTooltip(Strings.Tooltip_ImageFailedToExport!);
+            EventBus.Publish(new NotificationRequestedEvent(Strings.Tooltip_ImageFailedToExport!));
             App.LogException(ex);
             return;
         }
 
-        ShowTooltip(string.Format(CultureInfo.CurrentCulture, CacheImageSuccessfullyExported.Format, path));
+        EventBus.Publish(new NotificationRequestedEvent(string.Format(CultureInfo.CurrentCulture, CacheImageSuccessfullyExported.Format, path)));
     }
 }
