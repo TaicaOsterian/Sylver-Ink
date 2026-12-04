@@ -1,12 +1,25 @@
-Good evening! This week's release is essentially preventative, but it's still one worth grabbing as soon as possible - especially if you make hefty use of images in your notes.
+Hello! This major release is a bit like the last couple, in terms of introducing some nice quality-of-life features and tightening ones that already exist. Some things that should've been working but weren't now are, and some things that should've existed but didn't now do.
+
 
 ## Editing
 
-- **Images will now use far fewer system resources, and run a lot more smoothly**. Testing shows them using about half the RAM as before, and causing virtually no stuttering.
+- Copying and pasting images is a lot less reliant on cooperation from the source program, and a lot more robust in general.
+- Images can now be dragged and dropped into notes.
+- Ctrl+S will now save a note in either a note tab or sticky note view, in case a user prefers not to see a popup to confirm saving.
 
-- The main window now works much less hard to generate note previews and to open and close notes in general. It's a lot more responsive.
 
-That's really it! This release wraps up about two weeks' overall worth of optimizations and streamlining that will make editing a lot more clean and easy-feeling for you.
+## Performance
 
-Make sure and let us know if we can do even better!
+- Plaintext versions of notes are now cached, which will make searching and previewing much quicker.
+- Notifications and window views are now refreshed via an event push. This allows them to work without having to interrupt the UI for a brief instant, and should make the program feel much more responsive as a result.
+
+
+## Search
+
+- The frequency for search tag selection has been changed. A word must now be less common than 2% or fewer of all words to be chosen as a tag; before, it was 0.1%.
+
+
+## Settings
+
+- In addition to the Ctrl+S hotkey, prompting to save a note when it's closed can now be disabled via an option in the Settings menu. If enabled, notes will automatically save when closed, without showing a message box.
 
