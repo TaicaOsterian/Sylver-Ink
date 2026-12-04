@@ -181,10 +181,6 @@ length</value>
     <value>Could not load database: {0}</value>
     <comment>{0} = The file path of the database</comment>
   </data>
-  <data name="CreatedDate" xml:space="preserve">
-    <value>Created date</value>
-    <comment>"Date that a database was created"</comment>
-  </data>
   <data name="DatabaseTooLargeForCompression" xml:space="preserve">
     <value>Serialized database has exceeded the maximum capacity for restricted LZW compression.</value>
   </data>
@@ -424,10 +420,6 @@ Remember to press Import to finalize your changes!</value>
   <data name="Label_Trim" xml:space="preserve">
     <value>Trim...</value>
   </data>
-  <data name="LastChangedDate" xml:space="preserve">
-    <value>Last changed date</value>
-    <comment>"Date that an item was most recently changed"</comment>
-  </data>
   <data name="LineToleranceTooltip" xml:space="preserve">
     <value>The number of blank lines to look for when separating the file into different notes.</value>
   </data>
@@ -576,6 +568,17 @@ Do you want to overwrite it?</value>
   </data>
   <data name="SnapStickyNotes" xml:space="preserve">
     <value>Sticky notes snap to each other</value>
+  </data>
+  <data name="CreatedDate" xml:space="preserve">
+    <value>Created date</value>
+    <comment>"Date that a database was created"</comment>
+  </data>
+  <data name="LastChangedDate" xml:space="preserve">
+    <value>Last changed date</value>
+    <comment>"Date that an item was most recently changed"</comment>
+  </data>
+  <data name="Word_Text" xml:space="preserve">
+    <value>Text</value>
   </data>
   <data name="Status_Importing" xml:space="preserve">
     <value>Importing</value>

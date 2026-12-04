@@ -45,9 +45,6 @@ internal sealed class PlaintextConverter : ITextConverter
         if (document is null)
             return string.Empty;
 
-        if (!document.IsInitialized)
-            return string.Empty;
-
         StringBuilder content = new();
         var pointer = document.ContentStart;
 

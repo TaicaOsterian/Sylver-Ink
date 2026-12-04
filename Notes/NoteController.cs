@@ -29,10 +29,11 @@ internal sealed partial class NoteController : IDisposable
     internal bool Loaded { get; set; }
     internal string? Name { get; set; }
     internal int RecordCount => Records.Count;
-    private readonly Dictionary<SortType, Comparison<NoteRecord>> Sortings = new([
+    internal static readonly Dictionary<SortType, Comparison<NoteRecord>> Sortings = new([
         new(SortType.ByChange, new Comparison<NoteRecord>((_rev1, _rev2) => _rev2.GetLastChangeObject().CompareTo(_rev1.GetLastChangeObject()))),
         new(SortType.ByCreation, new Comparison<NoteRecord>((_rev1, _rev2) => _rev2.GetCreatedObject().CompareTo(_rev1.GetCreatedObject()))),
-        new(SortType.ByIndex, new Comparison<NoteRecord>((_rev1, _rev2) => _rev1.Index.CompareTo(_rev2.Index)))
+        new(SortType.ByIndex, new Comparison<NoteRecord>((_rev1, _rev2) => _rev1.Index.CompareTo(_rev2.Index))),
+        new(SortType.ByText, new Comparison<NoteRecord>((_rev1, _rev2) => string.CompareOrdinal(_rev1.ToString(), _rev2.ToString()))),
         ]);
     internal ConcurrentDictionary<Guid, NoteRecord> Records { get; } = [];
     internal Guid UUID { get; set; } = MakeUUID(UUIDType.Database);

@@ -170,24 +170,13 @@ internal static class RichTextBoxUtils
         if (source is not RichTextBox rtb || e.NewValue is not FlowDocument document)
             return;
 
-        if (document.Parent is not null)
+        if (document.Parent is not null || ReferenceEquals(rtb.Document, document))
             return;
 
         _cachedRTB = rtb;
-
-        rtb.Dispatcher.BeginInvoke(new Action(() =>
-        {
-            try
-            {
-                rtb.Document = document;
-            }
-            catch (Exception e)
-            {
-                /* Same rare race as with the caret binding. */
-                App.LogException(e);
-            }
-        }), DispatcherPriority.Background);
+        rtb.Document = document;
     }
+
 
     private static void OnDocumentCaretChanged(DependencyObject source, DependencyPropertyChangedEventArgs e)
     {

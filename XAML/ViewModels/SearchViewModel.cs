@@ -82,9 +82,17 @@ internal sealed class SearchViewModel : ViewModelBase, IDisposable
         db.UpdateWordPercentages();
 
         ListCollectionView view = (ListCollectionView)CollectionViewSource.GetDefaultView(CommonUtils.Settings.SearchResults);
-        view.CustomSort ??= Comparer<NoteRecord>.Create(new((r1, r2) => r2.MatchTags(QueryString).CompareTo(r1.MatchTags(QueryString))));
+        view.CustomSort ??= Comparer<NoteRecord>.Create(new((r1, r2) =>
+        {
+            var match = r1.MatchTags(QueryString).CompareTo(r2.MatchTags(QueryString));
 
-        for (int i = 0; i < db.RecordCount; i++)
+            if (match == 0)
+                match = NoteController.Sortings[RecentEntriesSortMode].Invoke(r1, r2);
+
+            return match;
+        }));
+
+        for (int i = db.RecordCount - 1; i > -1; i--)
         {
             if (db.GetRecord(i) is not NoteRecord rec)
                 continue;
@@ -107,25 +115,10 @@ internal sealed class SearchViewModel : ViewModelBase, IDisposable
 
     private Task<bool> SearchRecord(NoteRecord record) => Task.Run(() =>
     {
-        var document = Concurrent(record.GetDocument);
-        TextPointer? pointer = document.ContentStart;
-        while (pointer is not null && pointer.GetPointerContext(LogicalDirection.Forward) != TextPointerContext.None)
-        {
-            while (pointer is not null && pointer.GetPointerContext(LogicalDirection.Forward) != TextPointerContext.Text)
-                pointer = pointer.GetNextContextPosition(LogicalDirection.Forward);
+        if (string.IsNullOrEmpty(QueryString))
+            return true;
 
-            if (pointer is null)
-                break;
-
-            string recordText = pointer.GetTextInRun(LogicalDirection.Forward);
-            if (recordText.Contains(QueryString, StringComparison.OrdinalIgnoreCase))
-                return true;
-
-            while (pointer.GetPointerContext(LogicalDirection.Forward) == TextPointerContext.Text)
-                pointer = pointer.GetNextContextPosition(LogicalDirection.Forward);
-        }
-
-        return false;
+        return record.ToString().Contains(QueryString, StringComparison.OrdinalIgnoreCase);
     });
 
     internal CancellationToken StartNewSearch()

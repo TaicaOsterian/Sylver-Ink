@@ -178,9 +178,6 @@ de las notas</value>
   <data name="CouldNotLoadDatabase" xml:space="preserve">
     <value>No se pudo cargar la base de datos: {0}</value>
   </data>
-  <data name="CreatedDate" xml:space="preserve">
-    <value>Fecha de creación</value>
-  </data>
   <data name="DatabaseTooLargeForCompression" xml:space="preserve">
     <value>La cantidad de datos excedió la capacidad máxima para la compresión LZW.</value>
   </data>
@@ -403,9 +400,6 @@ Recuerda presionar Importar para finalizar tus cambios!</value>
   <data name="Label_Trim" xml:space="preserve">
     <value>Recortar...</value>
   </data>
-  <data name="LastChangedDate" xml:space="preserve">
-    <value>Fecha del último cambio</value>
-  </data>
   <data name="LineToleranceTooltip" xml:space="preserve">
     <value>El número de líneas en blanco que se deben buscar para separar el archivo en diferentes notas.</value>
   </data>
@@ -545,6 +539,15 @@ Recuerda presionar Importar para finalizar tus cambios!</value>
   </data>
   <data name="SnapStickyNotes" xml:space="preserve">
     <value>Las notas adhesivas se pegan entre sí</value>
+  </data>
+  <data name="CreatedDate" xml:space="preserve">
+    <value>Fecha de creación</value>
+  </data>
+  <data name="LastChangedDate" xml:space="preserve">
+    <value>Fecha del último cambio</value>
+  </data>
+  <data name="Word_Text" xml:space="preserve">
+    <value>Texto</value>
   </data>
   <data name="Status_Importing" xml:space="preserve">
     <value>Importando</value>

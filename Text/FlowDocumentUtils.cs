@@ -15,9 +15,6 @@ internal static class FlowDocumentUtils
         if (document is null)
             return string.Empty;
 
-        if (!document.IsInitialized)
-            return string.Empty;
-
         StringBuilder content = new();
         var pointer = document.ContentStart;
 

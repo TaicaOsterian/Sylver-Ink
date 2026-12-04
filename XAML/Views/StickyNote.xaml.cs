@@ -93,7 +93,6 @@ public sealed partial class StickyNote : Popout
 
     protected override void WindowLoaded(object? sender, RoutedEventArgs e)
     {
-        Construct();
         base.WindowLoaded(sender, e);
     }
 }

@@ -35,7 +35,10 @@ internal static partial class CommonUtils
         ByChange,
 
         // Recent notes sort by date and time of creation (with most recent at the top).
-        ByCreation
+        ByCreation,
+
+        // Recent notes sort according to alphabetical order.
+        ByText,
     }
 
     internal enum UUIDType

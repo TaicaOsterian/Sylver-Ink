@@ -211,12 +211,10 @@ internal static class DatabaseUtils
             return result;
         }
 
-        RemoveRecordTab(record);
-
         StickyNote resultWindow = new();
         resultWindow.ViewModel.Record = record;
         resultWindow.ViewModel.ScrollTo(scrollTo);
-
+        resultWindow.Construct();
         resultWindow.Show();
         if (!record?.Locked is true)
             record?.DB?.Lock(record.UUID, true);

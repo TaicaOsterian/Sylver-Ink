@@ -1,4 +1,6 @@
 ﻿using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Reflection;
 using System.Text;
 using System.Windows.Media.Imaging;
 using System.Xml;
@@ -8,6 +10,12 @@ namespace SylverInk.Interop;
 internal static class ClipboardUtils
 {
     private static readonly HttpClient fileClient = new();
+
+    static ClipboardUtils()
+    {
+        fileClient.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Sylver-Ink", Assembly.GetExecutingAssembly().GetName().Version?.ToString(3)));
+        fileClient.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("(+https://motebeta.com/sylverink; taica@motebeta.com)"));
+    }
 
     private static Uri? ExtractHtmlImageUri(string baseHtml)
     {
@@ -53,22 +61,22 @@ internal static class ClipboardUtils
         if (!xmlReader.ReadToFollowing("img"))
             return null;
 
-        if (xmlReader.GetAttribute("src") is not string src)
+        if ((xmlReader.GetAttribute("resource") ?? xmlReader.GetAttribute("src")) is not string src)
             return null;
 
         return Uri.TryCreate(src, UriKind.Absolute, out var uri) ? uri : null;
     }
 
-    private static ImageContainer? HandleFileDrop(IDataObject e, string format)
+    private static ImageContainer? HandleFileDrop(IDataObject e, string format, bool autoConvert)
     {
-        if (e.GetData(DataFormats.FileDrop) is not string[] files)
+        if (e.GetData(DataFormats.FileDrop, autoConvert) is not string[] files)
             return null;
 
         var file = files.FirstOrDefault(f => ImageFileExtensions.Contains(Path.GetExtension(f)));
         return file is null ? null : ImageContainer.Load(file);
     }
 
-    private static ImageContainer? HandleFilePaste(IDataObject e, string format) => e.GetData(format) switch
+    private static ImageContainer? HandleFilePaste(IDataObject e, string format, bool autoConvert) => e.GetData(format, autoConvert) switch
     {
         BitmapSource bitmap => ImageContainer.FromSource(bitmap),
         MemoryStream stream => ImageContainer.FromStream(stream),
@@ -104,29 +112,29 @@ internal static class ClipboardUtils
                 return;
             }
 
-            var handlers = new (string Format, Func<IDataObject, string, ImageContainer?> Process)[]
+            var handlers = new (string Format, Func<IDataObject, string, bool, ImageContainer?> Process, bool AutoConvert)[]
             {
-                (DataFormats.FileDrop, HandleFileDrop),
-                ("image/gif", HandleFilePaste),
-                ("image/jpeg", HandleFilePaste),
-                ("image/jfif", HandleFilePaste),
-                ("image/png", HandleFilePaste),
-                ("image/tiff", HandleFilePaste),
-                ("GIF", HandleFilePaste),
-                ("JPEG", HandleFilePaste),
-                ("JFIF", HandleFilePaste),
-                ("PNG", HandleFilePaste),
-                ("TIFF", HandleFilePaste),
-                (DataFormats.Bitmap, HandleFilePaste),
-                (DataFormats.Dib, HandleFilePaste),
+                (DataFormats.FileDrop, HandleFileDrop, false),
+                ("image/gif", HandleFilePaste, false),
+                ("image/jpeg", HandleFilePaste, false),
+                ("image/jfif", HandleFilePaste, false),
+                ("image/png", HandleFilePaste, false),
+                ("image/tiff", HandleFilePaste, false),
+                ("GIF", HandleFilePaste, false),
+                ("JPEG", HandleFilePaste, false),
+                ("JFIF", HandleFilePaste, false),
+                ("PNG", HandleFilePaste, false),
+                ("TIFF", HandleFilePaste, false),
+                (DataFormats.Bitmap, HandleFilePaste, true),
+                (DataFormats.Dib, HandleFilePaste, true),
             };
 
-            foreach (var (format, process) in handlers)
+            foreach (var (format, process, autoConvert) in handlers)
             {
-                if (!e.DataObject.GetDataPresent(format))
+                if (!e.DataObject.GetDataPresent(format, autoConvert))
                     continue;
 
-                if (process(e.DataObject, format) is not ImageContainer img)
+                if (process(e.DataObject, format, autoConvert) is not ImageContainer img)
                     continue;
 
                 e.CancelCommand();

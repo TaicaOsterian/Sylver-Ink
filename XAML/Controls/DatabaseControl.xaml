@@ -225,7 +225,7 @@
                                      ItemsSource="{Binding AppSettings.RecentNotes}"
                                      Margin="0,0,1,0"
                                      MinWidth="60"
-                                     MouseUp="ListItemChosen"
+                                     PreviewMouseUp="ListItemChosen"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                      ScrollViewer.VerticalScrollBarVisibility="Disabled"
                                      x:Name="ShortChangesBox"

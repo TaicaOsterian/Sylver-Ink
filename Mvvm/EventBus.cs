@@ -46,7 +46,7 @@ internal static class EventBus
     /// Subscribe to a strongly-typed event.
     /// </summary>
     /// <param name="handler">The callback method to invoke.</param>
-    /// <param name="onUiThread">If true, automatically dispatches execution onto the UI thread.</param>
+    /// <param name="onUiThread">If true, dispatch execution onto the UI thread.</param>
     internal static void Subscribe<T>(Action<T> handler, bool onUiThread = false)
     {
         ArgumentNullException.ThrowIfNull(handler);

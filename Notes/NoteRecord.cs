@@ -23,6 +23,7 @@ internal record struct StringDiff()
 public sealed partial class NoteRecord
 {
     private string? _cachedPreview;
+    private string _cachedPlaintext = string.Empty;
     private long Created = -1;
     private int _index = -1;
     private string? Initial = string.Empty;
@@ -30,6 +31,7 @@ public sealed partial class NoteRecord
     private DateTime LastChangeObject = DateTime.UtcNow;
     private string LastQuery = string.Empty;
     private bool LatestDirty = true;
+    private bool PlaintextDirty = true;
     private bool PreviewDirty = true;
     private readonly LinkedStack<NoteRevision> Revisions = [];
     private readonly List<string> Tags = [];
@@ -146,6 +148,7 @@ public sealed partial class NoteRecord
 
         Revisions.Push(revision);
         LatestDirty = true;
+        PlaintextDirty = true;
         PreviewDirty = true;
         TagsDirty = true;
     }
@@ -160,7 +163,7 @@ public sealed partial class NoteRecord
         CreateRevision(TextConverter.Save(document, TextFormat.Xaml), Autosave: true);
         DB?.Autosave(cts);
         DelayVisualUpdates = false;
-        SylverInk.Mvvm.EventBus.Publish(new NotesChangedEvent(DB));
+        EventBus.Publish(new NotesChangedEvent(DB));
     }
 
     internal void CreateRevision(string NewVersion, bool Autosave = false)
@@ -192,6 +195,7 @@ public sealed partial class NoteRecord
         Initial = string.Empty;
         LastChange = DateTime.UtcNow.ToBinary();
         LatestDirty = true;
+        PlaintextDirty = true;
         PreviewDirty = true;
         Revisions.Clear();
         TagsDirty = true;
@@ -207,6 +211,7 @@ public sealed partial class NoteRecord
         LastChange = GetNumRevisions() == 0 ? Created : Revisions.Peek().Created;
         LastChangeObject = DateTime.FromBinary(LastChange);
         LatestDirty = true;
+        PlaintextDirty = true;
         PreviewDirty = true;
 
         EventBus.Publish(new NotesChangedEvent(DB));
@@ -378,8 +383,8 @@ public sealed partial class NoteRecord
                     if (!db.WordPercentages.ContainsKey(val))
                         continue;
 
-                    // To be treated as a tag, a word must be less common than 0.1% of all words in at least one database.
-                    if (db.WordPercentages[val] < Math.Max(0.1, 100.0 - db.WordPercentages.Count))
+                    // To be treated as a tag, a word must be less common than 2% of all words in at least one database.
+                    if (db.WordPercentages[val] < Math.Max(2.0, 100.0 - db.WordPercentages.Count))
                         Tags.Add(val);
                 }
             }
@@ -415,7 +420,16 @@ public sealed partial class NoteRecord
 
     internal int GetNumRevisions() => Revisions.Count();
 
-    private string GetPlaintext() => TextConverter.Convert(Reconstruct(), TextFormat.Xaml, TextFormat.Plaintext);
+    private string GetPlaintext()
+    {
+        if (PlaintextDirty)
+        {
+            _cachedPlaintext = TextConverter.Convert(Reconstruct(), TextFormat.Xaml, TextFormat.Plaintext);
+            PlaintextDirty = false;
+        }
+
+        return _cachedPlaintext;
+    }
 
     internal NoteRevision GetRevision() => Revisions.Peek();
 
@@ -517,6 +531,7 @@ public sealed partial class NoteRecord
         string final = Initial ?? string.Empty;
         if (!Revisions.Any())
         {
+            Latest = final;
             LatestDirty = false;
             return final;
         }
@@ -720,6 +735,7 @@ public sealed partial class NoteRecord
         Revisions.Clear();
         Initial = ParsedInitial;
         LatestDirty = true;
+        PlaintextDirty = true;
         PreviewDirty = true;
 
         ReconstructRevisions(CreatedTags, ReconstructedSubstrings);
@@ -743,12 +759,13 @@ public sealed partial class NoteRecord
         Revisions.Clear();
         Initial = ParsedInitial;
         LatestDirty = true;
+        PlaintextDirty = true;
         PreviewDirty = true;
 
         ReconstructRevisions(CreatedTags, ReconstructedSubstrings);
     }
 
-    public override string ToString() => GetPlaintext();
+    public override string ToString() => Concurrent(GetPlaintext);
 
     internal string ToXaml() => Reconstruct();
 

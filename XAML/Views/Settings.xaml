@@ -176,6 +176,9 @@
 
                         <ComboBoxItem Content="{x:Static properties:Strings.LastChangedDate}"
                                       Tag="ByChange" />
+
+                        <ComboBoxItem Content="{x:Static properties:Strings.Word_Text}"
+                                      Tag="ByText" />
                     </ComboBox>
 
                     <CheckBox Grid.Column="1"
