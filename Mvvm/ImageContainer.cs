@@ -1,6 +1,5 @@
 ﻿using SylverInk.XAML;
 using System.ComponentModel;
-using System.Text;
 using System.Windows.Markup;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -364,8 +363,6 @@ public sealed class ImageContainer : Image, IDisposable
         string mime;
         int srcWidth, srcHeight;
         bool animated;
-
-        string data = Encoding.UTF8.GetString(originalBytes);
 
         using (var probeStream = new MemoryStream(originalBytes, writable: false))
         {

@@ -61,7 +61,7 @@ internal static class ClipboardUtils
         if (!xmlReader.ReadToFollowing("img"))
             return null;
 
-        if ((xmlReader.GetAttribute("resource") ?? xmlReader.GetAttribute("src")) is not string src)
+        if (xmlReader.GetAttribute("src") is not string src)
             return null;
 
         return Uri.TryCreate(src, UriKind.Absolute, out var uri) ? uri : null;
