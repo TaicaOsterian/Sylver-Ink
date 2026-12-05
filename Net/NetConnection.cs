@@ -117,7 +117,7 @@ internal class NetConnection : IDisposable
                     stream.ReadExactly(textBuffer, 0, textCount);
                     outBuffer.AddRange(textBuffer);
 
-                    Concurrent(DB.Load);
+                    Concurrent(DB.Load, textBuffer);
                 }
                 break;
             case MessageType.RecordAdd:
