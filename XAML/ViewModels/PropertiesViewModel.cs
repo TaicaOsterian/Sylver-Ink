@@ -218,6 +218,8 @@ internal sealed partial class PropertiesViewModel : ViewModelBase
 
         DateTime reversion = RestoreDate ?? DateTime.UtcNow;
         reversion = reversion.Date.AddHours(double.Parse(Hour, NumberFormatInfo.InvariantInfo)).AddMinutes(double.Parse(Minute, NumberFormatInfo.InvariantInfo));
+        if (Meridian.Equals("PM", StringComparison.Ordinal))
+            reversion = reversion.Date.AddHours(12);
 
         CurrentDatabase.Revert(reversion);
         await Task.Run(InitializeProperties);
