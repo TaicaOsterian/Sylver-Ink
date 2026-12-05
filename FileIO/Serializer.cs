@@ -168,19 +168,21 @@ internal sealed class Serializer : IDisposable
     /// <summary>
     /// Initialize the serializer's underlying stream for reading.
     /// </summary>
-    internal bool OpenRead(string path)
+    internal bool OpenRead(string? path = null, byte[]? data = null)
     {
         try
         {
             Close();
 
-            _fileStream = new FileStream(path,
-                FileMode.Open,
-                FileAccess.Read,
-                FileShare.ReadWrite | FileShare.Delete);
+            _fileStream = string.IsNullOrWhiteSpace(path)
+                ? new MemoryStream(data ?? [], false)
+                : new FileStream(path,
+                    FileMode.Open,
+                    FileAccess.Read,
+                    FileShare.ReadWrite | FileShare.Delete);
 
             IsOpen = true;
-            _path = path;
+            _path = path ?? string.Empty;
             _writing = false;
 
             ReadHeader();
@@ -207,7 +209,14 @@ internal sealed class Serializer : IDisposable
             _path = path ?? string.Empty;
             _pathTmp = $"{_path}.tmp";
 
-            _fileStream = string.IsNullOrWhiteSpace(_path) ? new MemoryStream() : new FileStream(_pathTmp, FileMode.Create, FileAccess.Write, FileShare.None, 4096);
+            _fileStream = string.IsNullOrWhiteSpace(_path)
+                ? new MemoryStream()
+                : new FileStream(_pathTmp,
+                    FileMode.Create,
+                    FileAccess.Write,
+                    FileShare.None,
+                    4096);
+
             IsOpen = true;
             _writing = true;
 

@@ -84,7 +84,7 @@ internal sealed partial class NoteController : IDisposable
         PropagateIndices();
         ReloadSerializer();
 
-        if (!Open(filename, true, true))
+        if (!Open(path: filename, writing: true, hidden: true))
             return;
 
         if (_serializer?.DatabaseFormat >= 7)
@@ -161,6 +161,7 @@ internal sealed partial class NoteController : IDisposable
         if (Format > HighestSIDBFormat)
         {
             EnforceNoForwardCompatibility = true;
+            Loaded = false;
             _serializer?.Close();
             MessageBox.Show(Strings.Message_DatabaseTooNew, Strings.Title_Error, MessageBoxButton.OK, MessageBoxImage.Error);
             return;
@@ -190,6 +191,7 @@ internal sealed partial class NoteController : IDisposable
         _serializer?.Close();
         Changed = false;
         IndicesDirty = true;
+        Loaded = true;
         PropagateIndices();
     }
 
@@ -317,7 +319,7 @@ internal sealed partial class NoteController : IDisposable
         EventBus.Publish(new NotificationRequestedEvent(string.Format(CultureInfo.CurrentCulture, CacheBackupSuccess.Format, file)));
     }
 
-    internal bool Open(string path, bool writing = false, bool hidden = false)
+    internal bool Open(string? path = null, byte[]? data = null, bool writing = false, bool hidden = false)
     {
         _serializer = new()
         {
@@ -328,6 +330,9 @@ internal sealed partial class NoteController : IDisposable
 
         if (writing)
             return _serializer.OpenWrite(path);
+
+        if (data is not null)
+            return _serializer.OpenRead(data: data);
 
         return _serializer.OpenRead(path);
     }
@@ -373,7 +378,7 @@ internal sealed partial class NoteController : IDisposable
         if (_serializer is null)
             ReloadSerializer();
 
-        if (!Open(filename))
+        if (!Open(path: filename))
             return;
 
         Format = _serializer?.DatabaseFormat ?? HighestSIDBFormat;
@@ -381,6 +386,7 @@ internal sealed partial class NoteController : IDisposable
         if (Format > HighestSIDBFormat)
         {
             EnforceNoForwardCompatibility = true;
+            Loaded = false;
             _serializer?.Close();
             MessageBox.Show(Strings.Message_DatabaseTooNew, Strings.Title_Error, MessageBoxButton.OK, MessageBoxImage.Error);
             return;
@@ -414,6 +420,7 @@ internal sealed partial class NoteController : IDisposable
         _serializer?.Close();
         Changed = true;
         IndicesDirty = true;
+        Loaded = true;
         PropagateIndices();
     }
 
@@ -555,12 +562,9 @@ internal sealed partial class NoteController : IDisposable
             var matches = Lowercase().Matches(recordText.ToLowerInvariant());
             foreach (Match m in matches)
             {
-                foreach (Group group in m.Groups.Values)
-                {
-                    WordPercentages.TryAdd(group.Value, 0.0);
-                    WordPercentages[group.Value]++;
-                    total++;
-                }
+                WordPercentages.TryAdd(m.Value, 0.0);
+                WordPercentages[m.Value]++;
+                total++;
             }
         }
 
@@ -571,6 +575,6 @@ internal sealed partial class NoteController : IDisposable
         }
     }
 
-    [GeneratedRegex(@"(\p{Ll}+)")]
+    [GeneratedRegex(@"\p{Ll}+")]
     private partial Regex Lowercase();
 }
