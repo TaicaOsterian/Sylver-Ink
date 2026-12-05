@@ -369,24 +369,21 @@ public sealed partial class NoteRecord
 
         var recordText = ToString();
         var matches = Lowercase().Matches(recordText.ToLowerInvariant());
-        foreach (Match match in matches)
+        foreach (Match m in matches)
         {
-            foreach (Group group in match.Groups.Values)
-            {
-                var val = group.Value.ToLowerInvariant();
+            var val = m.Value.ToLowerInvariant();
 
-                if (Tags.Contains(val))
+            if (Tags.Contains(val))
+                continue;
+
+            foreach (Database db in Databases)
+            {
+                if (!db.WordPercentages.ContainsKey(val))
                     continue;
 
-                foreach (Database db in Databases)
-                {
-                    if (!db.WordPercentages.ContainsKey(val))
-                        continue;
-
-                    // To be treated as a tag, a word must be less common than 2% of all words in at least one database.
-                    if (db.WordPercentages[val] < Math.Max(2.0, 100.0 - db.WordPercentages.Count))
-                        Tags.Add(val);
-                }
+                // To be treated as a tag, a word must have a frequency of at most 0.75% out of all words in at least one database.
+                if (db.WordPercentages[val] < 0.75)
+                    Tags.Add(val);
             }
         }
 
@@ -486,13 +483,10 @@ public sealed partial class NoteRecord
 
         ExtractTags();
 
-        foreach (Match match in matches)
+        foreach (Match m in matches)
         {
-            foreach (Group group in match.Groups.Values)
-            {
-                if (Tags.Contains(group.Value.ToLowerInvariant()))
-                    outCount++;
-            }
+            if (Tags.Contains(m.Value.ToLowerInvariant()))
+                outCount++;
         }
 
         LastQuery = format;
@@ -774,6 +768,6 @@ public sealed partial class NoteRecord
     [GeneratedRegex(@"<Paragraph><Run Tag=""base64"">[^<]*</Run></Paragraph>|<Paragraph Tag=""base64"">[\s\S]*?</Paragraph>", RegexOptions.Singleline)]
     private static partial Regex ImageRunRegex();
 
-    [GeneratedRegex(@"(\p{Ll}+)")]
+    [GeneratedRegex(@"\p{Ll}+")]
     private static partial Regex Lowercase();
 }

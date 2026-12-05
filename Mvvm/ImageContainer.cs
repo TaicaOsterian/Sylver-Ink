@@ -569,7 +569,7 @@ public sealed class ImageContainer : Image, IDisposable
         }
         finally
         {
-            GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
+            GC.Collect(2, GCCollectionMode.Forced, blocking: false, compacting: true);
         }
     }
 
@@ -592,7 +592,7 @@ public sealed class ImageContainer : Image, IDisposable
         }
         finally
         {
-            GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
+            GC.Collect(2, GCCollectionMode.Forced, blocking: false, compacting: true);
         }
     }
 
@@ -609,7 +609,7 @@ public sealed class ImageContainer : Image, IDisposable
         }
         finally
         {
-            GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
+            GC.Collect(2, GCCollectionMode.Forced, blocking: false, compacting: true);
         }
     }
 
