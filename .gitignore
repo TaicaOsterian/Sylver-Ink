@@ -47,3 +47,4 @@ GlobalSuppressions.cs
 *.Designer.cs
 *.tmp
 changeEndings.sh
+*.db*
