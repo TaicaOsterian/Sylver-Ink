@@ -69,7 +69,7 @@ internal sealed class Database : IDisposable
         }
         finally
         {
-            GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
+            GC.Collect(2, GCCollectionMode.Forced, blocking: false, compacting: true);
         }
     }
 
@@ -323,6 +323,20 @@ internal sealed class Database : IDisposable
         return true;
     }
 
+    internal void Load(byte[] data)
+    {
+        if (!Controller.Open(data: data))
+            return;
+
+        Controller.DeserializeRecords();
+        Loaded = Controller.Loaded;
+
+        if (Controller.EnforceNoForwardCompatibility)
+            throw new NotSupportedException(Strings.DatabaseTooNew);
+
+        EventBus.Publish(new NotesChangedEvent(this));
+    }
+
     internal void Load(string dbFile)
     {
         Controller = new(DBFile = dbFile, this);
@@ -411,7 +425,7 @@ internal sealed class Database : IDisposable
         RemoveRecordTab(e.Record);
     }
 
-    internal bool Open(string path, bool writing = false) => Controller.Open(path, writing);
+    internal bool Open(string path, bool writing = false) => Controller.Open(path: path, writing: writing);
 
     internal void PopPreviousNote()
     {
@@ -476,6 +490,7 @@ internal sealed class Database : IDisposable
         else
             FileUtils.Erase(oldFile);
 
+        Changed = true;
         Save();
     }
 
@@ -510,7 +525,7 @@ internal sealed class Database : IDisposable
             if (DBFile.Equals(targetFile, SystemStringComparison))
                 MakeBackup(true);
 
-            if (!Controller.Open($"{targetFile}", true))
+            if (!Controller.Open(path: $"{targetFile}", writing: true))
                 return;
 
             Controller.SerializeRecords();
@@ -526,7 +541,7 @@ internal sealed class Database : IDisposable
         }
         finally
         {
-            GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
+            GC.Collect(2, GCCollectionMode.Forced, blocking: false, compacting: true);
         }
     }
 
