@@ -77,13 +77,11 @@ internal class NetConnection : IDisposable
 
         int oldData;
 
-        await Task.Run(() =>
+        do
         {
-            do
-            {
-                oldData = client.Available;
-            } while (SpinWait.SpinUntil(new(() => oldData != client.Available), 500));
-        });
+            oldData = client.Available;
+            Thread.Sleep(500);
+        } while (oldData != client.Available);
 
         var stream = client.GetStream();
         var outBuffer = new List<byte>();
@@ -108,6 +106,20 @@ internal class NetConnection : IDisposable
 
         switch (type)
         {
+            case MessageType.DatabaseInit:
+                stream.ReadExactly(intBuffer, 0, 4);
+                textCount = IntFromBytes(intBuffer);
+                outBuffer.AddRange(intBuffer);
+
+                if (textCount > 0)
+                {
+                    textBuffer = new byte[textCount];
+                    stream.ReadExactly(textBuffer, 0, textCount);
+                    outBuffer.AddRange(textBuffer);
+
+                    Concurrent(DB.Load);
+                }
+                break;
             case MessageType.RecordAdd:
                 stream.ReadExactly(intBuffer, 0, 4);
                 textCount = IntFromBytes(intBuffer);

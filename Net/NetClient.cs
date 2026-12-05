@@ -19,10 +19,13 @@ internal sealed class NetClient : NetConnection
 
             while (!task.CancellationPending)
             {
+                Thread.Sleep(500);
+
                 if (this.DB is null)
                     return;
 
-                Thread.Sleep(500);
+                if (Connected == false)
+                    return;
 
                 if (DBClient.Available <= 0)
                     continue;
@@ -65,11 +68,14 @@ internal sealed class NetClient : NetConnection
         {
             await DBClient.ConnectAsync(Address, TcpPort);
             await DBClient.GetStream().WriteAsync(new List<byte>([Flags ?? 0]).ToArray());
+            WatchTask.RunWorkerAsync();
+            Connected = true;
         }
         catch (Exception e)
         {
             App.LogException(e);
             EventBus.Publish(new NotificationRequestedEvent(Strings.FailedConnection!));
+            Disconnect();
             if (DB is not null)
                 Concurrent(RemoveDatabase, DB);
             return;
@@ -79,7 +85,10 @@ internal sealed class NetClient : NetConnection
     internal async void Disconnect()
     {
         DBClient.Close();
-        SpinWait.SpinUntil(new(() => !DBClient.Connected));
+        do
+        {
+            Thread.Sleep(100);
+        } while (DBClient.Connected);
         Active = false;
         Connected = false;
     }
@@ -93,7 +102,7 @@ internal sealed class NetClient : NetConnection
         {
             DBClient.Dispose();
             EventBus.Unsubscribe<NetworkMessageReceivedEvent>(OnMessageReceived);
-            base.Dispose();
+            base.Dispose(disposing);
         }
 
         _disposed = true;

@@ -51,17 +51,23 @@ internal sealed class NetServer : NetConnection
                     continue;
 
                 var client = DBServer.AcceptTcpClient();
-                SpinWait.SpinUntil(new(() => client.Available != 0));
+
+                do
+                {
+                    Thread.Sleep(100);
+                } while (client.Available == 0);
+
                 var stream = client.GetStream();
                 Flags = (byte)stream.ReadByte();
 
                 var data = DB.SerializeRecords(true) ?? [];
                 int dataLength = data.Length;
 
-                data = [(byte)MessageType.DatabaseInit, 0, 0, 0, 0, .. dataLength.ToByteArray(), .. data];
-
                 if (dataLength > 0)
+                {
+                    data = [(byte)MessageType.DatabaseInit, 0, 0, 0, 0, .. dataLength.ToByteArray(), .. data];
                     stream.WriteAsync(data).AsTask().Wait();
+                }
 
                 Clients.Add(client);
             }
@@ -101,14 +107,15 @@ internal sealed class NetServer : NetConnection
         if (_disposed)
             return;
 
-        if (disposing)
-        {
-            DBServer.Dispose();
-            WatchTask.Dispose();
-            Clients.Clear();
-            EventBus.Unsubscribe<NetworkMessageReceivedEvent>(OnMessageReceived);
-            base.Dispose();
-        }
+        base.Dispose(disposing);
+
+        if (!disposing)
+            return;
+
+        DBServer.Dispose();
+        WatchTask.Dispose();
+        Clients.Clear();
+        EventBus.Unsubscribe<NetworkMessageReceivedEvent>(OnMessageReceived);
 
         _disposed = true;
     }
@@ -177,12 +184,13 @@ internal sealed class NetServer : NetConnection
         {
             try
             {
-                if (IPAddress.TryParse((await new HttpClient().GetStringAsync(DNSAddresses[i])).Trim(), out var address))
-                {
-                    AddressCode = CodeFromAddress(address, this.Flags);
-                    Address = CodeToAddress(AddressCode, out this.Flags);
-                    break;
-                }
+                using var client = new HttpClient();
+                if (!IPAddress.TryParse((await client.GetStringAsync(DNSAddresses[i])).Trim(), out var address))
+                    continue;
+
+                AddressCode = CodeFromAddress(address, this.Flags);
+                Address = CodeToAddress(AddressCode, out this.Flags);
+                break;
             }
             catch (Exception e)
             {
@@ -193,7 +201,7 @@ internal sealed class NetServer : NetConnection
 
         if (Address.Equals(IPAddress.Loopback))
         {
-            MessageBox.Show(Strings.FailedDNSConnection, Strings.Title_Error, MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(Strings.FailedDNSConnection!, Strings.Title_Error, MessageBoxButton.OK, MessageBoxImage.Error);
             Active = false;
             Serving = false;
             return false;
