@@ -55,8 +55,16 @@ internal static class ClipboardUtils
         if (fragmentStart is null || fragmentEnd is null)
             return null;
 
-        using var stringReader = new StringReader(baseHtml[(int)fragmentStart..(int)fragmentEnd]);
-        using var xmlReader = XmlReader.Create(stringReader);
+        // Fragment measurements count UTF8 byte offsets, not string character offsets. If the HTML contains accented letters, emoji, etc. then naively slicing would truncate it.
+        var bytes = Encoding.UTF8.GetBytes(baseHtml);
+        var htmlFromBytes = Encoding.UTF8.GetString(bytes[(int)fragmentStart..(int)fragmentEnd]);
+
+        using var stringReader = new StringReader(htmlFromBytes);
+        using var xmlReader = XmlReader.Create(stringReader, new XmlReaderSettings()
+        {
+            ConformanceLevel = ConformanceLevel.Fragment,
+            DtdProcessing = DtdProcessing.Ignore,
+        });
 
         if (!xmlReader.ReadToFollowing("img"))
             return null;
