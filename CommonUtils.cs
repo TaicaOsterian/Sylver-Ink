@@ -122,6 +122,8 @@ internal static partial class CommonUtils
             {
                 do
                 {
+                    Thread.Sleep(500);
+
                     InitComplete = Databases.Count > 0
                         && SettingsLoaded
                         && UpdatesChecked;
