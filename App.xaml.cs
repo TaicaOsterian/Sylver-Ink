@@ -80,7 +80,21 @@ public sealed partial class App : Application
         finally
         {
             SystemEvents.SessionEnding -= OnSessionEnding;
-            Process.Start("shutdown", "/r /t 0");
+
+            switch (e.Reason)
+            {
+                case SessionEndReasons.Logoff:
+                    break;
+                case SessionEndReasons.SystemShutdown:
+                    Process.Start("shutdown", "/t 0");
+                    break;
+                default:
+                    Process.Start("shutdown", "/r /t 0");
+                    break;
+            }
+
+            AbortRun = true;
+            Current.MainWindow.Close();
         }
     }
 
