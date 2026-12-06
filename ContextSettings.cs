@@ -559,200 +559,222 @@ public sealed class ContextSettings : ViewModelBase
 
         foreach (string setting in File.ReadAllLines(SettingsFile))
         {
-            var keyValue = setting.Trim().Split(':', 2);
+            string[] keyValue;
 
-            if (string.IsNullOrWhiteSpace(keyValue[0]))
-                continue;
-
-            if (string.IsNullOrWhiteSpace(keyValue[1]))
-                continue;
-
-            switch (keyValue[0])
+            try
             {
-                case "AccentBackground":
-                    _accentBackground = BrushFromBytes(keyValue[1]);
-                    break;
-                case "AccentForeground":
-                    _accentForeground = BrushFromBytes(keyValue[1]);
-                    break;
-                case "FirstRun":
-                    if (!bool.TryParse(keyValue[1], out var firstRun))
-                        firstRun = true;
+                keyValue = setting.Trim().Split(':', 2);
 
-                    FirstRun = firstRun;
-                    break;
-                case "FontFamily":
-                    MainFontFamily = new(keyValue[1]);
-                    break;
-                case "FontSize":
-                    if (!double.TryParse(keyValue[1], CultureInfo.InvariantCulture, out var mainFontSize))
-                        mainFontSize = 11.0;
+                if (string.IsNullOrWhiteSpace(keyValue[0]))
+                    continue;
 
-                    MainFontSize = mainFontSize;
-                    break;
-                case "HighContrast":
-                    if (!bool.TryParse(keyValue[1], out var highContrast))
-                        highContrast = false;
+                if (string.IsNullOrWhiteSpace(keyValue[1]))
+                    continue;
+            }
+            catch (IndexOutOfRangeException)
+            {
+                continue;
+            }
+            catch (Exception ex)
+            {
+                App.LogException(ex);
+                continue;
+            }
 
-                    HighContrast = highContrast;
-                    break;
-                case "HighContrastAssist":
-                    if (!bool.TryParse(keyValue[1], out var highContrastAssist))
-                        highContrastAssist = true;
+            try
+            {
+                switch (keyValue[0])
+                {
+                    case "AccentBackground":
+                        _accentBackground = BrushFromBytes(keyValue[1]);
+                        break;
+                    case "AccentForeground":
+                        _accentForeground = BrushFromBytes(keyValue[1]);
+                        break;
+                    case "FirstRun":
+                        if (!bool.TryParse(keyValue[1], out var firstRun))
+                            firstRun = true;
 
-                    HighContrastAssist = highContrastAssist;
-                    break;
-                case "LastActiveDatabase":
-                    LastActiveDatabase = keyValue[1];
-                    break;
-                case "LastActiveNotes":
-                    foreach (var note in keyValue[1].Split(';').Distinct())
-                    {
-                        if (!string.IsNullOrWhiteSpace(note))
-                            LastActiveNotes.Add(note);
-                    }
+                        FirstRun = firstRun;
+                        break;
+                    case "FontFamily":
+                        MainFontFamily = new(keyValue[1]);
+                        break;
+                    case "FontSize":
+                        if (!double.TryParse(keyValue[1], CultureInfo.InvariantCulture, out var mainFontSize))
+                            mainFontSize = 11.0;
 
-                    break;
-                case "LastActiveNotesHeight":
-                    foreach (var sHeight in keyValue[1].Split(';').Distinct())
-                    {
-                        var hSplit = sHeight.Split(':');
-                        if (hSplit.Length < 3)
-                            continue;
+                        MainFontSize = mainFontSize;
+                        break;
+                    case "HighContrast":
+                        if (!bool.TryParse(keyValue[1], out var highContrast))
+                            highContrast = false;
 
-                        if (int.TryParse(hSplit[2], CultureInfo.InvariantCulture, out var dHeight))
-                            LastActiveNotesHeight.TryAdd(hSplit[0] + ":" + hSplit[1], dHeight);
-                    }
-                    break;
-                case "LastActiveNotesLeft":
-                    foreach (var sLeft in keyValue[1].Split(';').Distinct())
-                    {
-                        var lSplit = sLeft.Split(':');
-                        if (lSplit.Length < 3)
-                            continue;
+                        HighContrast = highContrast;
+                        break;
+                    case "HighContrastAssist":
+                        if (!bool.TryParse(keyValue[1], out var highContrastAssist))
+                            highContrastAssist = true;
 
-                        if (int.TryParse(lSplit[2], CultureInfo.InvariantCulture, out var dLeft))
-                            LastActiveNotesLeft.TryAdd(lSplit[0] + ":" + lSplit[1], dLeft);
-                    }
-                    break;
-                case "LastActiveNotesTop":
-                    foreach (var sTop in keyValue[1].Split(';').Distinct())
-                    {
-                        var tSplit = sTop.Split(':');
-                        if (tSplit.Length < 3)
-                            continue;
+                        HighContrastAssist = highContrastAssist;
+                        break;
+                    case "LastActiveDatabase":
+                        LastActiveDatabase = keyValue[1];
+                        break;
+                    case "LastActiveNotes":
+                        foreach (var note in keyValue[1].Split(';').Distinct())
+                        {
+                            if (!string.IsNullOrWhiteSpace(note))
+                                LastActiveNotes.Add(note);
+                        }
 
-                        if (int.TryParse(tSplit[2], CultureInfo.InvariantCulture, out var dTop))
-                            LastActiveNotesTop.TryAdd(tSplit[0] + ":" + tSplit[1], dTop);
-                    }
-                    break;
-                case "LastActiveNotesWidth":
-                    foreach (var sWidth in keyValue[1].Split(';').Distinct())
-                    {
-                        var wSplit = sWidth.Split(':');
-                        if (wSplit.Length < 3)
-                            continue;
+                        break;
+                    case "LastActiveNotesHeight":
+                        foreach (var sHeight in keyValue[1].Split(';').Distinct())
+                        {
+                            var hSplit = sHeight.Split(':');
+                            if (hSplit.Length < 3)
+                                continue;
 
-                        if (int.TryParse(wSplit[2], CultureInfo.InvariantCulture, out var dWidth))
-                            LastActiveNotesWidth.TryAdd(wSplit[0] + ":" + wSplit[1], dWidth);
-                    }
-                    break;
-                case "LastDatabases":
-                    FirstRun = false;
-                    LastDatabases.AddRange(keyValue[1].Replace("?\\", DocumentsFolder).Split(';').Distinct().Where(File.Exists));
-                    break;
-                case "LastUpdate":
-                    if (!long.TryParse(keyValue[1], CultureInfo.InvariantCulture, out var lastUpdate))
-                        lastUpdate = 0;
+                            if (int.TryParse(hSplit[2], CultureInfo.InvariantCulture, out var dHeight))
+                                LastActiveNotesHeight.TryAdd(hSplit[0] + ":" + hSplit[1], dHeight);
+                        }
+                        break;
+                    case "LastActiveNotesLeft":
+                        foreach (var sLeft in keyValue[1].Split(';').Distinct())
+                        {
+                            var lSplit = sLeft.Split(':');
+                            if (lSplit.Length < 3)
+                                continue;
 
-                    LastUpdate = lastUpdate;
-                    break;
-                case "ListBackground":
-                    _listBackground = BrushFromBytes(keyValue[1]);
-                    break;
-                case "ListForeground":
-                    _listForeground = BrushFromBytes(keyValue[1]);
-                    break;
-                case "MenuBackground":
-                    _menuBackground = BrushFromBytes(keyValue[1]);
-                    break;
-                case "MenuForeground":
-                    _menuForeground = BrushFromBytes(keyValue[1]);
-                    break;
-                case "NewNoteHotKey":
-                    _newNoteHotKey = HotKey.FromString(keyValue[1]);
-                    _newNoteHotKey.KeyID = HotKeyUtils.NewNoteHotKeyID;
-                    break;
-                case "NoteClickthrough":
-                    if (!double.TryParse(keyValue[1], CultureInfo.InvariantCulture, out var clickthrough))
-                        clickthrough = 0.0;
+                            if (int.TryParse(lSplit[2], CultureInfo.InvariantCulture, out var dLeft))
+                                LastActiveNotesLeft.TryAdd(lSplit[0] + ":" + lSplit[1], dLeft);
+                        }
+                        break;
+                    case "LastActiveNotesTop":
+                        foreach (var sTop in keyValue[1].Split(';').Distinct())
+                        {
+                            var tSplit = sTop.Split(':');
+                            if (tSplit.Length < 3)
+                                continue;
 
-                    NoteClickthrough = clickthrough;
-                    break;
-                case "NoteTransparency":
-                    if (!double.TryParse(keyValue[1], CultureInfo.InvariantCulture, out var transparency))
-                        transparency = 0.0;
+                            if (int.TryParse(tSplit[2], CultureInfo.InvariantCulture, out var dTop))
+                                LastActiveNotesTop.TryAdd(tSplit[0] + ":" + tSplit[1], dTop);
+                        }
+                        break;
+                    case "LastActiveNotesWidth":
+                        foreach (var sWidth in keyValue[1].Split(';').Distinct())
+                        {
+                            var wSplit = sWidth.Split(':');
+                            if (wSplit.Length < 3)
+                                continue;
 
-                    NoteTransparency = transparency;
-                    break;
-                case "PreviousNoteHotKey":
-                    _previousNoteHotKey = HotKey.FromString(keyValue[1]);
-                    _previousNoteHotKey.KeyID = HotKeyUtils.PreviousNoteHotKeyID;
-                    break;
-                case "PromptForUpdate":
-                    if (!bool.TryParse(keyValue[1], out var promptForUpdate))
-                        promptForUpdate = true;
+                            if (int.TryParse(wSplit[2], CultureInfo.InvariantCulture, out var dWidth))
+                                LastActiveNotesWidth.TryAdd(wSplit[0] + ":" + wSplit[1], dWidth);
+                        }
+                        break;
+                    case "LastDatabases":
+                        FirstRun = false;
+                        LastDatabases.AddRange(keyValue[1].Replace("?\\", DocumentsFolder).Split(';').Distinct().Where(File.Exists));
+                        break;
+                    case "LastUpdate":
+                        if (!long.TryParse(keyValue[1], CultureInfo.InvariantCulture, out var lastUpdate))
+                            lastUpdate = 0;
 
-                    PromptForUpdate = promptForUpdate;
-                    break;
-                case "PromptOnUnsaved":
-                    if (!bool.TryParse(keyValue[1], out var promptOnUnsaved))
-                        promptOnUnsaved = true;
+                        LastUpdate = lastUpdate;
+                        break;
+                    case "ListBackground":
+                        _listBackground = BrushFromBytes(keyValue[1]);
+                        break;
+                    case "ListForeground":
+                        _listForeground = BrushFromBytes(keyValue[1]);
+                        break;
+                    case "MenuBackground":
+                        _menuBackground = BrushFromBytes(keyValue[1]);
+                        break;
+                    case "MenuForeground":
+                        _menuForeground = BrushFromBytes(keyValue[1]);
+                        break;
+                    case "NewNoteHotKey":
+                        _newNoteHotKey = HotKey.FromString(keyValue[1]);
+                        _newNoteHotKey.KeyID = HotKeyUtils.NewNoteHotKeyID;
+                        break;
+                    case "NoteClickthrough":
+                        if (!double.TryParse(keyValue[1], CultureInfo.InvariantCulture, out var clickthrough))
+                            clickthrough = 0.0;
 
-                    PromptOnUnsaved = promptOnUnsaved;
-                    break;
-                case "QueryAllDatabases":
-                    if (!bool.TryParse(keyValue[1], out var queryAllDatabases))
-                        queryAllDatabases = false;
+                        NoteClickthrough = clickthrough;
+                        break;
+                    case "NoteTransparency":
+                        if (!double.TryParse(keyValue[1], CultureInfo.InvariantCulture, out var transparency))
+                            transparency = 0.0;
 
-                    QueryAllDatabases = queryAllDatabases;
-                    break;
-                case "RecentDatabases":
-                    FirstRun = false;
+                        NoteTransparency = transparency;
+                        break;
+                    case "PreviousNoteHotKey":
+                        _previousNoteHotKey = HotKey.FromString(keyValue[1]);
+                        _previousNoteHotKey.KeyID = HotKeyUtils.PreviousNoteHotKeyID;
+                        break;
+                    case "PromptForUpdate":
+                        if (!bool.TryParse(keyValue[1], out var promptForUpdate))
+                            promptForUpdate = true;
 
-                    foreach (var path in keyValue[1].Replace("?\\", DocumentsFolder).Split(';').Distinct())
-                        RecentDatabases.Add(new() { FullPath = path });
+                        PromptForUpdate = promptForUpdate;
+                        break;
+                    case "PromptOnUnsaved":
+                        if (!bool.TryParse(keyValue[1], out var promptOnUnsaved))
+                            promptOnUnsaved = true;
 
-                    break;
-                case "RecentNotesSortMode":
-                    if (!int.TryParse(keyValue[1], CultureInfo.InvariantCulture, out var sortMode))
-                        sortMode = (int)SortType.ByChange;
+                        PromptOnUnsaved = promptOnUnsaved;
+                        break;
+                    case "QueryAllDatabases":
+                        if (!bool.TryParse(keyValue[1], out var queryAllDatabases))
+                            queryAllDatabases = false;
 
-                    RecentEntriesSortMode = (SortType)sortMode;
-                    break;
-                case "RibbonDisplayMode":
-                    if (!int.TryParse(keyValue[1], CultureInfo.InvariantCulture, out var displayMode))
-                        displayMode = (int)DisplayType.Content;
+                        QueryAllDatabases = queryAllDatabases;
+                        break;
+                    case "RecentDatabases":
+                        FirstRun = false;
 
-                    RibbonTabContent = (DisplayType)displayMode;
-                    break;
-                case "StickyNotesOnTop":
-                    if (!bool.TryParse(keyValue[1], out var notesOnTop))
-                        StickyNotesOnTop = true;
+                        foreach (var path in keyValue[1].Replace("?\\", DocumentsFolder).Split(';').Distinct())
+                            RecentDatabases.Add(new() { FullPath = path });
 
-                    StickyNotesOnTop = notesOnTop;
-                    break;
-                case "SelectedTheme":
-                    _selectedTheme = Themes.GetTheme(keyValue[1]);
-                    break;
-                case "SnapStickyNotes":
-                    if (!bool.TryParse(keyValue[1], out var snapStickyNotes))
-                        snapStickyNotes = true;
+                        break;
+                    case "RecentNotesSortMode":
+                        if (!int.TryParse(keyValue[1], CultureInfo.InvariantCulture, out var sortMode))
+                            sortMode = (int)SortType.ByChange;
 
-                    SnapStickyNotes = snapStickyNotes;
-                    break;
-                default:
-                    break;
+                        RecentEntriesSortMode = (SortType)sortMode;
+                        break;
+                    case "RibbonDisplayMode":
+                        if (!int.TryParse(keyValue[1], CultureInfo.InvariantCulture, out var displayMode))
+                            displayMode = (int)DisplayType.Content;
+
+                        RibbonTabContent = (DisplayType)displayMode;
+                        break;
+                    case "StickyNotesOnTop":
+                        if (!bool.TryParse(keyValue[1], out var notesOnTop))
+                            StickyNotesOnTop = true;
+
+                        StickyNotesOnTop = notesOnTop;
+                        break;
+                    case "SelectedTheme":
+                        _selectedTheme = Themes.GetTheme(keyValue[1]);
+                        break;
+                    case "SnapStickyNotes":
+                        if (!bool.TryParse(keyValue[1], out var snapStickyNotes))
+                            snapStickyNotes = true;
+
+                        SnapStickyNotes = snapStickyNotes;
+                        break;
+                    default:
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                App.LogException(ex);
+                continue;
             }
         }
 

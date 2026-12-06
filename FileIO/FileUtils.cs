@@ -107,36 +107,58 @@ internal static class FileUtils
 
         foreach (string setting in File.ReadAllLines(source))
         {
-            var keyValue = setting.Trim().Split(':', 2);
+            string[] keyValue;
 
-            if (keyValue.Length < 2)
-                continue;
-
-            if (string.IsNullOrWhiteSpace(keyValue[0]))
-                continue;
-
-            if (string.IsNullOrWhiteSpace(keyValue[1]))
-                continue;
-
-            var target = keyValue[1].Replace("?\\", DocumentsFolder);
-
-            switch (keyValue[0])
+            try
             {
-                case "Settings":
-                    SettingsFile = target;
-                    break;
-                default:
-                    if (!IsDirectoryWritable(target))
-                        break;
+                keyValue = setting.Trim().Split(':', 2);
 
-                    if (!Enum.TryParse<Subfolder>(keyValue[0], true, out var folder))
-                        break;
+                if (keyValue.Length < 2)
+                    continue;
 
-                    if (!Subfolders.ContainsKey(folder))
-                        break;
+                if (string.IsNullOrWhiteSpace(keyValue[0]))
+                    continue;
 
-                    Subfolders[folder] = target;
-                    break;
+                if (string.IsNullOrWhiteSpace(keyValue[1]))
+                    continue;
+            }
+            catch (IndexOutOfRangeException)
+            {
+                continue;
+            }
+            catch (Exception ex)
+            {
+                App.LogException(ex);
+                continue;
+            }
+
+            try
+            {
+                var target = keyValue[1].Replace("?\\", DocumentsFolder);
+
+                switch (keyValue[0])
+                {
+                    case "Settings":
+                        SettingsFile = target;
+                        break;
+                    default:
+                        if (!IsDirectoryWritable(target))
+                            break;
+
+                        if (!Enum.TryParse<Subfolder>(keyValue[0], true, out var folder))
+                            break;
+
+                        if (!Subfolders.ContainsKey(folder))
+                            break;
+
+                        Subfolders[folder] = target;
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                App.LogException(ex);
+                continue;
             }
         }
 

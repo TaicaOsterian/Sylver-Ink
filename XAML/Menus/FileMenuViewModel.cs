@@ -69,8 +69,7 @@ internal sealed class FileMenuViewModel : ViewModelBase
         if (MessageBox.Show(Strings.Message_ConfirmDeleteDatabase, Strings.Title_Warning, MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.No)
             return;
 
-        Erase(CurrentDatabase.DBFile);
-        RemoveDatabase(CurrentDatabase);
+        RemoveDatabase(CurrentDatabase, true);
         EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }
 

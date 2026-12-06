@@ -224,7 +224,7 @@ internal static class DatabaseUtils
         return resultWindow;
     }
 
-    internal static void RemoveDatabase(Database db)
+    internal static void RemoveDatabase(Database db, bool delete = false)
     {
         if (GetDatabasesPanel() is not TabControl control)
             return;
@@ -274,6 +274,19 @@ internal static class DatabaseUtils
 
         if (!Path.Exists(file))
             return;
+
+        if (delete)
+        {
+            var dbFolder = Path.GetDirectoryName(db.DBFile);
+            if (dbFolder is not null && dbFolder.Contains(Subfolders[Subfolder.Databases]))
+            {
+                Directory.Delete(dbFolder, true);
+                return;
+            }
+
+            Erase(db.DBFile);
+            return;
+        }
 
         var recentItem = new PathItem() { FullPath = file };
 

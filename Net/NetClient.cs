@@ -77,7 +77,7 @@ internal sealed class NetClient : NetConnection
             EventBus.Publish(new NotificationRequestedEvent(Strings.FailedConnection!));
             Disconnect();
             if (DB is not null)
-                Concurrent(RemoveDatabase, DB);
+                Concurrent(RemoveDatabase, DB, false);
             return;
         }
     }
