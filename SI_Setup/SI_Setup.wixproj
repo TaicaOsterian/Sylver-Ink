@@ -4,10 +4,10 @@
 		<OutputName>SylverInk</OutputName>
 		<OutputType>Package</OutputType>
 		<AcceptEula>wix7</AcceptEula>
-	</PropertyGroup>
-
-	<PropertyGroup>
-		<Cultures>en-US;es-ES</Cultures>
+		<Cultures Condition="'$(Cultures)' == ''">en-US</Cultures>
+		<EmbedCab Condition="'$(EmbedCab)' == ''">yes</EmbedCab>
+		<CompressionLevel Condition="'$(CompressionLevel)' == ''">mszip</CompressionLevel>
+		<DefineConstants>EmbedCab=$(EmbedCab);CompressionLevel=$(CompressionLevel)</DefineConstants>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -34,4 +34,15 @@
 		<PackageReference Include="WixToolset.UI.wixext" Version="7.0.0"/>
 		<PackageReference Include="WixToolset.Util.wixext" Version="7.0.0"/>
 	</ItemGroup>
+
+	<Target Name="BuildSecondaryCultures" AfterTargets="Build" Condition="'$(Cultures)' == 'en-US'">
+		<PropertyGroup>
+			<SecondaryProps>Configuration=$(Configuration);Platform=$(Platform);Cultures=es-ES;EmbedCab=no;CompressionLevel=none;IntermediateOutputPath=obj\$(Platform)\$(Configuration)\es-ES\</SecondaryProps>
+		</PropertyGroup>
+
+		<Exec Command="dotnet build &quot;$(MSBuildProjectFile)&quot; --no-restore -p:$(SecondaryProps)" />
+
+		<Exec Command="call &quot;$(MSBuildThisFileDirectory)..\AuthorMSI.bat&quot; noprompt"
+			  Condition="'$(Configuration)' == 'Release'" />
+	</Target>
 </Project>
