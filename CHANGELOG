@@ -1,25 +1,27 @@
-Hello! This major release is a bit like the last couple, in terms of introducing some nice quality-of-life features and tightening ones that already exist. Some things that should've been working but weren't now are, and some things that should've existed but didn't now do.
+Hello and good afternoon! A series of niche errors was brought to our attention thanks to some rigorous testing, and this release is primed to correct many of them. You may or may not have encountered some of these problems already, but going forward they won't cause you any headaches either.
 
 
 ## Editing
+- Copying and pasting images from certain websites is more responsive.
 
-- Copying and pasting images is a lot less reliant on cooperation from the source program, and a lot more robust in general.
-- Images can now be dragged and dropped into notes.
-- Ctrl+S will now save a note in either a note tab or sticky note view, in case a user prefers not to see a popup to confirm saving.
+
+## Files
+
+- Backup path selection is now more rigorous.
+- Settings and localization files are saved and loaded more carefully.
+- Renaming a brand-new database should no longer cause a few edge-case issues.
+- Reverting a database to a prior state should now factor in the correct time. Certain circumstances could've caused it not to, before.
+
+
+## Networking
+
+- Fixed an error causing a client to not receive the server's database when connecting.
 
 
 ## Performance
 
-- Plaintext versions of notes are now cached, which will make searching and previewing much quicker.
-- Notifications and window views are now refreshed via an event push. This allows them to work without having to interrupt the UI for a brief instant, and should make the program feel much more responsive as a result.
-
-
-## Search
-
-- The frequency for search tag selection has been changed. A word must now be less common than 2% or fewer of all words to be chosen as a tag; before, it was 0.1%.
-
-
-## Settings
-
-- In addition to the Ctrl+S hotkey, prompting to save a note when it's closed can now be disabled via an option in the Settings menu. If enabled, notes will automatically save when closed, without showing a message box.
+- On startup, the program should hitch less and complete initialization more smoothly.
+- Compression has been reorganized to use fewer string allocations. File loading and saving is now much faster.
+- Garbage collection is now non-blocking, which should make the UI feel a lot snappier.
+- When the computer is rebooted or shutdown, Sylver Ink will now respond appropriately depending on the situation.
 
