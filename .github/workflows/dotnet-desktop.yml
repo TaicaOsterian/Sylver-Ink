@@ -48,6 +48,21 @@ jobs:
 
     # TODO: Certificate signing goes here
 
+    - name: Run Localization & WiX Batch Script
+      id: locate-sdk
+      run: |
+        $sdkFolder = Get-ChildItem -Path "C:\Program Files (x86)\Windows Kits\10\bin\*" `
+            -Filter "msitran.exe" -Recurse |
+            Where-Object { $_.FullName -match '\\x86\\' } |
+            Select-Object -First 1 -ExpandProperty DirectoryName
+
+        if (-not $sdkFolder) { throw "Could not locate msitran.exe in the Windows SDK" }
+
+        Write-Host "Found Windows SDK Tools path at: $sdkFolder"
+        $env:SdkPath = $sdkFolder
+        & .\AuthorMSI.bat
+      shell: pwsh
+
     - name: Generate SHA-256 checksum
       shell: pwsh
       run: |
