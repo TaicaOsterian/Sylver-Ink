@@ -157,10 +157,10 @@ internal static class RichTextBoxUtils
             {
                 rtb.CaretPosition = newCaret;
             }
-            catch (Exception e)
+            catch //(Exception e)
             {
                 // Rarely, confusion can occur if the user clicks in the box the very moment it opens.
-                App.LogException(e);
+                //App.LogException(e);
             }
         }), DispatcherPriority.Background);
     }

@@ -14,18 +14,18 @@ internal static class FileUtils
         Databases,
     }
 
-    internal static string DocumentsFolder { get; private set; } = Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Sylver Ink");
+    internal static string DocumentsFolder { get; } = Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Sylver Ink");
     internal static string ErrorFile { get; } = Path.Join(DocumentsFolder, "error.log");
     internal static int HighestSIDBFormat { get; } = 17;
     internal static char[] InvalidPathChars { get; } = ['/', '\\', ':', '*', '"', '?', '<', '>', '|'];
+    internal static string LocalAppDataFolder { get; } = Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Sylver Ink");
+    internal static string LocalizationFile { get; } = Path.Join(DocumentsFolder, "loc.sis"); // A single source of truth for other file and folder targets.
+    internal static string SessionFile { get; } = Path.Join(LocalAppDataFolder, "session.lock"); // On a soft reboot (subscribed in App.xaml.cs), we touch this file. This indicates to the next session that it should silently reload an autosave delta without prompting the user.
+    internal static string SettingsFile { get; private set; } = Path.Join(DocumentsFolder, $"{Strings.Word_Settings!.ToLower(CultureInfo.CurrentCulture)}.sis");
     internal static Dictionary<Subfolder, string> Subfolders { get; } = new([
         new(Subfolder.Backups, Path.Join(LocalAppDataFolder, Strings.Subfolder_Backups!)),
         new(Subfolder.Databases, Path.Join(DocumentsFolder, Strings.Subfolder_Databases!)),
         ]);
-    internal static string LocalAppDataFolder { get; private set; } = Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Sylver Ink");
-    internal static string LocalizationFile { get; } = Path.Join(DocumentsFolder, "loc.sis"); // A single source of truth for other file and folder targets.
-    internal static string SessionFile { get; } = Path.Join(LocalAppDataFolder, "session.lock"); // On a soft reboot (subscribed in App.xaml.cs), we touch this file. This indicates to the next session that it should silently reload an autosave delta without prompting the user.
-    internal static string SettingsFile { get; private set; } = Path.Join(DocumentsFolder, $"{Strings.Word_Settings!.ToLower(CultureInfo.CurrentCulture)}.sis");
 
     internal static string DialogFileSelect(bool outgoing = false, int filterIndex = 3, string? defaultName = null)
     {
@@ -81,6 +81,23 @@ internal static class FileUtils
 
     internal static string GetLockFile(string? dbFile = null) => Path.Join(Path.GetDirectoryName(dbFile ?? CurrentDatabase.DBFile) ?? ".", "_lock.sid_");
 
+    internal static bool IsDirectoryWritable(string dirPath)
+    {
+        if (!Directory.Exists(dirPath))
+            return false;
+
+        try
+        {
+            string testFilePath = Path.Combine(dirPath, Path.GetRandomFileName());
+            using FileStream fs = File.Create(testFilePath, bufferSize: 1, FileOptions.DeleteOnClose);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     internal static void LoadPaths(string? source = null)
     {
         source ??= LocalizationFile;
@@ -101,19 +118,24 @@ internal static class FileUtils
             if (string.IsNullOrWhiteSpace(keyValue[1]))
                 continue;
 
+            var target = keyValue[1].Replace("?\\", DocumentsFolder);
+
             switch (keyValue[0])
             {
                 case "Settings":
-                    SettingsFile = keyValue[1].Replace("?\\", DocumentsFolder);
+                    SettingsFile = target;
                     break;
                 default:
+                    if (!IsDirectoryWritable(target))
+                        break;
+
                     if (!Enum.TryParse<Subfolder>(keyValue[0], true, out var folder))
                         break;
 
                     if (!Subfolders.ContainsKey(folder))
                         break;
 
-                    Subfolders[folder] = keyValue[1].Replace("?\\", DocumentsFolder);
+                    Subfolders[folder] = target;
                     break;
             }
         }
