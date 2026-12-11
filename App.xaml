@@ -439,13 +439,13 @@
                                     </MultiTrigger.Conditions>
                                     <Setter Property="Background"
                                             TargetName="Root"
-                                            Value="{Binding DataContext.AppSettings.MenuBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=MenuBackground}" />
                                     <Setter Property="BorderBrush"
                                             TargetName="Root"
-                                            Value="{Binding DataContext.AppSettings.AccentForeground, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=AccentForeground}" />
                                     <Setter Property="TextElement.Foreground"
                                             TargetName="Root"
-                                            Value="{Binding DataContext.AppSettings.MenuForeground, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=MenuForeground}" />
                                 </MultiTrigger>
                                 <MultiTrigger>
                                     <MultiTrigger.Conditions>
@@ -456,13 +456,13 @@
                                     </MultiTrigger.Conditions>
                                     <Setter Property="Background"
                                             TargetName="Root"
-                                            Value="{Binding DataContext.AppSettings.SelectionBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=SelectionBackground}" />
                                     <Setter Property="BorderBrush"
                                             TargetName="Root"
-                                            Value="{Binding DataContext.AppSettings.AccentForeground, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=AccentForeground}" />
                                     <Setter Property="TextElement.Foreground"
                                             TargetName="Root"
-                                            Value="{Binding DataContext.AppSettings.SelectionForeground, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=SelectionForeground}" />
                                 </MultiTrigger>
                                 <MultiTrigger>
                                     <MultiTrigger.Conditions>
@@ -473,13 +473,13 @@
                                     </MultiTrigger.Conditions>
                                     <Setter Property="Background"
                                             TargetName="Root"
-                                            Value="{Binding DataContext.AppSettings.SelectionBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=SelectionBackground}" />
                                     <Setter Property="BorderBrush"
                                             TargetName="Root"
-                                            Value="{Binding DataContext.AppSettings.SelectionForeground, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=SelectionForeground}" />
                                     <Setter Property="TextElement.Foreground"
                                             TargetName="Root"
-                                            Value="{Binding DataContext.AppSettings.SelectionForeground, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=SelectionForeground}" />
                                 </MultiTrigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
