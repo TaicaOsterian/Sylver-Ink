@@ -41,14 +41,17 @@ public sealed partial class NoteTab : UserControl
                 {
                     ViewModel.FindPreviousCommand.Execute(null);
                     ISPText.Focus();
+                    e.Handled = true;
                     break;
                 }
 
                 ViewModel.FindNextCommand.Execute(null);
                 ISPText.Focus();
+                e.Handled = true;
                 break;
             case Key.Escape:
                 InternalSearchPopup.IsOpen = false;
+                e.Handled = true;
                 break;
         }
     }
@@ -78,6 +81,14 @@ public sealed partial class NoteTab : UserControl
         if (NoteBox is null)
             return;
 
+        if (e.Handled)
+            return;
+
+        if (TextColorPicker.ViewModel.IsColorGridOpen
+            || TextColorPicker.ViewModel.IsCustomSelectionOpen
+            || InternalSearchPopup.IsKeyboardFocusWithin)
+            return;
+
         if (e.Key == Key.Escape)
         {
             ViewModel.ReturnCommand.Execute(null);
@@ -90,29 +101,45 @@ public sealed partial class NoteTab : UserControl
 
         switch (e.Key)
         {
-            case Key.F:
-                InternalSearchPopup.IsOpen = true;
-                ISPText.Focus();
-                e.Handled = true;
-                break;
-            case Key.S:
-                ViewModel.SaveRecord();
-                e.Handled = true;
-                break;
-            case Key.L when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
-                EditingCommands.AlignLeft.Execute(null, NoteBox);
+            case Key.C when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                SelectColor(TextColorButton, e);
                 e.Handled = true;
                 break;
             case Key.E when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
                 EditingCommands.AlignCenter.Execute(null, NoteBox);
                 e.Handled = true;
                 break;
-            case Key.R when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
-                EditingCommands.AlignRight.Execute(null, NoteBox);
+            case Key.F:
+                InternalSearchPopup.IsOpen = true;
+                ISPText.Focus();
+                e.Handled = true;
+                break;
+            case Key.I when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                ViewModel.InsertImageCommand.Execute(null);
                 e.Handled = true;
                 break;
             case Key.J when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
                 EditingCommands.AlignJustify.Execute(null, NoteBox);
+                e.Handled = true;
+                break;
+            case Key.L when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                EditingCommands.AlignLeft.Execute(null, NoteBox);
+                e.Handled = true;
+                break;
+            case Key.O when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                EditingCommands.ToggleNumbering.Execute(null, NoteBox);
+                e.Handled = true;
+                break;
+            case Key.R when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                EditingCommands.AlignRight.Execute(null, NoteBox);
+                e.Handled = true;
+                break;
+            case Key.S:
+                ViewModel.SaveRecord();
+                e.Handled = true;
+                break;
+            case Key.U when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                EditingCommands.ToggleBullets.Execute(null, NoteBox);
                 e.Handled = true;
                 break;
             case Key.OemPeriod:
@@ -121,14 +148,6 @@ public sealed partial class NoteTab : UserControl
                 break;
             case Key.OemComma:
                 EditingCommands.DecreaseFontSize.Execute(null, NoteBox);
-                e.Handled = true;
-                break;
-            case Key.U when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
-                EditingCommands.ToggleBullets.Execute(null, NoteBox);
-                e.Handled = true;
-                break;
-            case Key.O when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
-                EditingCommands.ToggleNumbering.Execute(null, NoteBox);
                 e.Handled = true;
                 break;
         }
@@ -146,6 +165,11 @@ public sealed partial class NoteTab : UserControl
 
     private void RichTextBox_Pasting(object? sender, DataObjectPastingEventArgs e) => HandlePaste(sender, e);
 
+    private void SearchPopup_Closed(object sender, EventArgs e)
+    {
+        NoteBox.Focus();
+    }
+
     private void SearchPopup_Opened(object? sender, EventArgs e)
     {
         ISPText.Focus();
@@ -158,6 +182,7 @@ public sealed partial class NoteTab : UserControl
             return;
 
         TextColorPicker.OpenFor(element, "PT", NoteBox);
+        //TextColorPicker.Focus();
     }
 
     private void Undo(object sender, ExecutedRoutedEventArgs e)

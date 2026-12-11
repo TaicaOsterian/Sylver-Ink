@@ -24,6 +24,29 @@ public sealed partial class ColorPicker : UserControl
     {
         ViewModel.IsColorGridOpen = false;
         ViewModel.IsCustomSelectionOpen = false;
+        TextTarget?.Focus();
+    }
+
+    private void ColorGridKeyDown(object sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Enter:
+                foreach (Button b in ColorGrid.Children.OfType<Button>())
+                {
+                    if (!b.IsKeyboardFocused)
+                        continue;
+
+                    b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    e.Handled = true;
+                    break;
+                }
+                break;
+            case Key.Escape:
+                Cancel(sender, e);
+                e.Handled = true;
+                break;
+        }
     }
 
     private void ColorGridOpened(object? sender, EventArgs e)
@@ -63,6 +86,21 @@ public sealed partial class ColorPicker : UserControl
 
         CustomColorBox.Focus();
         CustomColorBox.SelectAll();
+    }
+
+    private void CustomPopupKeyDown(object? sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Enter:
+                Save(sender, e);
+                e.Handled = true;
+                break;
+            case Key.Escape:
+                Cancel(sender, e);
+                e.Handled = true;
+                break;
+        }
     }
 
     internal void Init()
@@ -248,23 +286,9 @@ public sealed partial class ColorPicker : UserControl
         ColorSelection.IsOpen = true;
     }
 
-    private void PopupKeyDown(object? sender, KeyEventArgs e)
-    {
-        switch (e.Key)
-        {
-            case Key.Enter:
-                Save(sender, e);
-                break;
-            case Key.Escape:
-                Cancel(sender, e);
-                break;
-        }
-    }
-
     private void Save(object? sender, EventArgs e)
     {
-        ViewModel.IsColorGridOpen = false;
-        ViewModel.IsCustomSelectionOpen = false;
+        Cancel(sender, e);
         ColorChanged(ColorTag, LastColorSelection, TextTarget);
     }
 

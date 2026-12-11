@@ -104,15 +104,23 @@ public sealed partial class DatabaseControl : UserControl
 
     private void RecentNoteKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key is not Key.Enter and not Key.Space)
-            return;
-
         if (sender is not ListBox { SelectedItem: NoteRecord record })
             return;
 
-        RecentSelection = record;
-        OpenQuery(record);
-        e.Handled = true;
+        switch (e.Key)
+        {
+            case Key.D when (Keyboard.Modifiers & ModifierKeys.Control) != 0:
+                var db = record.DB;
+                db?.DeleteRecord(record);
+                EventBus.Publish(new NotesChangedEvent(db));
+                break;
+            case Key.Enter:
+            case Key.Space:
+                RecentSelection = record;
+                OpenQuery(record);
+                e.Handled = true;
+                break;
+        }
     }
 
     private void ResetViewport()

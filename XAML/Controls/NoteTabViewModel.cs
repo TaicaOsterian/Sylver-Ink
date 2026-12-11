@@ -179,13 +179,17 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
 
     private void Delete(object? param)
     {
+        if (Record.DB is null)
+            return;
+
         if (MessageBox.Show(Strings.ConfirmDeleteNote, Strings.Title_Notification, MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.No)
             return;
 
         Deconstruct();
-        Concurrent(CurrentDatabase.DeleteRecord, Record, true);
+        var db = Record.DB;
+        Concurrent(db.DeleteRecord, Record, true);
         ReleaseDocument(true);
-        EventBus.Publish(new NotesChangedEvent(Record.DB));
+        EventBus.Publish(new NotesChangedEvent(db));
     }
 
     internal void EndSave()
