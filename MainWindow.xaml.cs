@@ -9,8 +9,6 @@ namespace SylverInk;
 /// </summary>
 public sealed partial class MainWindow : Window
 {
-    private bool IsShuttingDown;
-
     internal MainWindowViewModel ViewModel => (MainWindowViewModel)DataContext;
 
     internal MainWindow()
@@ -19,7 +17,28 @@ public sealed partial class MainWindow : Window
         ViewModel.FileMenu.RequestSelectDatabase += SelectDatabaseTab;
         InitializeComponent();
 
-        EventBus.Subscribe<NotificationRequestedEvent>(e => ShowTooltip(e.Message));
+        EventBus.Subscribe<NotificationRequestedEvent>(e =>
+        {
+            ShowTooltip(e.Message);
+
+            // LiveSetting fires on text change only. Toggle a zero-width space if the same message arrives twice so screen readers re-announce.
+            if (StatusAnnouncer.Text.Equals(e.Message, StringComparison.OrdinalIgnoreCase))
+                StatusAnnouncer.Text = e.Message + "\u200B";
+            else
+                StatusAnnouncer.Text = e.Message;
+        });
+    }
+
+    private void CodePopup_Opened(object? sender, EventArgs e)
+    {
+        CodeBox.Focus();
+        CodeBox.SelectAll();
+    }
+
+    private void ConnectPopup_Opened(object? sender, EventArgs e)
+    {
+        AddressBox.Focus();
+        AddressBox.SelectAll();
     }
 
     private void Drag(object? sender, MouseButtonEventArgs e) => DragMove();
@@ -210,6 +229,12 @@ public sealed partial class MainWindow : Window
             dpi.PixelsPerInchY);
     }
 
+    private void RenamePopup_Opened(object? sender, EventArgs e)
+    {
+        DatabaseNameBox.Focus();
+        DatabaseNameBox.SelectAll();
+    }
+
     private void SelectDatabaseTab(string filePath)
     {
         foreach (TabItem item in DatabasesPanel.Items)
@@ -227,11 +252,5 @@ public sealed partial class MainWindow : Window
             EventBus.Publish(new NotesChangedEvent(db));
             break;
         }
-    }
-
-    private void Shutdown()
-    {
-        IsShuttingDown = true;
-        Concurrent(Application.Current.Shutdown);
     }
 }

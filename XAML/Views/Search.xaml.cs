@@ -111,4 +111,34 @@ public sealed partial class Search : Window
             }
         }
     }
+
+    private void ResultsKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key is not Key.Enter and not Key.Space)
+            return;
+
+        if (sender is not ListBox { SelectedItem: NoteRecord record })
+            return;
+
+        OpenQuery(record, scrollTo: ViewModel.QueryString);
+        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
+        e.Handled = true;
+    }
+
+    private void Window_KeyDown(object sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Escape:
+                Close();
+                e.Handled = true;
+                break;
+        }
+    }
+
+    private void Window_Loaded(object sender, RoutedEventArgs e)
+    {
+        SearchText.Focus();
+        SearchText.SelectAll();
+    }
 }

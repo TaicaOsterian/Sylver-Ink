@@ -8,12 +8,13 @@
         xmlns:vm="clr-namespace:SylverInk.XAML.ViewModels"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:PropertiesViewModel}"
-        Title="{x:Static properties:Strings.Title_Properties}"
+        KeyDown="Window_KeyDown"
         MinHeight="450"
         MinWidth="300"
         MouseLeftButtonDown="Drag"
-        SizeToContent="Height"
         ShowInTaskbar="False"
+        SizeToContent="Height"
+        Title="{x:Static properties:Strings.Title_Properties}"
         Topmost="True"
         Width="325">
     <Grid Background="{Binding AppSettings.MenuBackground}">
@@ -63,7 +64,9 @@
                     </Grid.RowDefinitions>
 
                     <Popup Height="25"
-                           Placement="Mouse"
+                           Opened="TimeSelector_Opened"
+                           Placement="Bottom"
+                           PlacementTarget="{Binding ElementName=SelectedTime}"
                            PopupAnimation="Fade"
                            StaysOpen="False"
                            Width="160"
@@ -79,18 +82,22 @@
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
 
-                                <ComboBox ItemsSource="{Binding Hours}"
+                                <ComboBox AutomationProperties.Name="{x:Static properties:Strings.Label_Hours}"
+                                          ItemsSource="{Binding Hours}"
                                           MaxDropDownHeight="160"
                                           ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                          SelectedItem="{Binding Hour, Mode=TwoWay}" />
+                                          SelectedItem="{Binding Hour, Mode=TwoWay}"
+                                          x:Name="HourBox"/>
 
-                                <ComboBox Grid.Column="1"
+                                <ComboBox AutomationProperties.Name="{x:Static properties:Strings.Label_Minutes}"
+                                          Grid.Column="1"
                                           ItemsSource="{Binding Minutes}"
                                           MaxDropDownHeight="160"
                                           ScrollViewer.VerticalScrollBarVisibility="Auto"
                                           SelectedItem="{Binding Minute, Mode=TwoWay}" />
 
-                                <ComboBox Grid.Column="2"
+                                <ComboBox AutomationProperties.Name="{x:Static properties:Strings.Label_Meridian}"
+                                          Grid.Column="2"
                                           ItemsSource="{Binding Meridians}"
                                           MaxDropDownHeight="160"
                                           ScrollViewer.VerticalScrollBarVisibility="Auto"
@@ -102,32 +109,38 @@
                     <Label Content="{x:Static properties:Strings.Word_Created}"
                            FontWeight="Bold"
                            HorizontalAlignment="Right"
-                           Margin="5,0" />
+                           Margin="5,0"
+                           x:Name="CreatedLabel" />
 
                     <Label Content="{x:Static properties:Strings.Word_Format}"
                            FontWeight="Bold"
                            HorizontalAlignment="Right"
                            Grid.Row="1"
-                           Margin="5,0" />
+                           Margin="5,0"
+                           x:Name="FormatLabel" />
 
                     <Label Content="{x:Static properties:Strings.Word_Path}"
                            FontWeight="Bold"
                            HorizontalAlignment="Right"
                            Grid.Row="2"
-                           Margin="5,0" />
+                           Margin="5,0"
+                           x:Name="PathLabel" />
 
-                    <Label Content="{Binding DBCreated}"
+                    <Label AutomationProperties.LabeledBy="{Binding ElementName=CreatedLabel}"
+                           Content="{Binding DBCreated}"
                            Grid.Column="1"
                            HorizontalAlignment="Left"
-                           x:Name="DBCreatedLabel" />
+                           x:Name="CreatedText" />
 
-                    <Label Content="{Binding DBFormat}"
+                    <Label AutomationProperties.LabeledBy="{Binding ElementName=FormatLabel}"
+                           Content="{Binding DBFormat}"
                            Grid.Column="1"
                            Grid.Row="1"
                            HorizontalAlignment="Left"
-                           x:Name="DBFormatLabel" />
+                           x:Name="FormatText" />
 
-                    <TextBlock FontFamily="{Binding AppSettings.MainFontFamily}"
+                    <TextBlock AutomationProperties.LabeledBy="{Binding ElementName=PathLabel}"
+                               FontFamily="{Binding AppSettings.MainFontFamily}"
                                FontSize="{Binding AppSettings.MainFontSize}"
                                Foreground="{Binding AppSettings.MenuForeground}"
                                Grid.Column="1"
@@ -137,7 +150,7 @@
                                TextAlignment="Center"
                                TextWrapping="Wrap"
                                VerticalAlignment="Center"
-                               x:Name="DBPathLabel" />
+                               x:Name="PathText" />
 
                     <Separator Grid.ColumnSpan="2"
                                Grid.Row="3"
@@ -154,14 +167,16 @@
                                    TextWrapping="Wrap" />
                     </Label>
 
-                    <DatePicker CalendarOpened="CalendarOpened"
+                    <DatePicker AutomationProperties.Name="{x:Static properties:Strings.Label_RestoreDate}"
+                                CalendarOpened="CalendarOpened"
                                 Grid.Column="1"
                                 Grid.Row="4"
                                 Margin="0,5"
                                 MaxWidth="120"
                                 SelectedDate="{Binding RestoreDate, Mode=TwoWay}" />
 
-                    <Button Click="SelectTime"
+                    <Button AutomationProperties.HelpText="{x:Static properties:Strings.Label_RestoreTime}"
+                            Click="SelectTime"
                             Content="{Binding TimeString}"
                             FontStyle="Normal"
                             Grid.Column="1"

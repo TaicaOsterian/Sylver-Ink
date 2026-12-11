@@ -159,7 +159,7 @@ internal static class UpdateHandler
                 WindowStyle = ProcessWindowStyle.Hidden,
             });
 
-            Application.Current.Shutdown();
+            Shutdown();
         }
         catch (Exception ex)
         {

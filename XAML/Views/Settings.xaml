@@ -11,6 +11,7 @@
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:SettingsViewModel}"
         Background="{Binding AppSettings.AccentBackground}"
+        KeyDown="Window_KeyDown"
         Loaded="Settings_Loaded"
         MinHeight="400"
         MinWidth="300"
@@ -59,7 +60,8 @@
 
                     <Label FontStyle="Italic"
                            HorizontalAlignment="Right"
-                           Margin="10,5">
+                           Margin="10,5"
+                           x:Name="RibbonTabsDisplayLabel">
                         <TextBlock Text="{x:Static properties:Strings.RibbonTabsDisplay}"
                                    TextAlignment="Right"
                                    TextWrapping="WrapWithOverflow" />
@@ -68,7 +70,8 @@
                     <Label FontStyle="Italic"
                            HorizontalAlignment="Right"
                            Margin="10,5"
-                           Grid.Row="1">
+                           Grid.Row="1"
+                           x:Name="RecentNotesSortByLabel">
                         <TextBlock Text="{x:Static properties:Strings.RecentNotesSortBy}"
                                    TextAlignment="Right"
                                    TextWrapping="WrapWithOverflow" />
@@ -77,7 +80,8 @@
                     <Label FontStyle="Italic"
                            HorizontalAlignment="Right"
                            Margin="10,5"
-                           Grid.Row="2">
+                           Grid.Row="2"
+                           x:Name="StickyNotesOnTopLabel">
                         <TextBlock Text="{x:Static properties:Strings.StickyNotesOnTop}"
                                    TextAlignment="Right"
                                    TextWrapping="WrapWithOverflow" />
@@ -86,7 +90,8 @@
                     <Label FontStyle="Italic"
                            HorizontalAlignment="Right"
                            Margin="10,5"
-                           Grid.Row="3">
+                           Grid.Row="3"
+                           x:Name="SnapStickyNotesLabel">
                         <TextBlock Text="{x:Static properties:Strings.SnapStickyNotes}"
                                    TextAlignment="Right"
                                    TextWrapping="WrapWithOverflow" />
@@ -95,7 +100,8 @@
                     <Label FontStyle="Italic"
                            HorizontalAlignment="Right"
                            Margin="10,5"
-                           Grid.Row="4">
+                           Grid.Row="4"
+                           x:Name="NotePromptOnUnsavedLabel">
                         <TextBlock Text="{x:Static properties:Strings.NotePromptOnUnsaved}"
                                    TextAlignment="Right"
                                    TextWrapping="WrapWithOverflow" />
@@ -106,7 +112,8 @@
                            Grid.Row="5"
                            HorizontalAlignment="Right"
                            Margin="10,5"
-                           ToolTip="{x:Static properties:Strings.ClickthroughTooltip}">
+                           ToolTip="{x:Static properties:Strings.ClickthroughTooltip}"
+                           x:Name="NoteClickthroughLabel">
                         <TextBlock Text="{x:Static properties:Strings.NoteClickthrough}"
                                    TextAlignment="Right"
                                    TextDecorations="Underline"
@@ -116,7 +123,8 @@
                     <Label FontStyle="Italic"
                            HorizontalAlignment="Right"
                            Margin="10,5"
-                           Grid.Row="6">
+                           Grid.Row="6"
+                           x:Name="NoteTransparencyLabel">
                         <TextBlock Text="{x:Static properties:Strings.NoteTransparency}"
                                    TextAlignment="Right"
                                    TextWrapping="WrapWithOverflow" />
@@ -128,7 +136,8 @@
                     <Label FontStyle="Italic"
                            HorizontalAlignment="Right"
                            Margin="10,5"
-                           Grid.Row="8">
+                           Grid.Row="8"
+                           x:Name="NewNoteHotkeyLabel">
                         <TextBlock Text="{x:Static properties:Strings.Label_NewNoteHotkey}"
                                    TextAlignment="Right"
                                    TextWrapping="WrapWithOverflow" />
@@ -137,16 +146,18 @@
                     <Label FontStyle="Italic"
                            HorizontalAlignment="Right"
                            Margin="10,5"
-                           Grid.Row="9">
+                           Grid.Row="9"
+                           x:Name="PreviousNoteHotkeyLabel">
                         <TextBlock Text="{x:Static properties:Strings.Label_PreviousNoteHotkey}"
                                    TextAlignment="Right"
                                    TextWrapping="WrapWithOverflow" />
                     </Label>
 
-                    <ComboBox Grid.Column="1"
+                    <ComboBox AutomationProperties.LabeledBy="{Binding ElementName=RibbonTabsDisplayLabel}"
+                              Grid.Column="1"
                               HorizontalAlignment="Left"
                               Margin="10,5"
-                              SelectionChanged="StickyRibbonChanged"
+                              SelectionChanged="TabRibbonChanged"
                               VerticalAlignment="Center"
                               Width="125"
                               x:Name="RibbonBox">
@@ -163,7 +174,8 @@
                                       Tag="Index" />
                     </ComboBox>
 
-                    <ComboBox Grid.Column="1"
+                    <ComboBox AutomationProperties.LabeledBy="{Binding ElementName=RecentNotesSortByLabel}"
+                              Grid.Column="1"
                               Grid.Row="1"
                               HorizontalAlignment="Left"
                               Margin="10,5"
@@ -181,25 +193,30 @@
                                       Tag="ByText" />
                     </ComboBox>
 
-                    <CheckBox Grid.Column="1"
+                    <CheckBox AutomationProperties.LabeledBy="{Binding ElementName=StickyNotesOnTopLabel}"
+                              Grid.Column="1"
                               HorizontalAlignment="Left"
                               IsChecked="{Binding AppSettings.StickyNotesOnTop}"
                               Margin="10,5"
                               Grid.Row="2" />
 
-                    <CheckBox Grid.Column="1"
+                    <CheckBox AutomationProperties.LabeledBy="{Binding ElementName=SnapStickyNotesLabel}"
+                              Grid.Column="1"
                               HorizontalAlignment="Left"
                               IsChecked="{Binding AppSettings.SnapStickyNotes}"
                               Margin="10,5"
                               Grid.Row="3" />
 
-                    <CheckBox Grid.Column="1"
+                    <CheckBox AutomationProperties.LabeledBy="{Binding ElementName=NotePromptOnUnsavedLabel}"
+                              Grid.Column="1"
                               HorizontalAlignment="Left"
                               IsChecked="{Binding AppSettings.PromptOnUnsaved}"
                               Margin="10,5"
                               Grid.Row="4" />
 
-                    <Slider Grid.Column="1"
+                    <Slider AutomationProperties.HelpText="{x:Static properties:Strings.ClickthroughTooltip}"
+                            AutomationProperties.LabeledBy="{Binding ElementName=NoteClickthroughLabel}"
+                            Grid.Column="1"
                             Grid.Row="5"
                             HorizontalAlignment="Left"
                             IsSnapToTickEnabled="True"
@@ -217,7 +234,8 @@
                             Width="125"
                             x:Name="NoteClickthroughSlider" />
 
-                    <Slider Grid.Column="1"
+                    <Slider AutomationProperties.LabeledBy="{Binding ElementName=NoteTransparencyLabel}"
+                            Grid.Column="1"
                             Grid.Row="6"
                             HorizontalAlignment="Left"
                             IsSnapToTickEnabled="True"
@@ -235,7 +253,8 @@
                             Width="125"
                             x:Name="NoteTransparentSlider" />
 
-                    <ToggleButton Grid.Column="1"
+                    <ToggleButton AutomationProperties.LabeledBy="{Binding ElementName=NewNoteHotkeyLabel}"
+                                  Grid.Column="1"
                                   Grid.Row="8"
                                   HorizontalAlignment="Left"
                                   inter:HotKeyUtils.HotKeyCommand="{Binding ChooseHotKeyCommand}"
@@ -246,7 +265,8 @@
                         <TextBlock Text="{Binding AppSettings.NewNoteHotKey}" />
                     </ToggleButton>
 
-                    <ToggleButton Grid.Column="1"
+                    <ToggleButton AutomationProperties.LabeledBy="{Binding ElementName=PreviousNoteHotkeyLabel}"
+                                  Grid.Column="1"
                                   Grid.Row="9"
                                   HorizontalAlignment="Left"
                                   inter:HotKeyUtils.HotKeyCommand="{Binding ChooseHotKeyCommand}"
@@ -292,21 +312,24 @@
                         <Label Content="{x:Static properties:Strings.Label_Theme}"
                                FontStyle="Italic"
                                HorizontalAlignment="Right"
-                               Margin="10,5" />
+                               Margin="10,5"
+                               x:Name="ThemeLabel" />
 
                         <Label FontStyle="Italic"
                                Foreground="{Binding AppSettings.AccentForeground}"
                                Grid.Row="1"
                                HorizontalAlignment="Right"
                                Margin="10,5"
-                               ToolTip="{x:Static properties:Strings.HighContrastAssistance}">
+                               ToolTip="{x:Static properties:Strings.HighContrastAssistance}"
+                               x:Name="HighContrastLabel">
                             <TextBlock Text="{x:Static properties:Strings.Label_SmartAssist}"
                                        TextAlignment="Right"
                                        TextDecorations="Underline"
                                        TextWrapping="WrapWithOverflow" />
                         </Label>
 
-                        <ComboBox Grid.Column="1"
+                        <ComboBox AutomationProperties.LabeledBy="{Binding ElementName=ThemeLabel}"
+                                  Grid.Column="1"
                                   HorizontalAlignment="Left"
                                   ItemsSource="{Binding AppSettings.ThemeCollection}"
                                   Margin="10,5"
@@ -315,7 +338,9 @@
                                   Width="125"
                                   x:Name="ThemeSelection" />
 
-                        <CheckBox Command="{Binding SmartAssistCommand}"
+                        <CheckBox AutomationProperties.HelpText="{x:Static properties:Strings.HighContrastAssistance}"
+                                  AutomationProperties.LabeledBy="{Binding ElementName=HighContrastLabel}"
+                                  Command="{Binding SmartAssistCommand}"
                                   Grid.Column="1"
                                   Grid.Row="1"
                                   HorizontalAlignment="Left"
@@ -340,38 +365,52 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
                         <Label Content="{x:Static properties:Strings.Label_DisplayFont}"
                                FontStyle="Italic"
                                HorizontalAlignment="Right"
-                               Margin="10,5" />
+                               Margin="10,5"
+                               x:Name="DisplayFontLabel" />
 
                         <Label Content="{x:Static properties:Strings.Label_FontSize}"
                                FontStyle="Italic"
                                Grid.Row="1"
                                HorizontalAlignment="Right"
-                               Margin="10,5" />
+                               Margin="10,5"
+                               x:Name="FontSizeLabel" />
 
                         <Label Content="{x:Static properties:Strings.Label_MenuColors}"
                                FontStyle="Italic"
                                Grid.Row="2"
                                HorizontalAlignment="Right"
-                               Margin="10,5" />
+                               Margin="10,5"
+                               x:Name="MenuColorsLabel" />
 
                         <Label Content="{x:Static properties:Strings.Label_TextColors}"
                                FontStyle="Italic"
                                Grid.Row="3"
                                HorizontalAlignment="Right"
-                               Margin="10,5" />
+                               Margin="10,5"
+                               x:Name="TextColorsLabel" />
 
                         <Label Content="{x:Static properties:Strings.Label_AccentColors}"
                                FontStyle="Italic"
                                Grid.Row="4"
                                HorizontalAlignment="Right"
-                               Margin="10,5" />
+                               Margin="10,5"
+                               x:Name="AccentColorsLabel" />
 
-                        <ComboBox Grid.Column="1"
+                        <Label Content="{x:Static properties:Strings.Label_SelectionColors}"
+                               FontStyle="Italic"
+                               Grid.Row="5"
+                               HorizontalAlignment="Right"
+                               Margin="10,5"
+                               x:Name="SelectionColorsLabel" />
+
+                        <ComboBox AutomationProperties.LabeledBy="{Binding ElementName=DisplayFontLabel}"
+                                  Grid.Column="1"
                                   HorizontalAlignment="Left"
                                   ItemsSource="{Binding AppSettings.AvailableFonts}"
                                   Margin="10,5"
@@ -393,17 +432,20 @@
                                     Margin="10,5"
                                     Orientation="Horizontal"
                                     VerticalAlignment="Center">
-                            <Button Command="{Binding FontSizeChangedCommand}"
+                            <Button AutomationProperties.Name="{x:Static properties:Strings.DecreaseFontSize}"
+                                    Command="{Binding FontSizeChangedCommand}"
                                     CommandParameter="{Binding RelativeSource={RelativeSource Self}}"
                                     Content="-"
                                     MinWidth="20" />
 
-                            <TextBox HorizontalContentAlignment="Center"
+                            <TextBox AutomationProperties.LabeledBy="{Binding ElementName=FontSizeLabel}"
+                                     HorizontalContentAlignment="Center"
                                      IsReadOnly="True"
                                      Text="{Binding AppSettings.MainFontSize}"
                                      MinWidth="40" />
 
-                            <Button Command="{Binding FontSizeChangedCommand}"
+                            <Button AutomationProperties.Name="{x:Static properties:Strings.IncreaseFontSize}"
+                                    Command="{Binding FontSizeChangedCommand}"
                                     CommandParameter="{Binding RelativeSource={RelativeSource Self}}"
                                     Content="+"
                                     MinWidth="20" />
@@ -415,7 +457,8 @@
                                     Margin="10,5"
                                     Orientation="Horizontal"
                                     VerticalAlignment="Center">
-                            <Button BorderBrush="{Binding AppSettings.AccentBackground}"
+                            <Button AutomationProperties.Name="{x:Static properties:Strings.Label_MenuBackground}"
+                                    BorderBrush="{Binding AppSettings.AccentBackground}"
                                     BorderThickness="1"
                                     Click="ColorPopup"
                                     Height="20"
@@ -430,7 +473,8 @@
                                            ToolTip="{x:Static properties:Strings.Word_Background}" />
                             </Button>
 
-                            <Button BorderBrush="{Binding AppSettings.AccentBackground}"
+                            <Button AutomationProperties.Name="{x:Static properties:Strings.Label_MenuForeground}"
+                                    BorderBrush="{Binding AppSettings.AccentBackground}"
                                     BorderThickness="1"
                                     Click="ColorPopup"
                                     Height="20"
@@ -452,7 +496,8 @@
                                     Orientation="Horizontal"
                                     Grid.Row="3"
                                     VerticalAlignment="Center">
-                            <Button BorderBrush="Black"
+                            <Button AutomationProperties.Name="{x:Static properties:Strings.Label_ListBackground}"
+                                    BorderBrush="{Binding AppSettings.AccentBackground}"
                                     BorderThickness="1"
                                     Click="ColorPopup"
                                     Height="20"
@@ -467,7 +512,8 @@
                                            ToolTip="{x:Static properties:Strings.Word_Background}" />
                             </Button>
 
-                            <Button BorderBrush="Black"
+                            <Button AutomationProperties.Name="{x:Static properties:Strings.Label_ListForeground}"
+                                    BorderBrush="{Binding AppSettings.AccentBackground}"
                                     BorderThickness="1"
                                     Click="ColorPopup"
                                     Height="20"
@@ -489,7 +535,8 @@
                                     Margin="10,5"
                                     Orientation="Horizontal"
                                     VerticalAlignment="Center">
-                            <Button BorderBrush="Black"
+                            <Button AutomationProperties.Name="{x:Static properties:Strings.Label_AccentBackground}"
+                                    BorderBrush="{Binding AppSettings.AccentBackground}"
                                     BorderThickness="1"
                                     Click="ColorPopup"
                                     Height="20"
@@ -504,7 +551,8 @@
                                            ToolTip="{x:Static properties:Strings.Word_Background}" />
                             </Button>
 
-                            <Button BorderBrush="Black"
+                            <Button AutomationProperties.Name="{x:Static properties:Strings.Label_AccentForeground}"
+                                    BorderBrush="{Binding AppSettings.AccentBackground}"
                                     BorderThickness="1"
                                     Click="ColorPopup"
                                     Height="20"
@@ -514,6 +562,45 @@
                                     Tag="P3F"
                                     Width="20">
                                 <Rectangle Fill="{Binding AppSettings.AccentForeground}"
+                                           Margin="-1"
+                                           Stretch="UniformToFill"
+                                           ToolTip="{x:Static properties:Strings.Word_Foreground}" />
+                            </Button>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1"
+                                    Grid.Row="5"
+                                    HorizontalAlignment="Left"
+                                    Margin="10,5"
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Center">
+                            <Button AutomationProperties.Name="{x:Static properties:Strings.Label_SelectionBackground}"
+                                    BorderBrush="{Binding AppSettings.AccentBackground}"
+                                    BorderThickness="1"
+                                    Click="ColorPopup"
+                                    Height="20"
+                                    Margin="20,0"
+                                    MinHeight="20"
+                                    MinWidth="20"
+                                    Tag="P4B"
+                                    Width="20">
+                                <Rectangle Fill="{Binding AppSettings.SelectionBackground}"
+                                           Margin="-1"
+                                           Stretch="UniformToFill"
+                                           ToolTip="{x:Static properties:Strings.Word_Background}" />
+                            </Button>
+
+                            <Button AutomationProperties.Name="{x:Static properties:Strings.Label_SelectionForeground}"
+                                    BorderBrush="{Binding AppSettings.AccentBackground}"
+                                    BorderThickness="1"
+                                    Click="ColorPopup"
+                                    Height="20"
+                                    Margin="20,0"
+                                    MinHeight="20"
+                                    MinWidth="20"
+                                    Tag="P4F"
+                                    Width="20">
+                                <Rectangle Fill="{Binding AppSettings.SelectionForeground}"
                                            Margin="-1"
                                            Stretch="UniformToFill"
                                            ToolTip="{x:Static properties:Strings.Word_Foreground}" />

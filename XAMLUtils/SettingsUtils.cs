@@ -13,23 +13,29 @@ internal static class SettingsUtils
 
         switch (ColorTag)
         {
-            case "P1F":
-                Settings.MenuForeground = ColorSelection ?? theme.MenuForeground;
-                break;
             case "P1B":
                 Settings.MenuBackground = ColorSelection ?? theme.MenuBackground;
                 break;
-            case "P2F":
-                Settings.ListForeground = ColorSelection ?? theme.ListForeground;
+            case "P1F":
+                Settings.MenuForeground = ColorSelection ?? theme.MenuForeground;
                 break;
             case "P2B":
                 Settings.ListBackground = ColorSelection ?? theme.ListBackground;
                 break;
-            case "P3F":
-                Settings.AccentForeground = ColorSelection ?? theme.AccentForeground;
+            case "P2F":
+                Settings.ListForeground = ColorSelection ?? theme.ListForeground;
                 break;
             case "P3B":
                 Settings.AccentBackground = ColorSelection ?? theme.AccentBackground;
+                break;
+            case "P3F":
+                Settings.AccentForeground = ColorSelection ?? theme.AccentForeground;
+                break;
+            case "P4B":
+                Settings.SelectionBackground = ColorSelection ?? theme.SelectionBackground;
+                break;
+            case "P4F":
+                Settings.SelectionForeground = ColorSelection ?? theme.SelectionForeground;
                 break;
             case "PT":
                 if (TextTarget is null)

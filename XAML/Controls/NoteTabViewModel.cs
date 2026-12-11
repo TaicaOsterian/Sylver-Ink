@@ -10,6 +10,7 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
     private bool _isLive = true;
     private int _revisionIndex;
     private string _saveLabel = Strings.Word_Save!;
+    private string _searchCount = string.Empty;
     private string _searchText = string.Empty;
 
     private int BackstepIndex => Record.GetNumRevisions() - RevisionIndex;
@@ -59,6 +60,15 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
         set
         {
             _saveLabel = value;
+            OnPropertyChanged();
+        }
+    }
+    public string SearchCount
+    {
+        get => _searchCount;
+        set
+        {
+            _searchCount = value;
             OnPropertyChanged();
         }
     }
@@ -198,9 +208,19 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
         EventBus.Publish(new NotesChangedEvent(Record.DB));
     }
 
-    private void FindNext(object? param) => FlowDocumentUtils.ScrollToText(Document, SearchText);
+    private void FindNext(object? param)
+    {
+        var count = FlowDocumentUtils.ScrollToText(Document, SearchText);
+        var countFormat = count == 0 ? "No" : $"{count:N0}";
+        SearchCount = $"{countFormat} matches found.";
+    }
 
-    private void FindPrevious(object? param) => FlowDocumentUtils.ScrollToText(Document, SearchText, LogicalDirection.Backward);
+    private void FindPrevious(object? param)
+    {
+        var count = FlowDocumentUtils.ScrollToText(Document, SearchText, LogicalDirection.Backward);
+        var countFormat = count == 0 ? "No" : $"{count:N0}";
+        SearchCount = $"{countFormat} matches found.";
+    }
 
     private void InsertImage(object? param)
     {
@@ -288,7 +308,7 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
         GC.WaitForPendingFinalizers();
     }
 
-    private void Return(object? param)
+    internal void Return(object? param)
     {
         if (Edited && ConfirmExit())
             return;

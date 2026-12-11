@@ -10,8 +10,8 @@
              xmlns:utils="clr-namespace:SylverInk.XAMLUtils"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=local:NoteTabViewModel}"
-             KeyDown="NoteTab_KeyDown"
-             Loaded="NoteTab_Loaded">
+             Loaded="NoteTab_Loaded"
+             PreviewKeyDown="NoteTab_PreviewKeyDown">
     <UserControl.Resources>
         <ResourceDictionary>
             <Style BasedOn="{StaticResource {x:Type Button}}"
@@ -52,7 +52,9 @@
                                 <Trigger Property="IsPressed"
                                          Value="True">
                                     <Setter Property="Background"
-                                            Value="{Binding AppSettings.ActivatedBackground}" />
+                                            Value="{Binding AppSettings.SelectionBackground}" />
+                                    <Setter Property="Foreground"
+                                            Value="{Binding AppSettings.SelectionForeground}" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -98,7 +100,9 @@
                                 <Trigger Property="IsChecked"
                                          Value="True">
                                     <Setter Property="Background"
-                                            Value="{Binding AppSettings.ActivatedBackground}" />
+                                            Value="{Binding AppSettings.SelectionBackground}" />
+                                    <Setter Property="Foreground"
+                                            Value="{Binding AppSettings.SelectionForeground}" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -119,7 +123,8 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Label Content="{Binding LastChange}"
+        <Label AutomationProperties.LiveSetting="Polite"
+               Content="{Binding LastChange}"
                FontStyle="Italic"
                HorizontalAlignment="Right"
                Margin="0,0,10,0"
@@ -146,7 +151,8 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <Button Command="ApplicationCommands.Undo"
+            <Button AutomationProperties.Name="{x:Static properties:Strings.Word_Undo}" 
+                    Command="ApplicationCommands.Undo"
                     Focusable="False"
                     Style="{StaticResource ToolbarButton}"
                     ToolTip="{x:Static properties:Strings.Word_Undo}"
@@ -157,7 +163,8 @@
                       StrokeThickness="1" />
             </Button>
 
-            <Button Command="ApplicationCommands.Redo"
+            <Button AutomationProperties.Name="{x:Static properties:Strings.Word_Redo}"
+                    Command="ApplicationCommands.Redo"
                     Focusable="False"
                     Grid.Column="1"
                     Style="{StaticResource ToolbarButton}"
@@ -169,7 +176,8 @@
                       StrokeThickness="1" />
             </Button>
 
-            <ToggleButton Command="EditingCommands.ToggleBold"
+            <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.Word_Bold}"
+                          Command="EditingCommands.ToggleBold"
                           Focusable="False"
                           Grid.Column="2"
                           Style="{StaticResource ToolbarToggleButton}"
@@ -177,7 +185,8 @@
                 <TextBlock FontWeight="Bold">B</TextBlock>
             </ToggleButton>
 
-            <ToggleButton Command="EditingCommands.ToggleItalic"
+            <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.Word_Italic}"
+                          Command="EditingCommands.ToggleItalic"
                           Focusable="False"
                           Grid.Column="3"
                           Style="{StaticResource ToolbarToggleButton}"
@@ -186,7 +195,8 @@
                            FontWeight="Bold">I</TextBlock>
             </ToggleButton>
 
-            <ToggleButton Command="EditingCommands.ToggleUnderline"
+            <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.Word_Underline}"
+                          Command="EditingCommands.ToggleUnderline"
                           Focusable="False"
                           Grid.Column="4"
                           Style="{StaticResource ToolbarToggleButton}"
@@ -195,7 +205,8 @@
                            FontWeight="Bold">U</TextBlock>
             </ToggleButton>
 
-            <Button Command="EditingCommands.IncreaseFontSize"
+            <Button AutomationProperties.Name="{x:Static properties:Strings.IncreaseFontSize}"
+                    Command="EditingCommands.IncreaseFontSize"
                     Focusable="False"
                     Grid.Column="5"
                     Style="{StaticResource ToolbarButton}"
@@ -203,7 +214,8 @@
                 <TextBlock FontWeight="Bold">A↑</TextBlock>
             </Button>
 
-            <Button Command="EditingCommands.DecreaseFontSize"
+            <Button AutomationProperties.Name="{x:Static properties:Strings.DecreaseFontSize}"
+                    Command="EditingCommands.DecreaseFontSize"
                     Focusable="False"
                     Grid.Column="6"
                     Style="{StaticResource ToolbarButton}"
@@ -211,7 +223,8 @@
                 <TextBlock FontWeight="Bold">a↓</TextBlock>
             </Button>
 
-            <Button Click="SelectColor"
+            <Button AutomationProperties.Name="{x:Static properties:Strings.Label_TextColor}"
+                    Click="SelectColor"
                     Focusable="False"
                     Grid.Column="7"
                     Style="{StaticResource ToolbarButton}"
@@ -228,12 +241,13 @@
                        Foreground="{Binding AppSettings.AccentForeground}"
                        Height="2" />
 
-            <ToggleButton Command="EditingCommands.AlignLeft"
+            <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.Label_AlignLeft}"
+                          Command="EditingCommands.AlignLeft"
                           Focusable="False"
                           Grid.Column="1"
                           Grid.Row="2"
                           Style="{StaticResource ToolbarToggleButton}"
-                          ToolTip="{x:Static properties:Strings.Word_Left}">
+                          ToolTip="{x:Static properties:Strings.Label_AlignLeft}">
                 <StackPanel>
                     <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
                           StrokeThickness="1"
@@ -265,12 +279,13 @@
                 </StackPanel>
             </ToggleButton>
 
-            <ToggleButton Command="EditingCommands.AlignCenter"
+            <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.Label_AlignCenter}"
+                          Command="EditingCommands.AlignCenter"
                           Focusable="False"
                           Grid.Column="2"
                           Grid.Row="2"
                           Style="{StaticResource ToolbarToggleButton}"
-                          ToolTip="{x:Static properties:Strings.Word_Center}">
+                          ToolTip="{x:Static properties:Strings.Label_AlignCenter}">
                 <StackPanel>
                     <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
                           StrokeThickness="1"
@@ -302,12 +317,13 @@
                 </StackPanel>
             </ToggleButton>
 
-            <ToggleButton Command="EditingCommands.AlignRight"
+            <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.Label_AlignRight}"
+                          Command="EditingCommands.AlignRight"
                           Focusable="False"
                           Grid.Column="3"
                           Grid.Row="2"
                           Style="{StaticResource ToolbarToggleButton}"
-                          ToolTip="{x:Static properties:Strings.Word_Right}">
+                          ToolTip="{x:Static properties:Strings.Label_AlignRight}">
                 <StackPanel>
                     <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
                           StrokeThickness="1"
@@ -339,7 +355,8 @@
                 </StackPanel>
             </ToggleButton>
 
-            <ToggleButton Command="EditingCommands.AlignJustify"
+            <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.Word_Justify}"
+                          Command="EditingCommands.AlignJustify"
                           Focusable="False"
                           Grid.Column="4"
                           Grid.Row="2"
@@ -376,7 +393,8 @@
                 </StackPanel>
             </ToggleButton>
 
-            <ToggleButton Command="EditingCommands.ToggleBullets"
+            <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.BulletList}"
+                          Command="EditingCommands.ToggleBullets"
                           Focusable="False"
                           Grid.Column="5"
                           Grid.Row="2"
@@ -427,7 +445,8 @@
                 </StackPanel>
             </ToggleButton>
 
-            <ToggleButton Command="EditingCommands.ToggleNumbering"
+            <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.NumberedList}"
+                          Command="EditingCommands.ToggleNumbering"
                           Focusable="False"
                           Grid.Row="2"
                           Grid.Column="6"
@@ -475,7 +494,8 @@
                 </StackPanel>
             </ToggleButton>
 
-            <Button Command="{Binding InsertImageCommand}"
+            <Button AutomationProperties.Name="{x:Static properties:Strings.Word_Undo}"
+                    Command="{Binding InsertImageCommand}"
                     Grid.Row="2"
                     Grid.Column="7"
                     Style="{StaticResource ToolbarButton}"
@@ -513,6 +533,7 @@
         <Popup Focusable="True"
                Height="75"
                IsOpen="False"
+               Opened="SearchPopup_Opened"
                StaysOpen="True"
                Width="300"
                x:Name="InternalSearchPopup">
@@ -520,6 +541,7 @@
                     BorderThickness="1">
                 <Grid Background="{Binding AppSettings.MenuBackground}">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="*" />
@@ -532,12 +554,17 @@
 
                     <Label Content="{x:Static properties:Strings.Word_Search}" />
 
-                    <TextBox Grid.Column="1"
-                             Grid.ColumnSpan="3"
+                    <TextBox Grid.ColumnSpan="3"
                              KeyDown="ISPText_KeyDown"
                              Text="{Binding SearchText}"
                              Width="200"
                              x:Name="ISPText" />
+
+                    <TextBlock AutomationProperties.LiveSetting="Assertive"
+                               Grid.ColumnSpan="2"
+                               Foreground="{Binding AppSettings.MenuForeground}"
+                               FontStyle="Italic"
+                               Text="{Binding SearchCount}" />
 
                     <Button Command="{Binding FindPreviousCommand}"
                             Content="{x:Static properties:Strings.Label_Previous}"
@@ -560,6 +587,8 @@
         </Popup>
 
         <RichTextBox utils:RichTextBoxUtils.AcceptFileDrop="True"
+                     AutomationProperties.HelpText="{Binding LastChange}"
+                     AutomationProperties.Name="{x:Static properties:Strings.Label_EditingSurface}"
                      utils:RichTextBoxUtils.BoundCaret="{Binding CaretPosition, Mode=TwoWay}"
                      DataObject.Pasting="RichTextBox_Pasting"
                      utils:RichTextBoxUtils.Document="{Binding Document, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -584,8 +613,10 @@
             </RichTextBox.CommandBindings>
         </RichTextBox>
 
-        <RichTextBox utils:RichTextBoxUtils.Document="{Binding HistoricalDocument, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                     Focusable="False"
+        <RichTextBox AutomationProperties.HelpText="{Binding LastChange}"
+                     AutomationProperties.Name="{x:Static properties:Strings.Label_PreviousNote}"
+                     utils:RichTextBoxUtils.Document="{Binding HistoricalDocument, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     Focusable="True"
                      Grid.Row="2"
                      IsDocumentEnabled="True"
                      IsReadOnly="True"
@@ -608,13 +639,15 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <Button Command="{Binding NavigatePreviousCommand}"
+            <Button AutomationProperties.Name="{x:Static properties:Strings.Word_Previous}"
+                    Command="{Binding NavigatePreviousCommand}"
                     Content="←"
                     Grid.ColumnSpan="2"
                     MinWidth="50"
                     x:Name="PreviousButton" />
 
-            <Button Command="{Binding NavigateNextCommand}"
+            <Button AutomationProperties.Name="{x:Static properties:Strings.Word_Next}"
+                    Command="{Binding NavigateNextCommand}"
                     Content="→"
                     Grid.Column="1"
                     Grid.ColumnSpan="2"

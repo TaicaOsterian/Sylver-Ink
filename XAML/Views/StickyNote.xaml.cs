@@ -24,6 +24,7 @@ public sealed partial class StickyNote : Popout
     {
         ViewModel.Construct();
         OpenQueries.Add(this);
+        NoteBox.Focus();
     }
 
     private void DetectImageDoubleClick(object sender, RoutedEventArgs e) => ImageContainer.DetectImageDoubleClick(sender, e);
@@ -70,7 +71,7 @@ public sealed partial class StickyNote : Popout
             return false;
 
         Activate();
-        Focus();
+        NoteBox.Focus();
 
         return true;
     }
@@ -81,13 +82,16 @@ public sealed partial class StickyNote : Popout
 
     private void StickyNote_KeyDown(object sender, KeyEventArgs e)
     {
-        // Save
-        if (e.Key == Key.S && (Keyboard.Modifiers & ModifierKeys.Control) != 0)
+        switch (e.Key)
         {
-            ViewModel.SaveRecord();
-
-            e.Handled = true;
-            return;
+            case Key.Escape:
+                HandleClose();
+                e.Handled = true;
+                break;
+            case Key.S when (Keyboard.Modifiers & ModifierKeys.Control) != 0:
+                ViewModel.SaveRecord();
+                e.Handled = true;
+                break;
         }
     }
 

@@ -110,6 +110,8 @@ internal sealed class SettingsViewModel : ViewModelBase
             CommonUtils.Settings.PromptOnUnsaved = true;
             RecentEntriesSortMode = SortType.ByChange;
             RibbonTabContent = DisplayType.Content;
+            CommonUtils.Settings.SelectionBackground = theme.SelectionBackground;
+            CommonUtils.Settings.SelectionForeground = theme.SelectionForeground;
             CommonUtils.Settings.StickyNotesOnTop = true;
             CommonUtils.Settings.SnapStickyNotes = true;
         }

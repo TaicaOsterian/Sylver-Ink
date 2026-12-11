@@ -60,6 +60,14 @@
                                 <Setter Property="Foreground"
                                         Value="{Binding AppSettings.AccentForeground}" />
                             </Trigger>
+
+                            <Trigger Property="IsPressed"
+                                     Value="True">
+                                <Setter Property="Background"
+                                        Value="{Binding AppSettings.SelectionBackground}" />
+                                <Setter Property="Foreground"
+                                        Value="{Binding AppSettings.SelectionForeground}" />
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -68,7 +76,8 @@
 
         <conv:BooleanToVisibilityConverter x:Key="BoolToVis" />
     </UserControl.Resources>
-    <TabControl Background="{Binding AppSettings.MenuBackground}"
+    <TabControl AutomationProperties.Name="{x:Static properties:Strings.Word_Notes}"
+                Background="{Binding AppSettings.MenuBackground}"
                 BorderBrush="{Binding AppSettings.AccentBackground}"
                 BorderThickness="2"
                 Foreground="{Binding AppSettings.MenuForeground}"
@@ -77,8 +86,9 @@
                 SelectedIndex="0"
                 SelectionChanged="Controller_SelectionChanged"
                 x:Name="Controller">
-        <TabItem x:Name="PlusTab"
-                 Margin="0,2,0,0">
+        <TabItem AutomationProperties.Name="{x:Static properties:Strings.Word_Home}"
+                 Margin="0,2,0,0"
+                 x:Name="PlusTab">
             <TabItem.Header>
                 <Grid Margin="0,-4,0,0">
                     <Label Content="+" />
@@ -107,10 +117,11 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <Button Command="{Binding NewNoteCommand}"
+                        <Button AutomationProperties.HelpText="{x:Static local:DatabaseControlViewModel.NewNoteButtonTooltip}"
+                                Command="{Binding NewNoteCommand}"
                                 Style="{StaticResource NoteToolbarButtonStyle}">
                             <Button.ToolTip>
-                                <TextBlock Text="{Binding NewNoteButtonTooltip}" />
+                                <TextBlock Text="{x:Static local:DatabaseControlViewModel.NewNoteButtonTooltip}" />
                             </Button.ToolTip>
                             <StackPanel Orientation="Horizontal">
                                 <Viewbox Height="16"
@@ -136,11 +147,12 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Command="{Binding ReopenNoteCommand}"
+                        <Button AutomationProperties.HelpText="{x:Static local:DatabaseControlViewModel.ReopenNoteButtonTooltip}"
+                                Command="{Binding ReopenNoteCommand}"
                                 Grid.Column="1"
                                 Style="{StaticResource NoteToolbarButtonStyle}">
                             <Button.ToolTip>
-                                <TextBlock Text="{Binding ReopenNoteButtonTooltip}" />
+                                <TextBlock Text="{x:Static local:DatabaseControlViewModel.ReopenNoteButtonTooltip}" />
                             </Button.ToolTip>
                             <StackPanel Orientation="Horizontal">
                                 <Viewbox Height="16"
@@ -166,7 +178,8 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Command="{Binding SearchCommand}"
+                        <Button AutomationProperties.HelpText="{x:Static properties:Strings.Tooltip_SearchButton}"
+                                Command="{Binding SearchCommand}"
                                 Grid.Column="2"
                                 Style="{StaticResource NoteToolbarButtonStyle}"
                                 ToolTip="{x:Static properties:Strings.Tooltip_SearchButton}">
@@ -200,13 +213,10 @@
                                        TextWrapping="WrapWithOverflow" />
                         </Label>
 
-                        <Label Foreground="{Binding AppSettings.AccentForeground}">
-                            <Label.ToolTip>
-                                <TextBlock Text="{Binding RecentNotesTooltip}" />
-                            </Label.ToolTip>
-                            <TextBlock Text="(?)"
-                                       TextDecorations="Underline" />
-                        </Label>
+                        <TextBlock Foreground="{Binding AppSettings.AccentForeground}"
+                                   Text="(?)"
+                                   TextDecorations="Underline"
+                                   ToolTip="{Binding RecentNotesTooltip}" />
                     </StackPanel>
 
                     <Border BorderBrush="{Binding AppSettings.AccentBackground}"
@@ -220,11 +230,14 @@
                             </Grid.ColumnDefinitions>
 
                             <ListBox AlternationCount="2"
+                                     AutomationProperties.Name="Recent note dates"
+                                     AutomationProperties.HelpText="{Binding RecentNotesTooltip}"
                                      BorderThickness="0"
                                      ClipToBounds="True"
                                      ItemsSource="{Binding AppSettings.RecentNotes}"
                                      Margin="0,0,1,0"
                                      MinWidth="60"
+                                     PreviewKeyDown="RecentNoteKeyDown"
                                      PreviewMouseUp="ListItemChosen"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                      ScrollViewer.VerticalScrollBarVisibility="Disabled"
@@ -241,12 +254,15 @@
                             </ListBox>
 
                             <ListBox AlternationCount="2"
+                                     AutomationProperties.Name="Recent note previews"
+                                     AutomationProperties.HelpText="{Binding RecentNotesTooltip}"
                                      BorderThickness="0"
                                      ClipToBounds="True"
                                      Grid.Column="1"
                                      ItemsSource="{Binding AppSettings.RecentNotes}"
                                      Margin="1,0,0,0"
-                                     MouseUp="ListItemChosen"
+                                     PreviewKeyDown="RecentNoteKeyDown"
+                                     PreviewMouseUp="ListItemChosen"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                      ScrollViewer.VerticalScrollBarVisibility="Disabled"
                                      SizeChanged="RecentNotesBox_SizeChanged"

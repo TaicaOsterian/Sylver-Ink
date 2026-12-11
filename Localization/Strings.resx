@@ -321,15 +321,30 @@ Remember to press Import to finalize your changes!</value>
     <value>Win</value>
     <comment>The Windows key on the keyboard.</comment>
   </data>
+  <data name="Label_AccentBackground" xml:space="preserve">
+    <value>Accent background color</value>
+  </data>
   <data name="Label_AccentColors" xml:space="preserve">
     <value>Accent colors</value>
     <comment>"Colors used for accenting and decoration"</comment>
+  </data>
+  <data name="Label_AccentForeground" xml:space="preserve">
+    <value>Accent foreground color</value>
   </data>
   <data name="Label_AdaptiveNotes" xml:space="preserve">
     <value>Adaptive notes:</value>
   </data>
   <data name="Label_AddressCode" xml:space="preserve">
     <value>Address code:</value>
+  </data>
+  <data name="Label_AlignCenter" xml:space="preserve">
+    <value>Align center</value>
+  </data>
+  <data name="Label_AlignLeft" xml:space="preserve">
+    <value>Align left</value>
+  </data>
+  <data name="Label_AlignRight" xml:space="preserve">
+    <value>Align right</value>
   </data>
   <data name="Label_Backup" xml:space="preserve">
     <value>Backup...</value>
@@ -341,8 +356,11 @@ Remember to press Import to finalize your changes!</value>
   <data name="Label_Browse" xml:space="preserve">
     <value>Browse...</value>
   </data>
-  <data name="Label_Catppuccin" xml:space="preserve">
-    <value>Catppuccin</value>
+  <data name="Label_CatppuccinLatte" xml:space="preserve">
+    <value>Catppuccin: Latte</value>
+  </data>
+  <data name="Label_CatppuccinMocha" xml:space="preserve">
+    <value>Catppuccin: Mocha</value>
   </data>
   <data name="Label_CustomColor" xml:space="preserve">
     <value>Custom color</value>
@@ -354,6 +372,9 @@ Remember to press Import to finalize your changes!</value>
     <value>Display font</value>
     <comment>"Font used for display"</comment>
   </data>
+  <data name="Label_EditingSurface" xml:space="preserve">
+    <value>The note's rich text editing surface.</value>
+  </data>
   <data name="Label_FileToImport" xml:space="preserve">
     <value>File to import</value>
   </data>
@@ -363,17 +384,38 @@ Remember to press Import to finalize your changes!</value>
   <data name="Label_HighContrast" xml:space="preserve">
     <value>High Contrast</value>
   </data>
+  <data name="Label_Hours" xml:space="preserve">
+    <value>Hour</value>
+  </data>
   <data name="Label_Ice" xml:space="preserve">
     <value>Ice</value>
   </data>
   <data name="Label_LineTolerance" xml:space="preserve">
     <value>Line tolerance</value>
   </data>
+  <data name="Label_ListBackground" xml:space="preserve">
+    <value>List background color</value>
+  </data>
+  <data name="Label_ListForeground" xml:space="preserve">
+    <value>List foreground color</value>
+  </data>
   <data name="Label_Manila" xml:space="preserve">
     <value>Manila</value>
   </data>
+  <data name="Label_MenuBackground" xml:space="preserve">
+    <value>Menu background color</value>
+  </data>
   <data name="Label_MenuColors" xml:space="preserve">
     <value>Menu colors</value>
+  </data>
+  <data name="Label_MenuForeground" xml:space="preserve">
+    <value>Menu foreground color</value>
+  </data>
+  <data name="Label_Meridian" xml:space="preserve">
+    <value>AM or PM</value>
+  </data>
+  <data name="Label_Minutes" xml:space="preserve">
+    <value>Minute</value>
   </data>
   <data name="Label_NewNoteHotkey" xml:space="preserve">
     <value>New note hotkey</value>
@@ -395,6 +437,9 @@ Remember to press Import to finalize your changes!</value>
   <data name="Label_Previous" xml:space="preserve">
     <value>Previous...</value>
   </data>
+  <data name="Label_PreviousNote" xml:space="preserve">
+    <value>A view of the selected previous version of the note.</value>
+  </data>
   <data name="Label_PreviousNoteHotkey" xml:space="preserve">
     <value>Previous note hotkey</value>
   </data>
@@ -407,11 +452,29 @@ Remember to press Import to finalize your changes!</value>
   <data name="Label_Restore" xml:space="preserve">
     <value>Restore the database to a previous state</value>
   </data>
+  <data name="Label_RestoreDate" xml:space="preserve">
+    <value>Restore the database to this date</value>
+  </data>
+  <data name="Label_RestoreTime" xml:space="preserve">
+    <value>Restore the database to this time</value>
+  </data>
   <data name="Label_SaveAs" xml:space="preserve">
     <value>Save as...</value>
   </data>
   <data name="Label_SearchAllDatabases" xml:space="preserve">
     <value>Search all databases</value>
+  </data>
+  <data name="Label_SearchResults" xml:space="preserve">
+    <value>Search results</value>
+  </data>
+  <data name="Label_SelectionBackground" xml:space="preserve">
+    <value>Selection background color</value>
+  </data>
+  <data name="Label_SelectionColors" xml:space="preserve">
+    <value>Selection colors</value>
+  </data>
+  <data name="Label_SelectionForeground" xml:space="preserve">
+    <value>Selection foreground color</value>
   </data>
   <data name="Label_SmartAssist" xml:space="preserve">
     <value>High contrast assistance</value>
@@ -437,6 +500,18 @@ Remember to press Import to finalize your changes!</value>
   </data>
   <data name="LongestNote" xml:space="preserve">
     <value>Longest note</value>
+  </data>
+  <data name="Menu_Database" xml:space="preserve">
+    <value>_Database</value>
+  </data>
+  <data name="Menu_File" xml:space="preserve">
+    <value>_File</value>
+  </data>
+  <data name="Menu_Help" xml:space="preserve">
+    <value>_Help</value>
+  </data>
+  <data name="Menu_Network" xml:space="preserve">
+    <value>_Network</value>
   </data>
   <data name="Message_ConfirmAnimatedImageExportLoss" xml:space="preserve">
     <value>The image format you have selected does not support animation frames. Data will be lost if you export to this format. Do you wish to proceed?</value>
@@ -709,10 +784,6 @@ Do you want to overwrite it?</value>
   <data name="Word_Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
-  <data name="Word_Center" xml:space="preserve">
-    <value>Center</value>
-    <comment>As in center-justified text.</comment>
-  </data>
   <data name="Word_Close" xml:space="preserve">
     <value>Close</value>
   </data>
@@ -759,6 +830,9 @@ Do you want to overwrite it?</value>
   <data name="Word_Help" xml:space="preserve">
     <value>Help</value>
   </data>
+  <data name="Word_Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
   <data name="Word_Image" xml:space="preserve">
     <value>Image</value>
   </data>
@@ -773,11 +847,6 @@ Do you want to overwrite it?</value>
   </data>
   <data name="Word_Justify" xml:space="preserve">
     <value>Justify</value>
-    <comment>The verb, "to place text in neat lines that are of equal length and spacing".</comment>
-  </data>
-  <data name="Word_Left" xml:space="preserve">
-    <value>Left</value>
-    <comment>The direction, left</comment>
   </data>
   <data name="Word_Network" xml:space="preserve">
     <value>Network</value>
@@ -790,6 +859,9 @@ Do you want to overwrite it?</value>
   </data>
   <data name="Word_Note" xml:space="preserve">
     <value>Note</value>
+  </data>
+  <data name="Word_Notes" xml:space="preserve">
+    <value>Notes</value>
   </data>
   <data name="Word_Open" xml:space="preserve">
     <value>Open</value>
@@ -823,10 +895,6 @@ Do you want to overwrite it?</value>
   </data>
   <data name="Word_Return" xml:space="preserve">
     <value>Return</value>
-  </data>
-  <data name="Word_Right" xml:space="preserve">
-    <value>Right</value>
-    <comment>The direction, right</comment>
   </data>
   <data name="Word_Save" xml:space="preserve">
     <value>Save</value>

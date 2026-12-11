@@ -50,16 +50,18 @@ internal static class FlowDocumentUtils
         box.CaretPosition = pointer;
     }
 
-    internal static void ScrollToText(FlowDocument? document, string? text, LogicalDirection direction = LogicalDirection.Forward)
+    internal static int ScrollToText(FlowDocument? document, string? text, LogicalDirection direction = LogicalDirection.Forward)
     {
         if (document is null)
-            return;
+            return 0;
 
         if (text is null)
-            return;
+            return 0;
 
         if (document.Parent is not RichTextBox box)
-            return;
+            return 0;
+
+        int findCount = Regex.Count(new TextRange(document.ContentStart, document.ContentEnd).Text, Regex.Escape(text));
 
         box.CaretPosition ??= document.ContentStart;
 
@@ -81,14 +83,14 @@ internal static class FlowDocumentUtils
             : plaintext.LastIndexOf(text, StringComparison.InvariantCultureIgnoreCase);
 
         if (offset == -1)
-            return;
+            return findCount;
 
         offset += text.Length;
 
         while (index < offset)
         {
             if (pointer is null)
-                return;
+                return findCount;
 
             var next = pointer.GetTextInRun(LogicalDirection.Forward);
             if (index + next.Length > offset)
@@ -108,11 +110,13 @@ internal static class FlowDocumentUtils
         {
             pointer = pointer.GetNextInsertionPosition(LogicalDirection.Backward);
             if (pointer is null)
-                return;
+                return findCount;
         }
 
         box.Selection.Select(pointer, box.CaretPosition);
         box.Focus();
+
+        return findCount;
     }
 
     internal static TextPointer? TranslatePointer(TextPointer textPointer, ref StringBuilder content)

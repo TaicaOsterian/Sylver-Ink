@@ -177,7 +177,6 @@ internal static class RichTextBoxUtils
         rtb.Document = document;
     }
 
-
     private static void OnDocumentCaretChanged(DependencyObject source, DependencyPropertyChangedEventArgs e)
     {
         if (source is not RichTextBox rtb || e.NewValue is not int position)

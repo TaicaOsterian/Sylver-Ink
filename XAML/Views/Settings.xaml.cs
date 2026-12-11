@@ -18,11 +18,10 @@ public sealed partial class Settings : Window
 
     private void ColorPopup(object? sender, RoutedEventArgs e)
     {
-        if (sender is not Button button)
+        if (sender is not Button button || button.Tag is not string tag)
             return;
 
-        SettingsColorPicker.ColorTag = (string?)button.Tag;
-        SettingsColorPicker.ColorSelection.IsOpen = true;
+        SettingsColorPicker.OpenFor(button, tag, null);
     }
 
     private void Drag(object? sender, MouseButtonEventArgs e) => DragMove();
@@ -48,6 +47,8 @@ public sealed partial class Settings : Window
                     SortBox.SelectedItem = item;
             }
         }
+
+        RibbonBox.Focus();
     }
 
     private void SortRibbonChanged(object? sender, SelectionChangedEventArgs e)
@@ -61,7 +62,7 @@ public sealed partial class Settings : Window
         EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }
 
-    private void StickyRibbonChanged(object? sender, SelectionChangedEventArgs e)
+    private void TabRibbonChanged(object? sender, SelectionChangedEventArgs e)
     {
         var box = (ComboBox?)sender;
         var item = (ComboBoxItem?)box?.SelectedItem;
@@ -70,5 +71,16 @@ public sealed partial class Settings : Window
         RibbonTabContent = tag ?? DisplayType.Content;
 
         UpdateRibbonTabs();
+    }
+
+    private void Window_KeyDown(object sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Escape:
+                Close();
+                e.Handled = true;
+                break;
+        }
     }
 }

@@ -3,7 +3,7 @@
 /// <summary>
 /// Raised when network status changes (Connected, Disconnected, Serving, Inactive).
 /// </summary>
-internal readonly record struct NetworkStatusChangedEvent(Database Database, NetworkUtils.IndicatorStatus Status);
+internal readonly record struct NetworkStatusChangedEvent(Database Database, IndicatorStatus Status);
 
 /// <summary>
 /// Raised when network status changes (Connected, Disconnected, Serving, Inactive).

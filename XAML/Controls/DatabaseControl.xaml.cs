@@ -96,10 +96,23 @@ public sealed partial class DatabaseControl : UserControl
 
     private static void OnDatabaseChanged(DependencyObject source, DependencyPropertyChangedEventArgs e)
     {
-        if (source is not DatabaseControl control)
+        if (source is not DatabaseControl)
             return;
 
         EventBus.Publish(new NotesChangedEvent(GetDatabase(source)));
+    }
+
+    private void RecentNoteKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key is not Key.Enter and not Key.Space)
+            return;
+
+        if (sender is not ListBox { SelectedItem: NoteRecord record })
+            return;
+
+        RecentSelection = record;
+        OpenQuery(record);
+        e.Handled = true;
     }
 
     private void ResetViewport()

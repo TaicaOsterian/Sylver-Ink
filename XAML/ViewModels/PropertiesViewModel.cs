@@ -154,11 +154,11 @@ internal sealed partial class PropertiesViewModel : ViewModelBase
     internal PropertiesViewModel()
     {
         CloseCommand = new RelayCommand(_ => RequestClose?.Invoke(this, EventArgs.Empty));
-        InitializeCommand = new RelayCommand(async _ => await Task.Run(InitializeProperties));
+        InitializeCommand = new RelayCommand(InitializeProperties);
         RestoreCommand = new RelayCommand(Restore);
     }
 
-    private void InitializeProperties()
+    private async void InitializeProperties(object? param)
     {
         DBAvg = "...";
         DBCreated = CurrentDatabase.GetCreated();
@@ -211,18 +211,19 @@ internal sealed partial class PropertiesViewModel : ViewModelBase
         DBTotal = string.Format(CultureInfo.CurrentCulture, CacheWordCount, noteTotalW, noteTotalC);
     }
 
-    private async void Restore(object? param = null)
+    private void Restore(object? param = null)
     {
         if (MessageBox.Show(Strings.Message_ConfirmReversion, Strings.Title_Warning, MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.No)
             return;
 
         DateTime reversion = RestoreDate ?? DateTime.UtcNow;
-        reversion = reversion.Date.AddHours(double.Parse(Hour, NumberFormatInfo.InvariantInfo)).AddMinutes(double.Parse(Minute, NumberFormatInfo.InvariantInfo));
+        var hours = double.Parse(Hour, NumberFormatInfo.InvariantInfo) % 12;
         if (Meridian.Equals("PM", StringComparison.Ordinal))
-            reversion = reversion.Date.AddHours(12);
+            hours += 12;
+        reversion = reversion.Date.AddHours(hours).AddMinutes(double.Parse(Minute, NumberFormatInfo.InvariantInfo));
 
         CurrentDatabase.Revert(reversion);
-        await Task.Run(InitializeProperties);
+        InitializeProperties(null);
 
         EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }

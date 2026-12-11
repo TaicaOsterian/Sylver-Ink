@@ -9,6 +9,8 @@
         d:DataContext="{d:DesignInstance Type=vm:TrimViewModel}"
         Background="{Binding AppSettings.AccentBackground}"
         Height="300"
+        KeyDown="Window_KeyDown"
+        Loaded="Trim_Loaded"
         MinHeight="225"
         MinWidth="225"
         MouseLeftButtonDown="Drag"
@@ -42,7 +44,8 @@
 
             <Label FontStyle="Italic"
                    HorizontalAlignment="Right"
-                   Margin="10,0">
+                   Margin="10,0"
+                   x:Name="RempveEmptyNotesLabel">
                 <TextBlock Text="{x:Static properties:Strings.Label_RemoveEmptyNotes}"
                            TextAlignment="Right"
                            TextWrapping="WrapWithOverflow" />
@@ -51,18 +54,22 @@
             <Label FontStyle="Italic"
                    HorizontalAlignment="Right"
                    Margin="10,0"
-                   Grid.Row="1">
+                   Grid.Row="1"
+                   x:Name="RempveOldRevisionsLabel">
                 <TextBlock Text="{x:Static properties:Strings.Label_RemoveOldRevisions}"
                            TextAlignment="Right"
                            TextWrapping="WrapWithOverflow" />
             </Label>
 
-            <CheckBox Grid.Column="1"
+            <CheckBox AutomationProperties.LabeledBy="{Binding ElementName=RemoveEmptyNotesLabel}"
+                      Grid.Column="1"
                       HorizontalAlignment="Left"
                       IsChecked="{Binding ShouldDeleteEmptyNotes}"
-                      Margin="0,5" />
+                      Margin="0,5"
+                      x:Name="RemoveEmptyNotesCheckbox"/>
 
-            <CheckBox Grid.Column="1"
+            <CheckBox AutomationProperties.LabeledBy="{Binding ElementName=RemoveOldRevisionsLabel}"
+                      Grid.Column="1"
                       HorizontalAlignment="Left"
                       IsChecked="{Binding ShouldDeleteOldRevisions}"
                       Margin="0,5"

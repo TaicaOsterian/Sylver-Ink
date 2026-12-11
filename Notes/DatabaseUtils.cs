@@ -2,6 +2,7 @@
 using SylverInk.XAML;
 using SylverInk.XAML.Controls;
 using System.Globalization;
+using System.Windows.Automation;
 
 namespace SylverInk.Notes;
 
@@ -69,6 +70,8 @@ internal static class DatabaseUtils
             Header = record.GetRibbonHeader(),
             Margin = new(0, 2, 0, 0)
         };
+
+        AutomationProperties.SetName(item, record.Preview);
 
         var ChildPanel = Concurrent(GetCurrentTabControl)!;
         ChildPanel.SelectedIndex = ChildPanel.Items.Add(item);

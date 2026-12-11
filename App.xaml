@@ -5,7 +5,8 @@
              xmlns:local="clr-namespace:SylverInk.XAML"
              xmlns:mvvm="clr-namespace:SylverInk.Mvvm"
              xmlns:sys="clr-namespace:System;assembly=System.Runtime"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:xu="clr-namespace:SylverInk.XAMLUtils">
     <Application.Resources>
         <ResourceDictionary>
             <ControlTemplate TargetType="{x:Type MenuItem}"
@@ -21,7 +22,7 @@
                         </Grid.ColumnDefinitions>
 
                         <ContentPresenter ContentSource="Header"
-                                          Margin="5,3"
+                                          Margin="5,4"
                                           VerticalAlignment="Center" />
 
                         <Path Grid.Column="1"
@@ -149,7 +150,9 @@
                                 <Trigger Property="IsPressed"
                                          Value="True">
                                     <Setter Property="Background"
-                                            Value="{Binding AppSettings.ActivatedBackground}" />
+                                            Value="{Binding AppSettings.SelectionBackground}" />
+                                    <Setter Property="Foreground"
+                                            Value="{Binding AppSettings.SelectionForeground}" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -414,17 +417,74 @@
                         Value="{Binding AppSettings.ListForeground}" />
             </Style>
 
-            <Style TargetType="{x:Type ListBoxItem}"
-                   x:Key="LBIStyle">
-                <Style.Triggers>
-                    <Trigger Property="ListBox.AlternationIndex"
-                             Value="1">
-                        <Setter Property="Background"
-                                Value="{Binding Path=DataContext.AppSettings.Background}" />
-                        <Setter Property="Foreground"
-                                Value="{Binding Path=DataContext.AppSettings.Foreground}" />
-                    </Trigger>
-                </Style.Triggers>
+            <Style TargetType="{x:Type ListBoxItem}">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                            <Border x:Name="Root"
+                                    Background="{TemplateBinding Background}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    Padding="{TemplateBinding Padding}"
+                                    SnapsToDevicePixels="true">
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <MultiTrigger>
+                                    <MultiTrigger.Conditions>
+                                        <Condition Property="IsMouseOver"
+                                                   Value="True" />
+                                    </MultiTrigger.Conditions>
+                                    <Setter Property="Background"
+                                            TargetName="Root"
+                                            Value="{Binding DataContext.AppSettings.MenuBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                    <Setter Property="BorderBrush"
+                                            TargetName="Root"
+                                            Value="{Binding DataContext.AppSettings.AccentForeground, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                    <Setter Property="TextElement.Foreground"
+                                            TargetName="Root"
+                                            Value="{Binding DataContext.AppSettings.MenuForeground, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                </MultiTrigger>
+                                <MultiTrigger>
+                                    <MultiTrigger.Conditions>
+                                        <Condition Property="Selector.IsSelectionActive"
+                                                   Value="False" />
+                                        <Condition Property="IsSelected"
+                                                   Value="True" />
+                                    </MultiTrigger.Conditions>
+                                    <Setter Property="Background"
+                                            TargetName="Root"
+                                            Value="{Binding DataContext.AppSettings.SelectionBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                    <Setter Property="BorderBrush"
+                                            TargetName="Root"
+                                            Value="{Binding DataContext.AppSettings.AccentForeground, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                    <Setter Property="TextElement.Foreground"
+                                            TargetName="Root"
+                                            Value="{Binding DataContext.AppSettings.SelectionForeground, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                </MultiTrigger>
+                                <MultiTrigger>
+                                    <MultiTrigger.Conditions>
+                                        <Condition Property="Selector.IsSelectionActive"
+                                                   Value="True" />
+                                        <Condition Property="IsSelected"
+                                                   Value="True" />
+                                    </MultiTrigger.Conditions>
+                                    <Setter Property="Background"
+                                            TargetName="Root"
+                                            Value="{Binding DataContext.AppSettings.SelectionBackground, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                    <Setter Property="BorderBrush"
+                                            TargetName="Root"
+                                            Value="{Binding DataContext.AppSettings.SelectionForeground, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                    <Setter Property="TextElement.Foreground"
+                                            TargetName="Root"
+                                            Value="{Binding DataContext.AppSettings.SelectionForeground, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                </MultiTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
 
             <Style TargetType="{x:Type Menu}">
@@ -443,6 +503,13 @@
                         Value="1" />
                 <Setter Property="Foreground"
                         Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=MenuForeground}" />
+                <Setter Property="HeaderTemplate">
+                    <Setter.Value>
+                        <DataTemplate>
+                            <AccessText Text="{Binding}" />
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
                 <Setter Property="Padding"
                         Value="3,1" />
                 <Setter Property="Template"
@@ -568,6 +635,10 @@
                         Value="{Binding AppSettings.ListForeground}" />
                 <Setter Property="HorizontalScrollBarVisibility"
                         Value="Auto" />
+                <Setter Property="SelectionBrush"
+                        Value="{Binding AppSettings.SelectionBackground}" />
+                <Setter Property="SelectionOpacity"
+                        Value="0.4" />
                 <Setter Property="UndoLimit"
                         Value="20" />
                 <Setter Property="VerticalScrollBarVisibility"
@@ -795,6 +866,10 @@
                         Value="20" />
                 <Setter Property="MinWidth"
                         Value="75" />
+                <Setter Property="SelectionBrush"
+                        Value="{Binding AppSettings.SelectionBackground}" />
+                <Setter Property="SelectionTextBrush"
+                        Value="{Binding AppSettings.SelectionForeground}" />
                 <Setter Property="VerticalContentAlignment"
                         Value="Center" />
                 <Setter Property="Width"
@@ -862,7 +937,9 @@
                                 <Trigger Property="IsChecked"
                                          Value="True">
                                     <Setter Property="Background"
-                                            Value="{Binding AppSettings.ActivatedBackground}" />
+                                            Value="{Binding AppSettings.SelectionBackground}" />
+                                    <Setter Property="Foreground"
+                                            Value="{Binding AppSettings.SelectionForeground}" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>

@@ -17,24 +17,39 @@ internal sealed class NetClient : NetConnection
             if (sender is not BackgroundWorker task)
                 return;
 
-            while (!task.CancellationPending)
+            try
             {
-                Thread.Sleep(500);
+                DBClient.Connect(Address!, TcpPort);
+                DBClient.GetStream().Write(new List<byte>([Flags ?? 0]).ToArray());
 
-                if (this.DB is null)
-                    return;
-
-                if (Connected == false)
-                    return;
-
-                if (DBClient.Available <= 0)
-                    continue;
-
-                EventBus.Publish<NetworkMessageReceivedEvent>(new()
+                while (!task.CancellationPending)
                 {
-                    Client = DBClient,
-                    Database = this.DB
-                });
+                    Thread.Sleep(500);
+
+                    if (this.DB is null)
+                        return;
+
+                    if (Connected == false)
+                        return;
+
+                    if (DBClient.Available <= 0)
+                        continue;
+
+                    EventBus.Publish<NetworkMessageReceivedEvent>(new()
+                    {
+                        Client = DBClient,
+                        Database = this.DB
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                App.LogException(ex);
+                return;
+            }
+            finally
+            {
+                Disconnect();
             }
         };
 
@@ -66,8 +81,6 @@ internal sealed class NetClient : NetConnection
 
         try
         {
-            await DBClient.ConnectAsync(Address, TcpPort);
-            await DBClient.GetStream().WriteAsync(new List<byte>([Flags ?? 0]).ToArray());
             WatchTask.RunWorkerAsync();
             Connected = true;
         }
@@ -75,7 +88,6 @@ internal sealed class NetClient : NetConnection
         {
             App.LogException(e);
             EventBus.Publish(new NotificationRequestedEvent(Strings.FailedConnection!));
-            Disconnect();
             if (DB is not null)
                 Concurrent(RemoveDatabase, DB, false);
             return;
@@ -87,7 +99,7 @@ internal sealed class NetClient : NetConnection
         DBClient.Close();
         do
         {
-            Thread.Sleep(100);
+            Thread.Sleep(200);
         } while (DBClient.Connected);
         Active = false;
         Connected = false;

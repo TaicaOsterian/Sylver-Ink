@@ -10,6 +10,7 @@
         d:DataContext="{d:DesignInstance Type=vm:AboutViewModel}"
         Background="{Binding AppSettings.MenuBackground}"
         Foreground="{Binding AppSettings.MenuForeground}"
+        KeyDown="Window_KeyDown"
         MinHeight="325"
         MouseLeftButtonDown="Drag"
         SizeToContent="Height"

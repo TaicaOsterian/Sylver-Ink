@@ -13,7 +13,7 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
     private bool _finishedLoading;
     private bool _isDeconstructed;
     private bool _isEnabled = true;
-    private string? _lastChange;
+    private string? _lastChange = string.Empty;
     private int _originalBlockCount;
     private string _originalPlaintext = string.Empty;
     private int _originalRevisionCount;

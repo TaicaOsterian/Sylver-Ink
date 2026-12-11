@@ -22,6 +22,10 @@
     <Grid Background="{Binding AppSettings.AccentBackground}"
           IsEnabled="{Binding AppSettings.GridEnabled}"
           x:Name="MainGrid">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -32,6 +36,7 @@
         <Popup Focusable="True"
                IsOpen="{Binding DatabaseMenu.RenamePopupVisible, Mode=TwoWay}"
                Height="75"
+               Opened="RenamePopup_Opened"
                Placement="Mouse"
                PopupAnimation="Fade"
                StaysOpen="False"
@@ -78,6 +83,7 @@
         <Popup Focusable="True"
                Height="75"
                IsOpen="{Binding NetworkMenu.ConnectPopupVisible, Mode=TwoWay}"
+               Opened="ConnectPopup_Opened"
                Placement="Mouse"
                PopupAnimation="Fade"
                StaysOpen="False"
@@ -98,7 +104,8 @@
                                Content="{x:Static properties:Strings.Label_AddressCode}"
                                x:Name="AddressCodeLabel" />
 
-                        <TextBox AutomationProperties.LabeledBy="{Binding ElementName=AddressCodeLabel}"
+                        <TextBox AutomationProperties.HelpText="{x:Static properties:Strings.ConnectLabelTooltip}"
+                                 AutomationProperties.LabeledBy="{Binding ElementName=AddressCodeLabel}"
                                  Margin="0,10"
                                  Text="{Binding NetworkMenu.AddressCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  x:Name="AddressBox">
@@ -111,11 +118,10 @@
                             </TextBox.InputBindings>
                         </TextBox>
 
-                        <Label Foreground="{Binding AppSettings.AccentForeground}"
-                               ToolTip="{x:Static properties:Strings.ConnectLabelTooltip}">
-                            <TextBlock Text="(?)"
-                                       TextDecorations="Underline" />
-                        </Label>
+                        <TextBlock Foreground="{Binding AppSettings.AccentForeground}"
+                                   Text="(?)"
+                                   TextDecorations="Underline"
+                                   ToolTip="{x:Static properties:Strings.ConnectLabelTooltip}" />
                     </StackPanel>
 
                     <StackPanel Grid.Row="1"
@@ -133,7 +139,8 @@
             </Border>
         </Popup>
 
-        <Popup Height="75"
+        <Popup Focusable="True"
+               Height="75"
                IsOpen="{Binding NetworkMenu.CodePopupVisible, Mode=TwoWay}"
                Placement="Mouse"
                PopupAnimation="Fade"
@@ -151,18 +158,20 @@
                     <StackPanel HorizontalAlignment="Center"
                                 Orientation="Horizontal"
                                 VerticalAlignment="Center">
-                        <Label Content="{x:Static properties:Strings.Label_AddressCode}" />
+                        <Label Content="{x:Static properties:Strings.Label_AddressCode}"
+                               x:Name="AddressCodeDisplayLabel" />
 
-                        <TextBox IsReadOnly="True"
+                        <TextBox AutomationProperties.LabeledBy="{Binding ElementName=AddressCodeDisplayLabel}"
+                                 AutomationProperties.HelpText="{x:Static properties:Strings.ServerCodeLabelTooltip}"
+                                 IsReadOnly="True"
                                  Margin="0,10"
                                  Text="{Binding NetworkMenu.AddressCodeDisplay, Mode=OneWay}"
                                  x:Name="CodeBox" />
 
-                        <Label Foreground="{Binding AppSettings.AccentForeground}"
-                               ToolTip="{x:Static properties:Strings.ServerCodeLabelTooltip}">
-                            <TextBlock Text="(?)"
-                                       TextDecorations="Underline" />
-                        </Label>
+                        <TextBlock Foreground="{Binding AppSettings.AccentForeground}"
+                                   Text="(?)"
+                                   TextDecorations="Underline"
+                                   ToolTip="{x:Static properties:Strings.ServerCodeLabelTooltip}" />
                     </StackPanel>
 
                     <StackPanel Grid.Row="1"
@@ -180,8 +189,9 @@
             </Border>
         </Popup>
 
-        <Menu x:Name="DatabaseMenu">
-            <MenuItem Header="{x:Static properties:Strings.Word_File}"
+        <Menu Grid.ColumnSpan="2"
+              x:Name="DatabaseMenu">
+            <MenuItem Header="{x:Static properties:Strings.Menu_File}"
                       Height="25">
                 <MenuItem Command="{Binding FileMenu.NewDatabaseCommand}"
                           Header="{x:Static properties:Strings.Word_New}" />
@@ -235,7 +245,7 @@
                           Header="{x:Static properties:Strings.Word_Delete}" />
             </MenuItem>
 
-            <MenuItem Header="{x:Static properties:Strings.Word_Database}"
+            <MenuItem Header="{x:Static properties:Strings.Menu_Database}"
                       Height="25">
                 <MenuItem Command="{Binding DatabaseMenu.CloseDatabaseCommand}"
                           Header="{x:Static properties:Strings.Word_Close}" />
@@ -255,7 +265,7 @@
                           Header="{x:Static properties:Strings.Word_Properties}" />
             </MenuItem>
 
-            <MenuItem Header="{x:Static properties:Strings.Word_Network}"
+            <MenuItem Header="{x:Static properties:Strings.Menu_Network}"
                       Height="25">
                 <MenuItem Command="{Binding NetworkMenu.ConnectCommand}"
                           Header="{x:Static properties:Strings.Word_Connect}" />
@@ -275,7 +285,7 @@
                           Header="{x:Static properties:Strings.CopyAddressCode}" />
             </MenuItem>
 
-            <MenuItem Header="{x:Static properties:Strings.Word_Help}"
+            <MenuItem Header="{x:Static properties:Strings.Menu_Help}"
                       Height="25">
                 <MenuItem Command="{Binding HelpMenu.CheckForUpdatesCommand}"
                           Header="{x:Static properties:Strings.CheckForUpdates}" />
@@ -292,6 +302,7 @@
                FontStyle="Italic"
                FontWeight="Light"
                Foreground="{Binding AppSettings.MenuForeground}"
+               Grid.ColumnSpan="2"
                Grid.Row="1"
                HorizontalAlignment="Center"
                Margin="0,15"
@@ -300,18 +311,29 @@
         <TabControl Background="{Binding AppSettings.MenuBackground}"
                     BorderThickness="0"
                     Foreground="{Binding AppSettings.MenuForeground}"
+                    Grid.ColumnSpan="2"
                     Grid.Row="2"
                     SelectionChanged="MenuTabChanged"
                     x:Name="DatabasesPanel" />
+
+        <TextBlock AutomationProperties.LiveSetting="Polite"
+                   FontSize="9"
+                   Foreground="{Binding AppSettings.MenuForeground}"
+                   Grid.Row="3"
+                   HorizontalAlignment="Left"
+                   Margin="10,5"
+                   VerticalAlignment="Center"
+                   x:Name="StatusAnnouncer" />
 
         <Label Content="{Binding AppSettings.VersionString}"
                FontSize="9"
                FontStyle="Italic"
                FontWeight="Light"
                Foreground="{Binding AppSettings.MenuForeground}"
+               Grid.Column="1"
                Grid.Row="3"
                HorizontalAlignment="Right"
-               Margin="0,5"
+               Margin="5"
                VerticalAlignment="Bottom" />
     </Grid>
 </Window>

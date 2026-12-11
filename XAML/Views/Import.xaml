@@ -11,6 +11,7 @@
         Background="{Binding AppSettings.MenuBackground}"
         Foreground="{Binding AppSettings.MenuForeground}"
         Height="375"
+        KeyDown="Window_KeyDown"
         MinHeight="325"
         MinWidth="225"
         MouseLeftButtonDown="Drag"
@@ -88,23 +89,26 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <Label Content="{x:Static properties:Strings.Label_AdaptiveNotes}" />
+            <Label Content="{x:Static properties:Strings.Label_AdaptiveNotes}"
+                   x:Name="AdaptiveNotesLabel"/>
 
-            <CheckBox Command="{Binding ToggleAdaptiveCommand}"
+            <CheckBox AutomationProperties.HelpText="{x:Static properties:Strings.AdaptiveNotesTooltip}"
+                      AutomationProperties.LabeledBy="{Binding ElementName=AdaptiveNotesLabel}" 
+                      Command="{Binding ToggleAdaptiveCommand}"
                       Grid.Column="1"
                       IsChecked="{Binding AdaptiveImport, Mode=TwoWay}"
                       HorizontalAlignment="Center"
                       VerticalAlignment="Center" />
 
-            <Label Foreground="{Binding AppSettings.AccentForeground}"
-                   Grid.Column="2"
-                   ToolTip="{x:Static properties:Strings.AdaptiveNotesTooltip}">
-                <TextBlock Text="(?)"
-                           TextDecorations="Underline" />
-            </Label>
+            <TextBlock Foreground="{Binding AppSettings.AccentForeground}"
+                       Grid.Column="2"
+                       Text="(?)"
+                       TextDecorations="Underline"
+                       ToolTip="{x:Static properties:Strings.AdaptiveNotesTooltip}" />
 
             <Label Content="{x:Static properties:Strings.Label_LineTolerance}"
-                   Grid.Row="2" />
+                   Grid.Row="2"
+                   x:Name="LineToleranceLabel"/>
 
             <StackPanel Grid.Column="1"
                         HorizontalAlignment="Center"
@@ -117,7 +121,9 @@
                         MinWidth="20"
                         Width="Auto" />
 
-                <TextBox HorizontalContentAlignment="Center"
+                <TextBox AutomationProperties.HelpText="{x:Static properties:Strings.LineToleranceTooltip}"
+                         AutomationProperties.LabeledBy="{Binding ElementName=LineToleranceLabel}" 
+                         HorizontalContentAlignment="Center"
                          IsReadOnly="True"
                          Text="{Binding LineTolerance}"
                          MinWidth="25"
@@ -130,13 +136,12 @@
                         Width="Auto" />
             </StackPanel>
 
-            <Label Foreground="{Binding AppSettings.AccentForeground}"
-                   Grid.Column="2"
-                   Grid.Row="2"
-                   ToolTip="{x:Static properties:Strings.LineToleranceTooltip}">
-                <TextBlock Text="(?)"
-                           TextDecorations="Underline" />
-            </Label>
+            <TextBlock Foreground="{Binding AppSettings.AccentForeground}"
+                       Grid.Column="2"
+                       Grid.Row="2"
+                       Text="(?)"
+                       TextDecorations="Underline"
+                       ToolTip="{x:Static properties:Strings.LineToleranceTooltip}" />
         </Grid>
 
         <Border BorderBrush="{Binding AppSettings.MenuForeground}"

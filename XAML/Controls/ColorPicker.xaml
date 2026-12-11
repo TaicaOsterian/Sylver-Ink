@@ -9,13 +9,14 @@
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=local:ColorPickerViewModel}">
     <Grid>
-        <Popup Closed="CustomColorFinished"
+        <Popup AutomationProperties.HelpText="{x:Static properties:Strings.HexCodeTooltip}"
+               AutomationProperties.Name="{x:Static properties:Strings.Label_CustomColor}"
                Focusable="True"
-               Height="40"
-               IsOpen="{Binding IsCustomSelectionOpen}"
+               Height="75"
+               IsOpen="{Binding IsCustomSelectionOpen, Mode=TwoWay}"
                KeyDown="PopupKeyDown"
                Opened="CustomColorOpened"
-               Placement="Mouse"
+               Placement="Bottom"
                PopupAnimation="Fade"
                StaysOpen="False"
                Width="130"
@@ -27,6 +28,10 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
 
                     <Border BorderBrush="{Binding AppSettings.MenuForeground}"
                             BorderThickness="1"
@@ -47,22 +52,34 @@
                              VerticalAlignment="Center"
                              VerticalContentAlignment="Center"
                              x:Name="CustomColorBox" />
+
+                    <Button Click="Cancel"
+                            Content="{x:Static properties:Strings.Word_Cancel}"
+                            Grid.Row="1" />
+
+                    <Button Command="Save"
+                            Content="{x:Static properties:Strings.Word_Save}"
+                            Grid.Column="1"
+                            Grid.Row="1" />
                 </Grid>
             </Border>
         </Popup>
 
         <Popup Focusable="True"
                Height="400"
-               IsOpen="{Binding IsColorGridOpen}"
+               IsOpen="{Binding IsColorGridOpen, Mode=TwoWay}"
                KeyDown="PopupKeyDown"
-               Placement="Mouse"
+               Opened="ColorGridOpened"
+               Placement="Bottom"
                PopupAnimation="Fade"
                StaysOpen="False"
                Width="265"
                x:Name="ColorSelection">
             <Border BorderBrush="{Binding AppSettings.MenuForeground}"
                     BorderThickness="1">
-                <Grid Background="{Binding AppSettings.MenuBackground}"
+                <Grid KeyboardNavigation.DirectionalNavigation="Contained"
+                      KeyboardNavigation.TabNavigation="Cycle"
+                      Background="{Binding AppSettings.MenuBackground}"
                       x:Name="ColorGrid" />
             </Border>
         </Popup>

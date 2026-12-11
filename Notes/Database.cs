@@ -555,7 +555,7 @@ internal sealed class Database : IDisposable
         return Controller.Sort(type);
     }
 
-    internal void Transmit(NetworkUtils.MessageType type, byte[]? data)
+    internal void Transmit(MessageType type, byte[]? data)
     {
         if (data is null)
             return;
@@ -567,7 +567,7 @@ internal sealed class Database : IDisposable
             Server.Broadcast(type, data);
     }
 
-    internal void Transmit(NetworkUtils.MessageType type, string data)
+    internal void Transmit(MessageType type, string data)
     {
         var buffer = Encoding.UTF8.GetBytes(data);
 

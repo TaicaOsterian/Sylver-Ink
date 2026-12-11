@@ -193,6 +193,17 @@ public sealed partial class ImageView : Popout
         Close();
     }
 
+    private void Popout_KeyDown(object sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Escape:
+                Close();
+                e.Handled = true;
+                break;
+        }
+    }
+
     private void UpdateHome()
     {
         if (parentControl is null || ViewModel.Source is null)

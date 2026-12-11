@@ -28,48 +28,62 @@ internal sealed class NetServer : NetConnection
             if (sender is not BackgroundWorker task)
                 return;
 
-            while (!task.CancellationPending)
+            try
             {
-                if (this.DB is null)
-                    return;
+                DBServer.Start(256);
 
-                Clients.ForEach(client =>
+                while (!task.CancellationPending)
                 {
-                    if (client.Available <= 0)
+                    if (this.DB is null)
                         return;
 
-                    EventBus.Publish<NetworkMessageReceivedEvent>(new()
+                    Clients.ForEach(client =>
                     {
-                        Client = client,
-                        Database = this.DB
+                        if (client.Available <= 0)
+                            return;
+
+                        EventBus.Publish<NetworkMessageReceivedEvent>(new()
+                        {
+                            Client = client,
+                            Database = this.DB
+                        });
                     });
-                });
 
-                Thread.Sleep(500);
+                    Thread.Sleep(500);
 
-                if (!DBServer.Pending())
-                    continue;
+                    if (!DBServer.Pending())
+                        continue;
 
-                var client = DBServer.AcceptTcpClient();
+                    var client = DBServer.AcceptTcpClient();
 
-                do
-                {
-                    Thread.Sleep(100);
-                } while (client.Available == 0);
+                    do
+                    {
+                        Thread.Sleep(100);
+                    } while (client.Available == 0);
 
-                var stream = client.GetStream();
-                Flags = (byte)stream.ReadByte();
+                    var stream = client.GetStream();
+                    Flags = (byte)stream.ReadByte();
 
-                var data = DB.SerializeRecords(true) ?? [];
-                int dataLength = data.Length;
+                    var data = DB.SerializeRecords(true) ?? [];
+                    int dataLength = data.Length;
 
-                if (dataLength > 0)
-                {
-                    data = [(byte)MessageType.DatabaseInit, 0, 0, 0, 0, .. dataLength.ToByteArray(), .. data];
-                    stream.WriteAsync(data).AsTask().Wait();
+                    if (dataLength > 0)
+                    {
+                        data = [(byte)MessageType.DatabaseInit, 0, 0, 0, 0, .. dataLength.ToByteArray(), .. data];
+                        stream.WriteAsync(data).AsTask().Wait();
+                    }
+
+                    Clients.Add(client);
                 }
-
-                Clients.Add(client);
+            }
+            catch (Exception ex)
+            {
+                App.LogException(ex);
+                return;
+            }
+            finally
+            {
+                DBServer.Stop();
             }
         };
 
@@ -95,8 +109,6 @@ internal sealed class NetServer : NetConnection
     internal void Close()
     {
         WatchTask.CancelAsync();
-
-        DBServer.Stop();
 
         Active = false;
         Serving = false;
@@ -212,7 +224,6 @@ internal sealed class NetServer : NetConnection
             DBServer = new(IPAddress.Any, TcpPort);
             DBServer.Server.ReceiveBufferSize = int.MaxValue;
             DBServer.Server.SendBufferSize = int.MaxValue;
-            DBServer.Start(256);
         }
         catch (Exception e)
         {

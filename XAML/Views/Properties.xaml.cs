@@ -40,4 +40,20 @@ public sealed partial class Properties : Window
     }
 
     private void SelectTime(object? sender, RoutedEventArgs e) => TimeSelector.IsOpen = true;
+
+    private void TimeSelector_Opened(object sender, EventArgs e)
+    {
+        HourBox.Focus();
+    }
+
+    private void Window_KeyDown(object sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Escape:
+                Close();
+                e.Handled = true;
+                break;
+        }
+    }
 }

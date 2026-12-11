@@ -245,5 +245,7 @@ internal static class VisualUtils
         Settings.ListForeground = theme.ListForeground;
         Settings.MenuBackground = theme.MenuBackground;
         Settings.MenuForeground = theme.MenuForeground;
+        Settings.SelectionBackground = theme.SelectionBackground;
+        Settings.SelectionForeground = theme.SelectionForeground;
     }
 }

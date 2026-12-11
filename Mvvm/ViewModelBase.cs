@@ -16,11 +16,13 @@ public abstract class ViewModelBase : INotifyPropertyChanged
             if (PropertyChanged is null)
                 return;
 
+            if (IsShuttingDown)
+                return;
+
             Concurrent(PropertyChanged.Invoke, this, new PropertyChangedEventArgs(name));
         }
         catch (Exception e)
         {
-            // The most common cause of an exception here is a property changing while the application is shutting down.
             App.LogException(e);
             return;
         }

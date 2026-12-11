@@ -53,6 +53,8 @@ public sealed partial class NoteTab : UserControl
         }
     }
 
+    private void NoteBox_SelectionChanged(object sender, RoutedEventArgs e) => UpdateTextColorButton();
+
     private void NoteBox_TextChanged(object sender, TextChangedEventArgs e)
     {
         ViewModel.TextChanged();
@@ -63,36 +65,73 @@ public sealed partial class NoteTab : UserControl
             SetDocumentCaret(NoteBox, caret); // Raise the event and let it fully go through once the document's parent reference is set.
     }
 
-    private void NoteBox_SelectionChanged(object sender, RoutedEventArgs e) => UpdateTextColorButton();
-
-    private void NoteTab_KeyDown(object sender, KeyEventArgs e)
-    {
-        // Find
-        if (e.Key == Key.F && (Keyboard.Modifiers & ModifierKeys.Control) != 0)
-        {
-            InternalSearchPopup.IsOpen = true;
-            ISPText.Focus();
-
-            e.Handled = true;
-            return;
-        }
-
-        // Save
-        if (e.Key == Key.S && (Keyboard.Modifiers & ModifierKeys.Control) != 0)
-        {
-            ViewModel.SaveRecord();
-
-            e.Handled = true;
-            return;
-        }
-    }
-
     private void NoteTab_Loaded(object sender, RoutedEventArgs e)
     {
         ViewModel.Construct();
-
         TextColorButton.Background = CommonUtils.Settings.ListForeground;
-        TextColorPicker.Init(NoteBox);
+        TextColorPicker.Init();
+        NoteBox.Focus();
+    }
+
+    private void NoteTab_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (NoteBox is null)
+            return;
+
+        if (e.Key == Key.Escape)
+        {
+            ViewModel.ReturnCommand.Execute(null);
+            e.Handled = true;
+            return;
+        }
+
+        if ((Keyboard.Modifiers & ModifierKeys.Control) == 0)
+            return;
+
+        switch (e.Key)
+        {
+            case Key.F:
+                InternalSearchPopup.IsOpen = true;
+                ISPText.Focus();
+                e.Handled = true;
+                break;
+            case Key.S:
+                ViewModel.SaveRecord();
+                e.Handled = true;
+                break;
+            case Key.L when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                EditingCommands.AlignLeft.Execute(null, NoteBox);
+                e.Handled = true;
+                break;
+            case Key.E when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                EditingCommands.AlignCenter.Execute(null, NoteBox);
+                e.Handled = true;
+                break;
+            case Key.R when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                EditingCommands.AlignRight.Execute(null, NoteBox);
+                e.Handled = true;
+                break;
+            case Key.J when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                EditingCommands.AlignJustify.Execute(null, NoteBox);
+                e.Handled = true;
+                break;
+            case Key.OemPeriod:
+                EditingCommands.IncreaseFontSize.Execute(null, NoteBox);
+                e.Handled = true;
+                break;
+            case Key.OemComma:
+                EditingCommands.DecreaseFontSize.Execute(null, NoteBox);
+                e.Handled = true;
+                break;
+            case Key.U when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                EditingCommands.ToggleBullets.Execute(null, NoteBox);
+                e.Handled = true;
+                break;
+            case Key.O when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                EditingCommands.ToggleNumbering.Execute(null, NoteBox);
+                e.Handled = true;
+                break;
+        }
     }
 
     private void Redo(object sender, ExecutedRoutedEventArgs e)
@@ -107,10 +146,18 @@ public sealed partial class NoteTab : UserControl
 
     private void RichTextBox_Pasting(object? sender, DataObjectPastingEventArgs e) => HandlePaste(sender, e);
 
+    private void SearchPopup_Opened(object? sender, EventArgs e)
+    {
+        ISPText.Focus();
+        ISPText.SelectAll();
+    }
+
     private void SelectColor(object? sender, RoutedEventArgs e)
     {
-        TextColorPicker.ColorTag = "PT";
-        TextColorPicker.ColorSelection.IsOpen = true;
+        if (sender is not UIElement element)
+            return;
+
+        TextColorPicker.OpenFor(element, "PT", NoteBox);
     }
 
     private void Undo(object sender, ExecutedRoutedEventArgs e)

@@ -60,9 +60,11 @@ public sealed class ContextSettings : ViewModelBase
     private bool _promptOnUnsaved = true;
     private bool _queryAllDatabases;
     private IReadOnlyList<NoteRecord> _recentNotes = [];
+    private Theme _selectedTheme = Themes.Default;
+    private Brush? _selectionBackground = Themes.Default.SelectionBackground;
+    private Brush? _selectionForeground = Themes.Default.SelectionForeground;
     private bool _stickyNotesOnTop = true;
     private bool _stickyNotesInTaskbar;
-    private Theme _selectedTheme = Themes.Default;
     private bool _snapStickyNotes = true;
 
     public Brush? AccentBackground
@@ -73,10 +75,7 @@ public sealed class ContextSettings : ViewModelBase
             _accentBackground = value;
 
             if (HighContrast)
-            {
                 HighContrastSmartAssist();
-                HighContrastAssistInProgress = false;
-            }
 
             OnPropertyChanged(null);
         }
@@ -89,21 +88,10 @@ public sealed class ContextSettings : ViewModelBase
             _accentForeground = value;
 
             if (HighContrast)
-            {
                 HighContrastSmartAssist();
-                HighContrastAssistInProgress = false;
-            }
 
             OnPropertyChanged(null);
         }
-    }
-    public Brush? ActivatedBackground
-    {
-        get => Deluminate(AccentBackground as SolidColorBrush);
-    }
-    public Brush? ActivatedForeground
-    {
-        get => Deluminate(AccentForeground as SolidColorBrush);
     }
     public List<FontFamily> AvailableFonts { get; } = [];
     public FontFamily? DefaultFont { get; private set; }
@@ -179,10 +167,7 @@ public sealed class ContextSettings : ViewModelBase
             _listBackground = value;
 
             if (HighContrast)
-            {
                 HighContrastSmartAssist();
-                HighContrastAssistInProgress = false;
-            }
 
             OnPropertyChanged(null);
         }
@@ -196,10 +181,7 @@ public sealed class ContextSettings : ViewModelBase
             _listForeground = value;
 
             if (HighContrast)
-            {
                 HighContrastSmartAssist();
-                HighContrastAssistInProgress = false;
-            }
 
             OnPropertyChanged(null);
         }
@@ -247,10 +229,7 @@ public sealed class ContextSettings : ViewModelBase
             _menuBackground = value;
 
             if (HighContrast)
-            {
                 HighContrastSmartAssist();
-                HighContrastAssistInProgress = false;
-            }
 
             OnPropertyChanged(null);
         }
@@ -264,10 +243,7 @@ public sealed class ContextSettings : ViewModelBase
             _menuForeground = value;
 
             if (HighContrast)
-            {
                 HighContrastSmartAssist();
-                HighContrastAssistInProgress = false;
-            }
 
             OnPropertyChanged(null);
         }
@@ -385,6 +361,34 @@ public sealed class ContextSettings : ViewModelBase
 
     public ObservableCollection<NoteRecord> SearchResults { get; } = [];
 
+    public Brush? SelectionBackground
+    {
+        get => _selectionBackground;
+        set
+        {
+            _selectionBackground = value;
+
+            if (HighContrast)
+                HighContrastSmartAssist();
+
+            OnPropertyChanged(null);
+        }
+    }
+
+    public Brush? SelectionForeground
+    {
+        get => _selectionForeground;
+        set
+        {
+            _selectionForeground = value;
+
+            if (HighContrast)
+                HighContrastSmartAssist();
+
+            OnPropertyChanged(null);
+        }
+    }
+
     public bool StickyNotesOnTop
     {
         get => _stickyNotesOnTop;
@@ -474,6 +478,8 @@ public sealed class ContextSettings : ViewModelBase
                 "ListBackground" => "ListForeground",
                 "MenuForeground" => "MenuBackground",
                 "MenuBackground" => "MenuForeground",
+                "SelectionForeground" => "SelectionBackground",
+                "SelectionBackground" => "SelectionForeground",
                 _ => string.Empty
             };
 
@@ -752,20 +758,26 @@ public sealed class ContextSettings : ViewModelBase
 
                         RibbonTabContent = (DisplayType)displayMode;
                         break;
-                    case "StickyNotesOnTop":
-                        if (!bool.TryParse(keyValue[1], out var notesOnTop))
-                            StickyNotesOnTop = true;
-
-                        StickyNotesOnTop = notesOnTop;
-                        break;
                     case "SelectedTheme":
                         _selectedTheme = Themes.GetTheme(keyValue[1]);
+                        break;
+                    case "SelectionBackground":
+                        _selectionBackground = BrushFromBytes(keyValue[1]);
+                        break;
+                    case "SelectionForeground":
+                        _selectionForeground = BrushFromBytes(keyValue[1]);
                         break;
                     case "SnapStickyNotes":
                         if (!bool.TryParse(keyValue[1], out var snapStickyNotes))
                             snapStickyNotes = true;
 
                         SnapStickyNotes = snapStickyNotes;
+                        break;
+                    case "StickyNotesOnTop":
+                        if (!bool.TryParse(keyValue[1], out var notesOnTop))
+                            StickyNotesOnTop = true;
+
+                        StickyNotesOnTop = notesOnTop;
                         break;
                     default:
                         break;
@@ -861,8 +873,10 @@ public sealed class ContextSettings : ViewModelBase
         $"RecentDatabases:{string.Join(';', RecentDatabases.Select(item => item.FullPath).Distinct()).Replace(DocumentsFolder, "?\\")}",
         $"RecentNotesSortMode:{((int)RecentEntriesSortMode).ToString(CultureInfo.InvariantCulture)}",
         $"RibbonDisplayMode:{((int)RibbonTabContent).ToString(CultureInfo.InvariantCulture)}",
-        $"StickyNotesOnTop:{StickyNotesOnTop}",
         $"SelectedTheme:{SelectedTheme}",
+        $"SelectionBackground:{BytesFromBrush(_selectionBackground)}",
+        $"SelectionForeground:{BytesFromBrush(_selectionForeground)}",
         $"SnapStickyNotes:{SnapStickyNotes}",
+        $"StickyNotesOnTop:{StickyNotesOnTop}",
     ]);
 }

@@ -13,6 +13,7 @@
               Closed="Result_Closed"
               Deactivated="WindowDeactivated"
               Height="350"
+              KeyDown="Popout_KeyDown"
               Loaded="WindowLoaded"
               MinHeight="125"
               MinWidth="175"

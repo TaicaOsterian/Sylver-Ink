@@ -14,7 +14,7 @@ public sealed partial class App : Application
             LogException(ex);
 
         MessageBox.Show(Strings.Message_CriticalError, Strings.Title_Error, MessageBoxButton.OK, MessageBoxImage.Error);
-        Current.Shutdown();
+        MainWindowUtils.Shutdown();
     }
 
     internal static void LogException(Exception ex, string? source = null)
@@ -106,6 +106,8 @@ public sealed partial class App : Application
                 XmlLanguage.GetLanguage(CultureInfo.CurrentCulture.IetfLanguageTag)));
 
         base.OnStartup(e);
+
+        //AppContext.SetSwitch("Switch.System.Windows.Controls.Text.UseAdornerForTextboxSelectionRendering", false);
 
         SystemEvents.SessionEnding += OnSessionEnding;
         DispatcherUnhandledException += OnUnhandledException;

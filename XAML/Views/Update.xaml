@@ -10,9 +10,11 @@
         d:DataContext="{d:DesignInstance Type=vm:UpdateViewModel}"
         Background="{Binding AppSettings.MenuBackground}"
         Foreground="{Binding AppSettings.MenuForeground}"
+        Height="125"
+        KeyDown="Window_KeyDown"
+        Loaded="Update_Loaded"
         MouseLeftButtonDown="Drag"
         Title="{x:Static properties:Strings.Title_Update}"
-        Height="125"
         Width="400">
     <Grid>
         <Grid.ColumnDefinitions>
@@ -25,7 +27,8 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <ProgressBar Grid.ColumnSpan="3"
+        <ProgressBar AutomationProperties.Name="{x:Static properties:Strings.Title_Update}"
+                     Grid.ColumnSpan="3"
                      Height="30"
                      Minimum="0"
                      Maximum="1"
@@ -36,6 +39,7 @@
         <Button Command="{Binding CancelCommand}"
                 Content="{x:Static properties:Strings.Word_Cancel}"
                 Grid.Column="2"
-                Grid.Row="1" />
+                Grid.Row="1"
+                x:Name="CancelButton" />
     </Grid>
 </Window>

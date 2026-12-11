@@ -1,14 +1,17 @@
-﻿namespace SylverInk.XAML.Controls;
+﻿using System.Windows.Automation;
+using System.Windows.Shapes;
+
+namespace SylverInk.XAML.Controls;
 
 /// <summary>
 /// Interaction logic for ColorPicker.xaml
 /// </summary>
 public sealed partial class ColorPicker : UserControl
 {
-    internal List<SolidColorBrush> AvailableBrushes { get; } = [];
-    internal string? ColorTag { get; set; }
-    internal Brush? LastColorSelection { get; set; }
-    internal RichTextBox? TextTarget { get; set; }
+    private List<SolidColorBrush> AvailableBrushes { get; } = [];
+    private string? ColorTag { get; set; }
+    private Brush? LastColorSelection { get; set; }
+    private RichTextBox? TextTarget { get; set; }
     internal ColorPickerViewModel ViewModel => (ColorPickerViewModel)DataContext;
 
     public ColorPicker()
@@ -17,34 +20,53 @@ public sealed partial class ColorPicker : UserControl
         InitializeComponent();
     }
 
-    private void CustomColorFinished(object? sender, EventArgs e)
+    private void Cancel(object? sender, EventArgs e)
     {
-        if (LastColorSelection is null)
-            return;
+        ViewModel.IsColorGridOpen = false;
+        ViewModel.IsCustomSelectionOpen = false;
+    }
 
-        ColorChanged(ColorTag, LastColorSelection, TextTarget);
+    private void ColorGridOpened(object? sender, EventArgs e)
+    {
+        SolidColorBrush? current = (SolidColorBrush?)(LastColorSelection ?? TextTarget?.Foreground);
+
+        foreach (Button b in ColorGrid.Children.OfType<Button>())
+        {
+            if (b.Content is not Rectangle { Fill: SolidColorBrush brush } || brush.Color != current?.Color)
+                continue;
+
+            b.Focus();
+            return;
+        }
+
+        (ColorGrid.Children[0] as Button)?.Focus();
     }
 
     private void CustomColorOpened(object? sender, EventArgs e)
     {
         Brush? color = ColorTag switch
         {
-            "P1F" => CommonUtils.Settings.MenuForeground,
             "P1B" => CommonUtils.Settings.MenuBackground,
-            "P2F" => CommonUtils.Settings.ListForeground,
+            "P1F" => CommonUtils.Settings.MenuForeground,
             "P2B" => CommonUtils.Settings.ListBackground,
-            "P3F" => CommonUtils.Settings.AccentForeground,
+            "P2F" => CommonUtils.Settings.ListForeground,
             "P3B" => CommonUtils.Settings.AccentBackground,
+            "P3F" => CommonUtils.Settings.AccentForeground,
+            "P4B" => CommonUtils.Settings.SelectionBackground,
+            "P4F" => CommonUtils.Settings.SelectionForeground,
             "PT" => (Brush?)TextTarget?.Selection.GetPropertyValue(TextElement.ForegroundProperty) ?? TextTarget?.Foreground,
             _ => Brushes.Transparent
         };
+
         ViewModel.CustomColor = color ?? Brushes.Transparent;
         ViewModel.CustomColorCode = BytesFromBrush(ViewModel.CustomColor)[2..8];
+
+        CustomColorBox.Focus();
+        CustomColorBox.SelectAll();
     }
 
-    internal void Init(RichTextBox? TextTarget = null)
+    internal void Init()
     {
-        this.TextTarget = TextTarget;
         InitBrushes();
         InitColorGrid();
     }
@@ -72,8 +94,6 @@ public sealed partial class ColorPicker : UserControl
             var HSV2 = HSVFromRGB(brush2);
             return HSV1.CompareTo(HSV2);
         }));
-
-        InitColorGrid();
     }
 
     private void InitColorGrid()
@@ -89,7 +109,7 @@ public sealed partial class ColorPicker : UserControl
         {
             var brush = AvailableBrushes[i];
 
-            System.Windows.Shapes.Rectangle colorRect = new()
+            Rectangle colorRect = new()
             {
                 Fill = brush,
                 Margin = new(-1),
@@ -97,26 +117,27 @@ public sealed partial class ColorPicker : UserControl
                 ToolTip = brush.GetValue(TagProperty) as string
             };
 
+            colorRect.SetValue(ToolTipService.InitialShowDelayProperty, 250);
+
             Button option = new()
             {
                 Content = colorRect,
-                Height = 20,
-                Margin = new(2.5),
+                Height = 28,
+                Margin = new(0),
                 MinHeight = 0,
                 MinWidth = 0,
-                Padding = new Thickness(0),
-                Width = 20
+                Padding = new Thickness(4),
+                Width = 28
             };
 
             option.Click += (sender, _) =>
             {
                 var button = (Button)sender;
-                LastColorSelection = TextTarget?.Selection.IsEmpty is true ? null : ((System.Windows.Shapes.Rectangle)button.Content).Fill;
+                LastColorSelection = TextTarget?.Selection.IsEmpty is true ? null : ((Rectangle)button.Content).Fill;
                 ColorChanged(ColorTag, LastColorSelection, TextTarget);
             };
 
-            colorRect.SetValue(ToolTipService.InitialShowDelayProperty, 250);
-
+            AutomationProperties.SetName(option, brush.GetValue(TagProperty) as string ?? "Color");
             ColorGrid.Children.Add(option);
 
             Grid.SetColumn(option, column);
@@ -136,7 +157,7 @@ public sealed partial class ColorPicker : UserControl
         for (int i = 0; i < row; i++)
             ColorGrid.RowDefinitions.Add(new() { Height = new(1.0, GridUnitType.Star) });
 
-        System.Windows.Shapes.Rectangle rainbowRect = new()
+        Rectangle rainbowRect = new()
         {
             Fill = new LinearGradientBrush([
                 new(Colors.Red, 0.0),
@@ -151,7 +172,7 @@ public sealed partial class ColorPicker : UserControl
             ToolTip = Strings.Label_CustomColor
         };
 
-        System.Windows.Shapes.Rectangle clearRect = new()
+        Rectangle clearRect = new()
         {
             Fill = new LinearGradientBrush([
                 new(Colors.White, 0.0),
@@ -199,6 +220,9 @@ public sealed partial class ColorPicker : UserControl
             ColorChanged(ColorTag, null, TextTarget);
         };
 
+        AutomationProperties.SetName(customOption, Strings.Label_CustomColor);
+        AutomationProperties.SetName(clearOption, Strings.Label_DefaultColor);
+
         ColorGrid.Children.Add(customOption);
         ColorGrid.Children.Add(clearOption);
 
@@ -214,14 +238,34 @@ public sealed partial class ColorPicker : UserControl
         LastColorSelection = ViewModel.CustomColor;
     }
 
+    internal void OpenFor(UIElement placementTarget, string colorTag, RichTextBox? target)
+    {
+        ColorSelection.PlacementTarget = placementTarget;
+        CustomColorSelection.PlacementTarget = placementTarget;
+        ColorTag = colorTag;
+        TextTarget = target;
+
+        ColorSelection.IsOpen = true;
+    }
+
     private void PopupKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key is not Key.Escape &&
-            e.Key is not Key.Enter)
-            return;
+        switch (e.Key)
+        {
+            case Key.Enter:
+                Save(sender, e);
+                break;
+            case Key.Escape:
+                Cancel(sender, e);
+                break;
+        }
+    }
 
+    private void Save(object? sender, EventArgs e)
+    {
         ViewModel.IsColorGridOpen = false;
         ViewModel.IsCustomSelectionOpen = false;
+        ColorChanged(ColorTag, LastColorSelection, TextTarget);
     }
 
     [GeneratedRegex(@"\p{Lu}")]
