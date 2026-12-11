@@ -145,7 +145,7 @@ public sealed partial class Search : Window
         switch (e.Key)
         {
             case Key.Enter:
-
+                ViewModel.QueryCommand.Execute(null);
                 e.Handled = true;
                 break;
             case Key.Escape:
