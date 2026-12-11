@@ -15,6 +15,18 @@ public sealed partial class Search : Window
         CreateContextMenu();
     }
 
+    private void CheckBox_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Enter:
+            case Key.Space:
+                CommonUtils.Settings.QueryAllDatabases = !CommonUtils.Settings.QueryAllDatabases;
+                e.Handled = true;
+                break;
+        }
+    }
+
     private void ContextDelete(object? sender, RoutedEventArgs e)
     {
         if (RecentSelection is null)
@@ -114,21 +126,28 @@ public sealed partial class Search : Window
 
     private void ResultsKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key is not Key.Enter and not Key.Space)
-            return;
-
         if (sender is not ListBox { SelectedItem: NoteRecord record })
             return;
 
-        OpenQuery(record, scrollTo: ViewModel.QueryString);
-        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
-        e.Handled = true;
+        switch (e.Key)
+        {
+            case Key.Enter:
+            case Key.Space:
+                OpenQuery(record, scrollTo: ViewModel.QueryString);
+                EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
+                e.Handled = true;
+                break;
+        }
     }
 
     private void Window_KeyDown(object sender, KeyEventArgs e)
     {
         switch (e.Key)
         {
+            case Key.Enter:
+
+                e.Handled = true;
+                break;
             case Key.Escape:
                 Close();
                 e.Handled = true;

@@ -38,7 +38,7 @@
         <TextBox AutomationProperties.LabeledBy="{Binding ElementName=SearchTextLabel}"
                  Grid.Row="1"
                  Margin="20,0"
-                 Text="{Binding QueryString}"
+                 Text="{Binding QueryString, Mode=TwoWay}"
                  x:Name="SearchText" />
 
         <StackPanel Grid.Row="2"
@@ -54,7 +54,8 @@
             </Label>
 
             <CheckBox AutomationProperties.LabeledBy="{Binding ElementName=SearchAllDatabasesLabel}"
-                      IsChecked="{Binding AppSettings.QueryAllDatabases}" />
+                      IsChecked="{Binding AppSettings.QueryAllDatabases}"
+                      PreviewKeyDown="CheckBox_PreviewKeyDown"/>
         </StackPanel>
 
         <Grid Grid.Row="3"
