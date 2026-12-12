@@ -14,6 +14,7 @@
               Background="{x:Null}"
               Closed="Result_Closed"
               Deactivated="WindowDeactivated"
+              IsKeyboardFocusWithinChanged="StickyNote_IsKeyboardFocusWithinChanged"
               Height="225"
               KeyDown="StickyNote_KeyDown"
               Loaded="WindowLoaded"

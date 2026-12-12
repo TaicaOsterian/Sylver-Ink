@@ -50,6 +50,7 @@ internal static partial class CommonUtils
 
     internal static bool AbortRun { get; set; }
     internal static string DateFormat { get; } = "yyyy-MM-dd HH:mm:ss";
+    internal static StickyNote? FocusedQuery { get; set; }
     internal static bool InitComplete { get; set; }
     internal static List<ImageView> OpenImages { get; } = [];
     internal static List<StickyNote> OpenQueries { get; } = [];

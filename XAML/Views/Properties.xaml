@@ -12,10 +12,8 @@
         MinHeight="450"
         MinWidth="300"
         MouseLeftButtonDown="Drag"
-        ShowInTaskbar="False"
         SizeToContent="Height"
         Title="{x:Static properties:Strings.Title_Properties}"
-        Topmost="True"
         Width="325">
     <Grid Background="{Binding AppSettings.MenuBackground}">
         <Grid.RowDefinitions>

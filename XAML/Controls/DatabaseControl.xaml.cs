@@ -110,10 +110,7 @@ public sealed partial class DatabaseControl : UserControl
 
     private void ListItemChosen(object sender, MouseButtonEventArgs e)
     {
-        if (sender is not ListBox box)
-            return;
-
-        if (box.SelectedItem is not NoteRecord record)
+        if (sender is not ListBox { SelectedItem: NoteRecord record })
             return;
 
         RecentSelection = record;
@@ -144,6 +141,7 @@ public sealed partial class DatabaseControl : UserControl
                 var db = record.DB;
                 db?.DeleteRecord(record);
                 EventBus.Publish(new NotesChangedEvent(db));
+                e.Handled = true;
                 break;
             case Key.Enter:
             case Key.Space:
@@ -165,7 +163,13 @@ public sealed partial class DatabaseControl : UserControl
         viewModel.OnViewportMetricsChanged(NoteListActualWidth, NoteListActualHeight, dpi.PixelsPerInchY);
     }
 
-    private void RecentNotesBox_SizeChanged(object sender, SizeChangedEventArgs e) => ResetViewport();
+    private void RecentNotesBox_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (e.NewSize == e.PreviousSize)
+            return;
+
+        ResetViewport();
+    }
 
     internal static void SetDatabase(DependencyObject source, Database value) => source.SetValue(DatabaseProperty, value);
 }

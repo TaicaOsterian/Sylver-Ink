@@ -16,9 +16,7 @@
         MinWidth="225"
         MouseLeftButtonDown="Drag"
         ResizeMode="CanResize"
-        ShowInTaskbar="False"
         Title="{x:Static properties:Strings.Title_Import}"
-        Topmost="True"
         Width="325">
     <Grid>
         <Grid.ColumnDefinitions>

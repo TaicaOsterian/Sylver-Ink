@@ -231,10 +231,11 @@
                             </Grid.ColumnDefinitions>
 
                             <ListBox AlternationCount="2"
-                                     AutomationProperties.Name="Recent note dates"
+                                     AutomationProperties.Name="{x:Static properties:Strings.Label_RecentNoteDates}"
                                      AutomationProperties.HelpText="{Binding RecentNotesTooltip}"
                                      BorderThickness="0"
                                      ClipToBounds="True"
+                                     IsSynchronizedWithCurrentItem="False"
                                      ItemsSource="{Binding AppSettings.RecentNotes}"
                                      Margin="0,0,1,0"
                                      MinWidth="60"
@@ -255,11 +256,12 @@
                             </ListBox>
 
                             <ListBox AlternationCount="2"
-                                     AutomationProperties.Name="Recent note previews"
+                                     AutomationProperties.Name="{x:Static properties:Strings.Label_RecentNotePreviews}"
                                      AutomationProperties.HelpText="{Binding RecentNotesTooltip}"
                                      BorderThickness="0"
                                      ClipToBounds="True"
                                      Grid.Column="1"
+                                     IsSynchronizedWithCurrentItem="False"
                                      ItemsSource="{Binding AppSettings.RecentNotes}"
                                      Margin="1,0,0,0"
                                      PreviewKeyDown="RecentNoteKeyDown"

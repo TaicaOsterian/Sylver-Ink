@@ -31,6 +31,11 @@ public sealed class ContextSettings : ViewModelBase
 {
     private Brush? _accentBackground = Themes.Default.AccentBackground;
     private Brush? _accentForeground = Themes.Default.AccentForeground;
+    private HotKey _cycleOpenNotesHotKey = new()
+    {
+        Key = Key.S,
+        Modifiers = ModifierKeys.Control | ModifierKeys.Alt
+    };
     private bool _firstRun = true;
     private bool _gridEnabled = true;
     private bool _highContrast;
@@ -94,6 +99,21 @@ public sealed class ContextSettings : ViewModelBase
         }
     }
     public List<FontFamily> AvailableFonts { get; } = [];
+
+    public HotKey CycleOpenNotesHotKey
+    {
+        get => _cycleOpenNotesHotKey;
+        set
+        {
+            if (!HotKeyUtils.ReRegisterHotKey(HotKeyUtils.CycleOpenNotesHotKeyID, value))
+            {
+                EventBus.Publish(new NotificationRequestedEvent(Strings.BadHotKey!));
+                return;
+            }
+            _cycleOpenNotesHotKey = value;
+            OnPropertyChanged();
+        }
+    }
     public FontFamily? DefaultFont { get; private set; }
     private readonly string[] DefaultFonts = ["Segoe UI", "Helvetica Neue", "Arial", "Noto Sans", "Liberation Sans", "DejaVu Sans", "sans‑serif"];
     public bool FirstRun

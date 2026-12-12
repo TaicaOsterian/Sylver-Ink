@@ -346,6 +346,9 @@ Recuerda presionar Importar para finalizar tus cambios!</value>
   <data name="Label_CustomColor" xml:space="preserve">
     <value>Color personalizado</value>
   </data>
+  <data name="Label_CycleOpenNotesHotkey" xml:space="preserve">
+    <value>Alternar entre las notas abiertas</value>
+  </data>
   <data name="Label_DefaultColor" xml:space="preserve">
     <value>Color por defecto</value>
   </data>
@@ -398,7 +401,7 @@ Recuerda presionar Importar para finalizar tus cambios!</value>
     <value>Minuto</value>
   </data>
   <data name="Label_NewNoteHotkey" xml:space="preserve">
-    <value>Atajo de teclado para nueva nota</value>
+    <value>Abrir una nueva nota</value>
   </data>
   <data name="Label_Next" xml:space="preserve">
     <value>Siguiente...</value>
@@ -419,7 +422,13 @@ Recuerda presionar Importar para finalizar tus cambios!</value>
     <value>Vista de la versión anterior seleccionada de la nota.</value>
   </data>
   <data name="Label_PreviousNoteHotkey" xml:space="preserve">
-    <value>Atajo de teclado para nota anterior</value>
+    <value>Abrir nota anterior</value>
+  </data>
+  <data name="Label_RecentNoteDates" xml:space="preserve">
+    <value>Fechas de notas recientes</value>
+  </data>
+  <data name="Label_RecentNotePreviews" xml:space="preserve">
+    <value>Vistas previas de notas recientes</value>
   </data>
   <data name="Label_RemoveEmptyNotes" xml:space="preserve">
     <value>Eliminar las notas que actualmente están vacías</value>
@@ -664,7 +673,7 @@ Recuerda presionar Importar para finalizar tus cambios!</value>
     <value>Sylver Ink: Error</value>
   </data>
   <data name="Title_Hotkeys" xml:space="preserve">
-    <value>Atajos</value>
+    <value>Atajos de teclado</value>
   </data>
   <data name="Title_Import" xml:space="preserve">
     <value>Sylver Ink: Importar</value>

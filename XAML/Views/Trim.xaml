@@ -15,9 +15,7 @@
         MinWidth="225"
         MouseLeftButtonDown="Drag"
         SizeToContent="Height"
-        ShowInTaskbar="False"
         Title="{x:Static properties:Strings.Title_Trim}"
-        Topmost="True"
         Width="250">
     <Grid Background="{Binding AppSettings.MenuBackground}">
         <Grid.ColumnDefinitions>

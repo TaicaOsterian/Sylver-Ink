@@ -14,9 +14,7 @@
         MinHeight="325"
         MouseLeftButtonDown="Drag"
         SizeToContent="Height"
-        ShowInTaskbar="False"
         Title="{x:Static properties:Strings.Title_About}"
-        Topmost="True"
         Width="400">
     <Grid>
         <Grid.ColumnDefinitions>

@@ -16,9 +16,7 @@
         Loaded="Window_Loaded"
         MouseLeftButtonDown="Drag"
         ResizeMode="NoResize"
-        ShowInTaskbar="False"
         Title="{x:Static properties:Strings.Title_Search}"
-        Topmost="True"
         Width="350">
     <Grid>
         <Grid.RowDefinitions>

@@ -15,6 +15,7 @@
         Loaded="Update_Loaded"
         MouseLeftButtonDown="Drag"
         Title="{x:Static properties:Strings.Title_Update}"
+        Topmost="True"
         Width="400">
     <Grid>
         <Grid.ColumnDefinitions>

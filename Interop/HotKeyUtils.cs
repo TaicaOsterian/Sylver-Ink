@@ -15,6 +15,7 @@ internal static class HotKeyUtils
     [DllImport("User32.dll")]
     private static extern bool UnregisterHotKey(nint hWnd, int id);
 
+    public const int CycleOpenNotesHotKeyID = 106025119;
     internal static readonly DependencyProperty HotKeyCommandProperty =
         DependencyProperty.RegisterAttached(
             "HotKeyCommand",
@@ -25,6 +26,7 @@ internal static class HotKeyUtils
     public const int NewNoteHotKeyID = 114455722;
     public const int PreviousNoteHotKeyID = 180604626;
     private static readonly Dictionary<int, bool> RegistrationStatus = new([
+        new(CycleOpenNotesHotKeyID, false),
         new(NewNoteHotKeyID, false),
         new(PreviousNoteHotKeyID, false),
     ]);
@@ -79,6 +81,9 @@ internal static class HotKeyUtils
             case 0x0312: // WM_HOTKEY
                 switch (wParam.ToInt32())
                 {
+                    case CycleOpenNotesHotKeyID:
+                        OnCycleOpenNotesHotKey();
+                        break;
                     case NewNoteHotKeyID:
                         OnNewNoteHotKey();
                         break;
@@ -125,12 +130,33 @@ internal static class HotKeyUtils
         };
     }
 
+    private static void OnCycleOpenNotesHotKey()
+    {
+        if (OpenQueries.Count == 0)
+            return;
+
+        if (FocusedQuery is null)
+        {
+            OpenQueries[0].NoteBox.Focus();
+            return;
+        }
+
+        var index = OpenQueries.IndexOf(FocusedQuery);
+        index++; // If FocusedQuery isn't found, IndexOf will always return -1. This is convenient for our purposes.
+
+        if (index >= OpenQueries.Count)
+            index = 0;
+
+        OpenQueries[index].NoteBox.Focus();
+    }
+
     private static void OnNewNoteHotKey() => CreateNewNote();
 
     private static void OnPreviousNoteHotKey() => CurrentDatabase.PopPreviousNote();
 
     private static void RegisterHotKeys()
     {
+        RegisterHotKey(CycleOpenNotesHotKeyID, Settings.CycleOpenNotesHotKey);
         RegisterHotKey(NewNoteHotKeyID, Settings.NewNoteHotKey);
         RegisterHotKey(PreviousNoteHotKeyID, Settings.PreviousNoteHotKey);
     }
@@ -195,6 +221,7 @@ internal static class HotKeyUtils
 
     private static void UnregisterHotKeys()
     {
+        UnregisterHotKey(CycleOpenNotesHotKeyID);
         UnregisterHotKey(NewNoteHotKeyID);
         UnregisterHotKey(PreviousNoteHotKeyID);
     }

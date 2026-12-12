@@ -66,10 +66,12 @@ internal sealed class MainWindowViewModel : ViewModelBase
 
     internal void OnViewportMetricsChanged(double width, double height, double pixelsPerInchY)
     {
+        bool changed = width != _viewportWidth || height != _viewportHeight || pixelsPerInchY != _pixelsPerInchY;
         _viewportWidth = width;
         _viewportHeight = height;
         _pixelsPerInchY = pixelsPerInchY;
-        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
+        if (changed)
+            EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }
 
     internal async Task RefreshRecentNotesAsync()
@@ -81,10 +83,15 @@ internal sealed class MainWindowViewModel : ViewModelBase
         double height = _viewportHeight;
         double dpiY = _pixelsPerInchY;
 
-        IReadOnlyList<NoteRecord> snapshot;
+        List<NoteRecord> snapshot;
+
         try
         {
-            snapshot = await Task.Run(() => BuildRecentNotesSnapshot(height, dpiY));
+            snapshot = BuildRecentNotesSnapshot(height, dpiY);
+
+            var previous = CommonUtils.Settings.RecentNotes;
+            if (previous.Count == snapshot.Count && previous.SequenceEqual(snapshot))
+                return;
         }
         catch (Exception e)
         {

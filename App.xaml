@@ -79,6 +79,16 @@
                                 Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledForeground}" />
                     </Trigger>
 
+                    <Trigger Property="IsKeyboardFocused"
+                             Value="True">
+                        <Setter Property="Background"
+                                Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListBackground}" />
+                        <Setter Property="BorderBrush"
+                                Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListForeground}" />
+                        <Setter Property="Foreground"
+                                Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListForeground}" />
+                    </Trigger>
+
                     <Trigger Property="IsMouseOver"
                              Value="True">
                         <Setter Property="Background"
@@ -139,6 +149,14 @@
                                             Value="{Binding AppSettings.DisabledBackground}" />
                                     <Setter Property="Foreground"
                                             Value="{Binding AppSettings.DisabledForeground}" />
+                                </Trigger>
+
+                                <Trigger Property="IsKeyboardFocused"
+                                         Value="True">
+                                    <Setter Property="Background"
+                                            Value="{Binding AppSettings.AccentBackground}" />
+                                    <Setter Property="Foreground"
+                                            Value="{Binding AppSettings.AccentForeground}" />
                                 </Trigger>
 
                                 <Trigger Property="IsMouseOver"

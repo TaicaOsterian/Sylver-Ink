@@ -80,7 +80,13 @@ public sealed partial class StickyNote : Popout
 
     private void RichTextBox_Pasting(object? sender, DataObjectPastingEventArgs e) => HandlePaste(sender, e);
 
-    private void StickyNote_KeyDown(object sender, KeyEventArgs e)
+    private void StickyNote_IsKeyboardFocusWithinChanged(object? sender, DependencyPropertyChangedEventArgs e)
+    {
+        if ((bool)e.NewValue)
+            FocusedQuery = this;
+    }
+
+    private void StickyNote_KeyDown(object? sender, KeyEventArgs e)
     {
         switch (e.Key)
         {
