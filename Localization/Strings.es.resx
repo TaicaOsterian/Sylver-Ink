@@ -430,6 +430,9 @@ Recuerda presionar Importar para finalizar tus cambios!</value>
   <data name="Label_RecentNotePreviews" xml:space="preserve">
     <value>Vistas previas de notas recientes</value>
   </data>
+  <data name="Label_ReferenceGuide" xml:space="preserve">
+    <value>Guía de referencia...</value>
+  </data>
   <data name="Label_RemoveEmptyNotes" xml:space="preserve">
     <value>Eliminar las notas que actualmente están vacías</value>
   </data>
@@ -683,6 +686,9 @@ Recuerda presionar Importar para finalizar tus cambios!</value>
   </data>
   <data name="Title_Properties" xml:space="preserve">
     <value>Sylver Ink: Propiedades</value>
+  </data>
+  <data name="Title_ReferenceGuide" xml:space="preserve">
+    <value>Sylver Ink: Guía de Referencia</value>
   </data>
   <data name="Title_Search" xml:space="preserve">
     <value>Sylver Ink: Buscar</value>

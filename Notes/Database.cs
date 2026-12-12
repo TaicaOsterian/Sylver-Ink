@@ -69,7 +69,7 @@ internal sealed class Database : IDisposable
         }
         finally
         {
-            GC.Collect(2, GCCollectionMode.Forced, blocking: false, compacting: true);
+            GC.Collect(2, GCCollectionMode.Optimized, blocking: false, compacting: true);
         }
     }
 
@@ -541,7 +541,7 @@ internal sealed class Database : IDisposable
         }
         finally
         {
-            GC.Collect(2, GCCollectionMode.Forced, blocking: false, compacting: true);
+            GC.Collect(2, GCCollectionMode.Optimized, blocking: false, compacting: true);
         }
     }
 

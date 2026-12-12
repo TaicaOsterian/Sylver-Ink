@@ -1,0 +1,50 @@
+﻿<Window x:Class="SylverInk.XAML.ReferenceGuide"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:SylverInk"
+        xmlns:properties="clr-namespace:SylverInk.Localization"
+        xmlns:vm="clr-namespace:SylverInk.XAML.ViewModels"
+        mc:Ignorable="d"
+        Background="{Binding AppSettings.MenuBackground}"
+        Foreground="{Binding AppSettings.MenuForeground}"
+        Height="500"
+        KeyDown="Window_KeyDown"
+        MinHeight="250"
+        MinWidth="200"
+        MouseLeftButtonDown="Drag"
+        ResizeMode="CanResize"
+        Title="{x:Static properties:Strings.Title_ReferenceGuide}"
+        Width="450">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TreeView Background="{Binding AppSettings.ListBackground}"
+                  Foreground="{Binding AppSettings.ListForeground}"
+                  Margin="1"
+                  Grid.RowSpan="2"
+                  Width="150">
+            
+        </TreeView>
+
+        <RichTextBox Grid.Column="1"
+                     IsReadOnly="True"
+                     IsReadOnlyCaretVisible="True"
+                     Margin="1" />
+
+        <Button Command="{Binding CloseCommand}"
+                Content="{x:Static properties:Strings.Word_Close}"
+                Grid.Column="1"
+                Grid.Row="1"
+                Margin="10" />
+    </Grid>
+</Window>

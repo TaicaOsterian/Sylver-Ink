@@ -2,9 +2,9 @@
 
 internal enum TextFormat
 {
+    Markdown,
     Plaintext,
     Xaml,
-    //Markdown,
 }
 
 /// <summary>

@@ -148,6 +148,7 @@ public sealed partial class MainWindow : Window
 
         // Refresh the display
         PushViewportMetrics();
+        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
 
         // Check for updates. This is a blocking call, so it has to be the very last thing that we do on startup.
         Erase(SessionFile);

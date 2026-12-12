@@ -38,6 +38,7 @@
                         <Border Background="{TemplateBinding Background}"
                                 BorderBrush="Transparent"
                                 BorderThickness="0"
+                                TextElement.Foreground="{TemplateBinding Foreground}"
                                 x:Name="Border">
                             <ContentPresenter HorizontalAlignment="Center"
                                               Margin="3"

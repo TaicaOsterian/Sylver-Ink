@@ -326,7 +326,7 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
         HistoricalDocument = null;
         if (disposing)
             Dispose();
-        GC.Collect(2, GCCollectionMode.Forced, blocking: false, compacting: true);
+        GC.Collect(2, GCCollectionMode.Optimized, blocking: false, compacting: true);
         GC.WaitForPendingFinalizers();
     }
 

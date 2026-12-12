@@ -11,7 +11,8 @@ internal sealed partial class XamlConverter : ITextConverter
 
     public string Convert(string text, TextFormat sourceFormat) => sourceFormat switch
     {
-        TextFormat.Plaintext => ToXamlFromPlaintext(text),
+        TextFormat.Markdown => ToXamlFromOther(text, TextFormat.Markdown),
+        TextFormat.Plaintext => ToXamlFromOther(text, TextFormat.Plaintext),
         TextFormat.Xaml => text,
         _ => throw new NotSupportedException()
     };
@@ -132,7 +133,7 @@ internal sealed partial class XamlConverter : ITextConverter
         return sb.ToString();
     }
 
-    private string ToXamlFromPlaintext(string text) => Save(TextConverter.Parse(text, TextFormat.Plaintext));
+    private string ToXamlFromOther(string text, TextFormat format) => Save(TextConverter.Parse(text, format));
 
     [GeneratedRegex(@"<Run Tag=""base64"">([^<]*)</Run>", RegexOptions.Singleline)]
     private static partial Regex Base64RunRegex();

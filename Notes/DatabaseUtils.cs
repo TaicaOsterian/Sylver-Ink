@@ -112,11 +112,6 @@ internal static class DatabaseUtils
         OpenQuery(newRecord);
     }
 
-    /// <summary>
-    /// Obtains a reference to the content of a <seealso cref="DatabaseControl"/>; that is, a <seealso cref="TabControl"/> containing the PlusTab and the open <seealso cref="NoteTab"/>s in an open database.
-    /// </summary>
-    internal static TabControl? GetCurrentTabControl() => (TabControl?)GetCurrentDatabaseControl()?.Content;
-
     internal static DatabaseControl? GetCurrentDatabaseControl()
     {
         if (GetDatabasesPanel() is not TabControl control)
@@ -125,6 +120,11 @@ internal static class DatabaseUtils
         var dbItem = (TabItem)control.SelectedItem;
         return (DatabaseControl)dbItem.Content;
     }
+
+    /// <summary>
+    /// Obtains a reference to the content of a <seealso cref="DatabaseControl"/>; that is, a <seealso cref="TabControl"/> containing the PlusTab and the open <seealso cref="NoteTab"/>s in an open database.
+    /// </summary>
+    internal static TabControl? GetCurrentTabControl() => (TabControl?)GetCurrentDatabaseControl()?.Content;
 
     internal static TabControl? GetDatabasesPanel() => (TabControl)Application.Current.MainWindow.FindName("DatabasesPanel");
 

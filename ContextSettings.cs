@@ -85,6 +85,7 @@ public sealed class ContextSettings : ViewModelBase
             OnPropertyChanged(null);
         }
     }
+
     public Brush? AccentForeground
     {
         get => _accentForeground;
@@ -98,6 +99,7 @@ public sealed class ContextSettings : ViewModelBase
             OnPropertyChanged(null);
         }
     }
+
     public List<FontFamily> AvailableFonts { get; } = [];
 
     public HotKey CycleOpenNotesHotKey
@@ -114,8 +116,11 @@ public sealed class ContextSettings : ViewModelBase
             OnPropertyChanged();
         }
     }
+
     public FontFamily? DefaultFont { get; private set; }
+
     private readonly string[] DefaultFonts = ["Segoe UI", "Helvetica Neue", "Arial", "Noto Sans", "Liberation Sans", "DejaVu Sans", "sans‑serif"];
+
     public bool FirstRun
     {
         get => _firstRun;
@@ -125,14 +130,17 @@ public sealed class ContextSettings : ViewModelBase
             OnPropertyChanged();
         }
     }
+
     public Brush? DisabledBackground
     {
         get => Desaturate(ListBackground as SolidColorBrush);
     }
+
     public Brush? DisabledForeground
     {
         get => Desaturate(ListForeground as SolidColorBrush);
     }
+
     public bool GridEnabled
     {
         get => _gridEnabled;
@@ -142,6 +150,9 @@ public sealed class ContextSettings : ViewModelBase
             OnPropertyChanged();
         }
     }
+
+    public ICommand? HelpCommand { get; set; }
+
     public bool HighContrast
     {
         get => _highContrast;
@@ -151,6 +162,7 @@ public sealed class ContextSettings : ViewModelBase
             OnPropertyChanged(null);
         }
     }
+
     public bool HighContrastAssist
     {
         get => _highContrastAssist;
@@ -160,15 +172,25 @@ public sealed class ContextSettings : ViewModelBase
             OnPropertyChanged();
         }
     }
+
     private bool HighContrastAssistInProgress;
+
     public string LastActiveDatabase { get; set; } = string.Empty;
+
     public List<string> LastActiveNotes { get; } = [];
+
     public Dictionary<string, double> LastActiveNotesHeight { get; } = [];
+
     public Dictionary<string, double> LastActiveNotesLeft { get; } = [];
+
     public Dictionary<string, double> LastActiveNotesTop { get; } = [];
+
     public Dictionary<string, double> LastActiveNotesWidth { get; } = [];
+
     public List<string> LastDatabases { get; } = [];
+
     public long LastUpdate { get; set; }
+
     public int LineTolerance
     {
         get => _lineTolerance;

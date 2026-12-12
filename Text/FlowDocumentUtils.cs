@@ -150,6 +150,10 @@ internal static class FlowDocumentUtils
         if (matchEnd is null)
             return findCount;
 
+        char[] textBuffer = new char[1];
+        while (matchStart.GetTextInRun(LogicalDirection.Forward, textBuffer, 0, 1) == 1 && !char.IsAscii(textBuffer[0]))
+            matchStart = matchStart.GetPositionAtOffset(1, LogicalDirection.Forward);
+
         box.CaretPosition = matchEnd;
         box.Selection.Select(matchStart, matchEnd);
         box.Focus();

@@ -840,6 +840,7 @@
                                 <Border Background="{Binding AppSettings.MenuBackground}"
                                         BorderBrush="{Binding AppSettings.AccentBackground}"
                                         BorderThickness="1,1,1,0"
+                                        TextElement.Foreground="{Binding AppSettings.MenuForeground}"
                                         Name="Border">
                                     <ContentPresenter ContentSource="Header"
                                                       HorizontalAlignment="Center"

@@ -6,6 +6,7 @@ internal static class TextConverter
 {
     private static readonly Dictionary<TextFormat, ITextConverter> _converters = new()
     {
+        { TextFormat.Markdown, new MarkdownConverter() },
         { TextFormat.Plaintext, new PlaintextConverter() },
         { TextFormat.Xaml, new XamlConverter() },
     };

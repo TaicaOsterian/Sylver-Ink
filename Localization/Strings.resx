@@ -452,6 +452,9 @@ Remember to press Import to finalize your changes!</value>
   <data name="Label_RecentNotePreviews" xml:space="preserve">
     <value>Recent note previews</value>
   </data>
+  <data name="Label_ReferenceGuide" xml:space="preserve">
+    <value>Reference guide...</value>
+  </data>
   <data name="Label_RemoveEmptyNotes" xml:space="preserve">
     <value>Remove notes that are currently empty</value>
   </data>
@@ -718,6 +721,9 @@ Do you want to overwrite it?</value>
   </data>
   <data name="Title_Properties" xml:space="preserve">
     <value>Sylver Ink: Properties</value>
+  </data>
+  <data name="Title_ReferenceGuide" xml:space="preserve">
+    <value>Sylver Ink: Reference Guide</value>
   </data>
   <data name="Title_Search" xml:space="preserve">
     <value>Sylver Ink: Search</value>

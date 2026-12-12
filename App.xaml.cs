@@ -172,6 +172,7 @@ public sealed partial class App : Application
 
         // Finally, create and display the main window.
         MainWindow = new MainWindow();
+        Settings.HelpCommand = new RelayCommand(((MainWindow)MainWindow).ViewModel.HelpMenu.OpenReferenceGuide);
         MainWindow.Show();
     }
 

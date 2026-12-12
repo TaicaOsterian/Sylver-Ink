@@ -82,10 +82,7 @@ public sealed partial class NoteTab : UserControl
 
     private void NoteTab_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (NoteBox is null)
-            return;
-
-        if (e.Handled)
+        if (NoteBox is null || e.Handled)
             return;
 
         if (TextColorPicker.ViewModel.IsColorGridOpen
@@ -170,7 +167,10 @@ public sealed partial class NoteTab : UserControl
     private void NoteToolbar_PreviewKeyUp(object sender, KeyEventArgs e)
     {
         if (e.Key is Key.Enter or Key.Space)
+        {
             NoteBox.Focus();
+            e.Handled = true;
+        }
     }
 
     private void OnToolbarCommandExecuted(object? sender, ExecutedRoutedEventArgs e)

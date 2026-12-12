@@ -15,6 +15,11 @@
         SizeToContent="Height"
         Title="{x:Static properties:Strings.Title_Properties}"
         Width="325">
+    <Window.InputBindings>
+        <KeyBinding Key="F1"
+                    Command="{Binding AppSettings.HelpCommand}" />
+    </Window.InputBindings>
+
     <Grid Background="{Binding AppSettings.MenuBackground}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />

@@ -195,9 +195,13 @@ internal static class RichTextBoxUtils
 
         source.Dispatcher.BeginInvoke(new Action(() =>
         {
+            var brush = (Brush?)rtb.Selection.End.Parent.GetValue(TextElement.ForegroundProperty);
+            if (brush == rtb.Foreground)
+                brush = null; // rtb.Foreground will always equal the global ListForeground property. This assignment prevents individual runs from keeping a set color when the global property changes.
+
             FlowDocumentUtils.ScrollToPosition(rtb.Document, position);
             SetDocumentCaret(rtb.Document, 0);
-            SetInsertionColor(rtb, (Brush)rtb.Selection.End.Parent.GetValue(TextElement.ForegroundProperty));
+            SetInsertionColor(rtb, brush);
         }), DispatcherPriority.Background);
     }
 
@@ -345,35 +349,36 @@ internal static class RichTextBoxUtils
 
     private static void RichTextBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
     {
-        if (sender is not RichTextBox rtb)
+        if (sender is not RichTextBox rtb || !rtb.Selection.IsEmpty)
             return;
 
-        if (!rtb.Selection.IsEmpty)
-            return;
+        var brush = GetInsertionColor(rtb);
 
-        if (GetInsertionColor(rtb) is not Brush brush)
+        if (rtb.CaretPosition.Parent is Run run && run.Foreground == brush)
             return;
 
         if (string.IsNullOrEmpty(e.Text) || e.Text.IndexOfAny(['\r', '\n']) >= 0)
             return;
 
         var previousCaret = rtb.CaretPosition.GetInsertionPosition(LogicalDirection.Backward);
-        if (previousCaret is not null && previousCaret.Parent is Run previousRun && previousRun.Foreground.Equals(brush))
+        if (previousCaret is not null && previousCaret.Parent is Run previousRun && previousRun.Foreground == brush)
         {
-            previousRun.Text += e.Text;
-            e.Handled = true;
+            rtb.CaretPosition = previousCaret;
             return;
         }
 
-        var caret = rtb.CaretPosition.GetInsertionPosition(LogicalDirection.Forward);
-        if (caret is null || caret.Paragraph is null)
+        var nextCaret = rtb.CaretPosition.GetInsertionPosition(LogicalDirection.Forward);
+        if (nextCaret is null || nextCaret.Paragraph is null)
             return;
 
         rtb.BeginChange();
         try
         {
-            var run = new Run(e.Text, caret) { Foreground = brush };
-            rtb.CaretPosition = run.ContentEnd;
+            var newRun = new Run(e.Text, nextCaret);
+            if (brush is not null)
+                newRun.Foreground = brush;
+
+            rtb.CaretPosition = newRun.ContentEnd;
         }
         finally
         {

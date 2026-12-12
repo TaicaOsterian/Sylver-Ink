@@ -20,6 +20,11 @@
         SizeChanged="MainWindow_SizeChanged"
         Title="Sylver Ink"
         Width="450">
+    <Window.InputBindings>
+        <KeyBinding Key="F1"
+                    Command="{Binding AppSettings.HelpCommand}" />
+    </Window.InputBindings>
+    
     <Grid Background="{Binding AppSettings.AccentBackground}"
           IsEnabled="{Binding AppSettings.GridEnabled}"
           x:Name="MainGrid">
@@ -288,10 +293,13 @@
 
             <MenuItem Header="{x:Static properties:Strings.Menu_Help}"
                       Height="25">
-                <MenuItem Command="{Binding HelpMenu.CheckForUpdatesCommand}"
-                          Header="{x:Static properties:Strings.CheckForUpdates}" />
+                <MenuItem Command="{Binding HelpMenu.OpenReferenceGuideCommand}"
+                          Header="{x:Static properties:Strings.Label_ReferenceGuide}" />
 
                 <Separator />
+                
+                <MenuItem Command="{Binding HelpMenu.CheckForUpdatesCommand}"
+                          Header="{x:Static properties:Strings.CheckForUpdates}" />
 
                 <MenuItem Command="{Binding HelpMenu.AboutCommand}"
                           Header="{x:Static properties:Strings.Word_About}" />

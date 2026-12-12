@@ -18,6 +18,11 @@
         ResizeMode="CanResize"
         Title="{x:Static properties:Strings.Title_Import}"
         Width="325">
+    <Window.InputBindings>
+        <KeyBinding Key="F1"
+                    Command="{Binding AppSettings.HelpCommand}" />
+    </Window.InputBindings>
+
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />

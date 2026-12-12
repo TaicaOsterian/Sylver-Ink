@@ -47,7 +47,9 @@ public sealed partial class DatabaseControl : UserControl
 
     private void Controller_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        var control = (TabControl)sender;
+        if (sender is not TabControl control)
+            return;
+
         switch (e.Key)
         {
             case Key.Left when (Keyboard.Modifiers & ModifierKeys.Control) != 0:

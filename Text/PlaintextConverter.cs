@@ -7,8 +7,9 @@ internal sealed class PlaintextConverter : ITextConverter
 {
     public string Convert(string text, TextFormat sourceFormat) => sourceFormat switch
     {
+        TextFormat.Markdown => ToPlaintextFromOther(text, TextFormat.Markdown),
         TextFormat.Plaintext => text,
-        TextFormat.Xaml => ToPlaintextFromXaml(text),
+        TextFormat.Xaml => ToPlaintextFromOther(text, TextFormat.Xaml),
         _ => throw new NotSupportedException()
     };
 
@@ -54,5 +55,5 @@ internal sealed class PlaintextConverter : ITextConverter
         return content.ToString().Trim();
     }
 
-    private string ToPlaintextFromXaml(string text) => Save(TextConverter.Parse(text, TextFormat.Xaml));
+    private string ToPlaintextFromOther(string text, TextFormat format) => Save(TextConverter.Parse(text, format));
 }

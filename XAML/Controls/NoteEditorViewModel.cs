@@ -286,7 +286,7 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         Edited = false;
         FinishedLoading = true;
 
-        GC.Collect(2, GCCollectionMode.Forced, blocking: false, compacting: true);
+        GC.Collect(2, GCCollectionMode.Optimized, blocking: false, compacting: true);
     }
 
     internal virtual void Deconstruct()
