@@ -45,6 +45,37 @@ public sealed partial class DatabaseControl : UserControl
         OpenQuery(RecentSelection);
     }
 
+    private void Controller_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        var control = (TabControl)sender;
+        switch (e.Key)
+        {
+            case Key.Left when (Keyboard.Modifiers & ModifierKeys.Control) != 0:
+                if (control.Items.Count < 2)
+                    break;
+
+                if (control.SelectedIndex == 0)
+                    control.SelectedIndex = control.Items.Count - 1;
+                else
+                    control.SelectedIndex--;
+
+                e.Handled = true;
+                break;
+
+            case Key.Right when (Keyboard.Modifiers & ModifierKeys.Control) != 0:
+                if (control.Items.Count < 2)
+                    break;
+
+                if (control.SelectedIndex == control.Items.Count - 1)
+                    control.SelectedIndex = 0;
+                else
+                    control.SelectedIndex++;
+
+                e.Handled = true;
+                break;
+        }
+    }
+
     private void Controller_SelectionChanged(object sender, SelectionChangedEventArgs e) => ResetViewport();
 
     private void CreateContextMenu()

@@ -546,7 +546,7 @@ public sealed class ImageContainer : Image, IDisposable
     private void ExpandImage()
     {
         ImageView view = new();
-        view.Construct(this.Clone());
+        view.Construct(Clone());
         view.Show();
     }
 

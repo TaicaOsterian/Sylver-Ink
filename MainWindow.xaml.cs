@@ -1,5 +1,4 @@
-﻿using SylverInk.Visuals;
-using SylverInk.XAML.Controls;
+﻿using SylverInk.XAML.Controls;
 using System.ComponentModel;
 
 namespace SylverInk;
@@ -108,10 +107,7 @@ public sealed partial class MainWindow : Window
 
     private void MenuTabChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (sender is not TabControl control)
-            return;
-
-        if (control.SelectedItem is not TabItem item)
+        if (DatabasesPanel.SelectedItem is not TabItem item)
             return;
 
         if (item.Content is not DatabaseControl dbControl)
@@ -131,10 +127,8 @@ public sealed partial class MainWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
-        SavePaths();
-        HotKeyUtils.Release();
-        MutexUtils.Release();
         Microsoft.Win32.SystemEvents.UserPreferenceChanged -= SystemPreferenceChanged;
+        HotKeyUtils.Release();
         base.OnClosed(e);
     }
 
@@ -142,63 +136,8 @@ public sealed partial class MainWindow : Window
     {
         base.OnSourceInitialized(e);
 
-        // Clear error logs from previous session.
-        Erase(ErrorFile);
-
-        //Mutex registration
-        if (await MutexUtils.Init())
-        {
-            if (MutexUtils.ShellVerbs < 2)
-                MessageBox.Show(Strings.Error_InstanceRunning, Strings.Title_Error, MessageBoxButton.OK, MessageBoxImage.Error);
-
-            // If shell verbs were passed to an existing instance, close this instance silently before a head is established.
-            AbortRun = true;
-            Close();
-            return;
-        }
-
-        // Path initialization
-        LoadPaths();
-
-        // Database initialization
-        HandleCheckInit();
-
-        // Settings initialization
-        await Settings.Load();
-        SettingsLoaded = true;
-
-        // High-contrast theme detection
-        Microsoft.Win32.SystemEvents.UserPreferenceChanged += SystemPreferenceChanged;
-        if (SystemParameters.HighContrast && !Settings.HighContrast)
-        {
-            // If the user didn't previously have high contrast enabled, but the system reports that they now do, override existing theme settings and switch to high contrast.
-            Settings.HighContrast = SystemParameters.HighContrast;
-            SwitchTheme(Themes.HighContrast);
-        }
-
         // Hotkey registration
         HotKeyUtils.Init();
-
-        // Documents subdirectory initialization
-        foreach (var folder in Subfolders)
-        {
-            try
-            {
-                if (!string.IsNullOrWhiteSpace(folder.Value))
-                    Directory.CreateDirectory(folder.Value);
-            }
-            catch (Exception ex)
-            {
-                App.LogException(ex);
-            }
-        }
-
-        // (If initialization was interrupted, prevent marking it as completed)
-        if (!IsShuttingDown)
-            UpdatesChecked = true;
-
-        // Perform first run operations (if needed)
-        await OnFirstRun();
 
         // Perform secondary initialization once the settings have been loaded and the environment configured.
         await HandleFinalInit();
@@ -251,6 +190,39 @@ public sealed partial class MainWindow : Window
             DatabasesPanel.SelectedItem = item;
             EventBus.Publish(new NotesChangedEvent(db));
             break;
+        }
+    }
+
+    private void Window_KeyDown(object sender, KeyEventArgs e)
+    {
+        if ((Keyboard.Modifiers & ModifierKeys.Shift) == 0)
+            return;
+
+        switch (e.Key)
+        {
+            case Key.Left when (Keyboard.Modifiers & ModifierKeys.Control) != 0:
+                if (DatabasesPanel.Items.Count < 2)
+                    break;
+
+                if (DatabasesPanel.SelectedIndex == 0)
+                    DatabasesPanel.SelectedIndex = DatabasesPanel.Items.Count - 1;
+                else
+                    DatabasesPanel.SelectedIndex--;
+
+                e.Handled = true;
+                break;
+
+            case Key.Right when (Keyboard.Modifiers & ModifierKeys.Control) != 0:
+                if (DatabasesPanel.Items.Count < 2)
+                    break;
+
+                if (DatabasesPanel.SelectedIndex == DatabasesPanel.Items.Count - 1)
+                    DatabasesPanel.SelectedIndex = 0;
+                else
+                    DatabasesPanel.SelectedIndex++;
+
+                e.Handled = true;
+                break;
         }
     }
 }

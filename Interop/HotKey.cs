@@ -31,7 +31,7 @@ public sealed class HotKey
         set => _modifiers = value;
     }
 
-    internal bool CombinationEquals(HotKey obj) => obj.Key.Equals(this.Key) && obj.Modifiers.Equals(this.Modifiers);
+    internal bool CombinationEquals(HotKey obj) => obj.Key.Equals(Key) && obj.Modifiers.Equals(Modifiers);
 
     internal static HotKey FromString(string format)
     {
@@ -91,7 +91,7 @@ public sealed class HotKey
 
     internal string ToString(bool localize)
     {
-        var keyString = localize ? GetLocalizedKeyName(this.Key) : this.Key.ToString();
+        var keyString = localize ? GetLocalizedKeyName(Key) : Key.ToString();
         var modString = string.Empty;
 
         if ((Modifiers & ModifierKeys.Windows) == ModifierKeys.Windows)

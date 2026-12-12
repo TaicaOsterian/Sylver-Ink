@@ -49,7 +49,7 @@ internal class NetConnection : IDisposable
         if (Indicator is null)
             return;
 
-        if (!e.Database.Equals(this.DB))
+        if (!e.Database.Equals(DB))
             return;
 
         Indicator.Fill = e.Status switch

@@ -1,4 +1,5 @@
 ﻿using Microsoft.Win32;
+using SylverInk.Visuals;
 using System.Globalization;
 using System.Text;
 using System.Windows.Markup;
@@ -54,7 +55,7 @@ public sealed partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
-        HotKeyUtils.Release();
+        SavePaths();
         MutexUtils.Release();
         SystemEvents.SessionEnding -= OnSessionEnding;
         base.OnExit(e);
@@ -98,7 +99,7 @@ public sealed partial class App : Application
         }
     }
 
-    protected override void OnStartup(StartupEventArgs e)
+    protected override async void OnStartup(StartupEventArgs e)
     {
         FrameworkElement.LanguageProperty.OverrideMetadata(
             typeof(FrameworkElement),
@@ -113,6 +114,65 @@ public sealed partial class App : Application
         DispatcherUnhandledException += OnUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
         TaskScheduler.UnobservedTaskException += TaskScheduler_UnobservedTaskException;
+
+        // Clear error logs from previous session.
+        Erase(ErrorFile);
+
+        //Mutex registration
+        if (await MutexUtils.Init())
+        {
+            if (MutexUtils.ShellVerbs < 2)
+                MessageBox.Show(Strings.Error_InstanceRunning, Strings.Title_Error, MessageBoxButton.OK, MessageBoxImage.Error);
+
+            // If shell verbs were passed to an existing instance, close this instance silently before a head is established.
+            AbortRun = true;
+            Shutdown();
+            return;
+        }
+
+        // Path initialization
+        LoadPaths();
+
+        // Database initialization
+        HandleCheckInit();
+
+        // Settings initialization
+        await Settings.Load();
+        SettingsLoaded = true;
+
+        // High-contrast theme detection
+        SystemEvents.UserPreferenceChanged += SystemPreferenceChanged;
+        if (SystemParameters.HighContrast && !Settings.HighContrast)
+        {
+            // If the user didn't previously have high contrast enabled, but the system reports that they now do, override existing theme settings and switch to high contrast.
+            Settings.HighContrast = SystemParameters.HighContrast;
+            SwitchTheme(Themes.HighContrast);
+        }
+
+        // Documents subdirectory initialization
+        foreach (var folder in Subfolders)
+        {
+            try
+            {
+                if (!string.IsNullOrWhiteSpace(folder.Value))
+                    Directory.CreateDirectory(folder.Value);
+            }
+            catch (Exception ex)
+            {
+                LogException(ex);
+            }
+        }
+
+        // (If initialization was interrupted, prevent marking it as completed)
+        if (!IsShuttingDown)
+            UpdatesChecked = true;
+
+        // Perform first run operations (if needed)
+        await OnFirstRun();
+
+        // Finally, create and display the main window.
+        MainWindow = new MainWindow();
+        MainWindow.Show();
     }
 
     private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

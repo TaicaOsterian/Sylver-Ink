@@ -64,7 +64,7 @@ internal sealed class NetClient : NetConnection
         Indicator ??= new()
         {
             StrokeThickness = 1.0,
-            Tag = this.DB
+            Tag = DB
         };
 
         Active = true;
@@ -122,10 +122,10 @@ internal sealed class NetClient : NetConnection
 
     private async void OnMessageReceived(NetworkMessageReceivedEvent e)
     {
-        if (!e.Database.Equals(this.DB))
+        if (!e.Database.Equals(DB))
             return;
 
-        if (!e.Client.Equals(this.DBClient))
+        if (!e.Client.Equals(DBClient))
             return;
 
         try

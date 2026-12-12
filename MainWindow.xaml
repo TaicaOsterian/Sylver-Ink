@@ -15,6 +15,7 @@
         MinHeight="450"
         MinWidth="400"
         MouseLeftButtonDown="Drag"
+        PreviewKeyDown="Window_KeyDown"
         ResizeMode="NoResize"
         SizeChanged="MainWindow_SizeChanged"
         Title="Sylver Ink"

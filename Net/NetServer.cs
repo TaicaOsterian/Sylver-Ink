@@ -183,7 +183,7 @@ internal sealed class NetServer : NetConnection
         Indicator ??= new()
         {
             StrokeThickness = 1.0,
-            Tag = this.DB
+            Tag = DB
         };
 
         Active = true;

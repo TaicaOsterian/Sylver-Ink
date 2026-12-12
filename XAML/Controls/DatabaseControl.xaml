@@ -82,6 +82,7 @@
                 BorderThickness="2"
                 Foreground="{Binding AppSettings.MenuForeground}"
                 Grid.Row="1"
+                PreviewKeyDown="Controller_PreviewKeyDown"
                 Margin="-3,0"
                 SelectedIndex="0"
                 SelectionChanged="Controller_SelectionChanged"

@@ -38,7 +38,7 @@ public sealed partial class ColorPicker : UserControl
                     if (!b.IsKeyboardFocused)
                         continue;
 
-                    b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    b.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
                     e.Handled = true;
                     break;
                 }

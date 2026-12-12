@@ -159,7 +159,7 @@ internal sealed class NetworkMenuViewModel : ViewModelBase
             return;
 
         codePopup.IsOpen = true;
-        this.AddressCode = CurrentDatabase.Server.AddressCode ?? string.Empty;
+        AddressCode = CurrentDatabase.Server.AddressCode ?? string.Empty;
         codeBox.Text = AddressCode ?? LoopbackCode;
     }
 }

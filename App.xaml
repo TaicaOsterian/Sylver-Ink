@@ -1,5 +1,4 @@
 ﻿<Application ShutdownMode="OnExplicitShutdown"
-             StartupUri="MainWindow.xaml"
              x:Class="SylverInk.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:conv="clr-namespace:SylverInk.Mvvm.Converters"
