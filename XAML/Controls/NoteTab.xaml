@@ -131,402 +131,394 @@
                VerticalAlignment="Bottom"
                x:Name="RevisionLabel" />
 
-        <Grid Grid.Row="1"
-              HorizontalAlignment="Center"
-              IsEnabled="{Binding IsLive}"
-              x:Name="NoteToolbar">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
+        <ToolBar Grid.Row="1"
+                 HorizontalAlignment="Center"
+                 IsEnabled="{Binding IsLive}"
+                 KeyboardNavigation.TabNavigation="Once">
 
-            <Button AutomationProperties.Name="{x:Static properties:Strings.Word_Undo}" 
-                    Command="ApplicationCommands.Undo"
-                    Focusable="False"
-                    Style="{StaticResource ToolbarButton}"
-                    ToolTip="{x:Static properties:Strings.Word_Undo}"
-                    ToolTipService.ShowOnDisabled="True">
-                <Path Data="M 12.5 1 c -2.65 0 -5.05 0.99 -7 2.5 L 2 0 v 9 h 9 l -3.75 -3.75 c 1.5 -1.25 3.25 -2 5.25 -2 3.5 0 6.5 2.25 7.5 5.5 l 2.25 -0.75 C 19 1.5 15.5 1 12.5 1 z"
-                      Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Background}"
-                      Stroke="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                      StrokeThickness="1" />
-            </Button>
+            <Grid KeyboardNavigation.DirectionalNavigation="Contained"
+                  MouseLeftButtonUp="NoteToolbar_MouseLeftButtonUp"
+                  PreviewKeyUp="NoteToolbar_PreviewKeyUp"
+                  x:Name="NoteToolbar">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
 
-            <Button AutomationProperties.Name="{x:Static properties:Strings.Word_Redo}"
-                    Command="ApplicationCommands.Redo"
-                    Focusable="False"
-                    Grid.Column="1"
-                    Style="{StaticResource ToolbarButton}"
-                    ToolTip="{x:Static properties:Strings.Word_Redo}"
-                    ToolTipService.ShowOnDisabled="True">
-                <Path Data="M 11.5 1 c 2.65 0 5.05 0.99 7 2.5 L 22 0 v 9 h -9 l 3.75 -3.75 c -1.5 -1.25 -3.25 -2 -5.25 -2 -3.5 0 -6.5 2.25 -7.5 5.5 l -2.25 -0.75 C 5 1.5 8.5 1 11.5 1 z"
-                      Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Background}"
-                      Stroke="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                      StrokeThickness="1" />
-            </Button>
+                <Button AutomationProperties.Name="{x:Static properties:Strings.Word_Undo}"
+                        Command="ApplicationCommands.Undo"
+                        Style="{StaticResource ToolbarButton}"
+                        ToolTip="{x:Static properties:Strings.Word_Undo}"
+                        ToolTipService.ShowOnDisabled="True">
+                    <Path Data="M 12.5 1 c -2.65 0 -5.05 0.99 -7 2.5 L 2 0 v 9 h 9 l -3.75 -3.75 c 1.5 -1.25 3.25 -2 5.25 -2 3.5 0 6.5 2.25 7.5 5.5 l 2.25 -0.75 C 19 1.5 15.5 1 12.5 1 z"
+                          Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Background}"
+                          Stroke="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                          StrokeThickness="1" />
+                </Button>
 
-            <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.Word_Bold}"
-                          Command="EditingCommands.ToggleBold"
-                          Focusable="False"
-                          Grid.Column="2"
-                          Style="{StaticResource ToolbarToggleButton}"
-                          ToolTip="{x:Static properties:Strings.Word_Bold}">
-                <TextBlock FontWeight="Bold">B</TextBlock>
-            </ToggleButton>
+                <Button AutomationProperties.Name="{x:Static properties:Strings.Word_Redo}"
+                        Command="ApplicationCommands.Redo"
+                        Grid.Column="1"
+                        Style="{StaticResource ToolbarButton}"
+                        ToolTip="{x:Static properties:Strings.Word_Redo}"
+                        ToolTipService.ShowOnDisabled="True">
+                    <Path Data="M 11.5 1 c 2.65 0 5.05 0.99 7 2.5 L 22 0 v 9 h -9 l 3.75 -3.75 c -1.5 -1.25 -3.25 -2 -5.25 -2 -3.5 0 -6.5 2.25 -7.5 5.5 l -2.25 -0.75 C 5 1.5 8.5 1 11.5 1 z"
+                          Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Background}"
+                          Stroke="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                          StrokeThickness="1" />
+                </Button>
 
-            <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.Word_Italic}"
-                          Command="EditingCommands.ToggleItalic"
-                          Focusable="False"
-                          Grid.Column="3"
-                          Style="{StaticResource ToolbarToggleButton}"
-                          ToolTip="{x:Static properties:Strings.Word_Italic}">
-                <TextBlock FontStyle="Italic"
-                           FontWeight="Bold">I</TextBlock>
-            </ToggleButton>
+                <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.Word_Bold}"
+                              Command="EditingCommands.ToggleBold"
+                              Grid.Column="2"
+                              Style="{StaticResource ToolbarToggleButton}"
+                              ToolTip="{x:Static properties:Strings.Word_Bold}">
+                    <TextBlock FontWeight="Bold">B</TextBlock>
+                </ToggleButton>
 
-            <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.Word_Underline}"
-                          Command="EditingCommands.ToggleUnderline"
-                          Focusable="False"
-                          Grid.Column="4"
-                          Style="{StaticResource ToolbarToggleButton}"
-                          ToolTip="{x:Static properties:Strings.Word_Underline}">
-                <TextBlock TextDecorations="Underline"
-                           FontWeight="Bold">U</TextBlock>
-            </ToggleButton>
+                <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.Word_Italic}"
+                              Command="EditingCommands.ToggleItalic"
+                              Grid.Column="3"
+                              Style="{StaticResource ToolbarToggleButton}"
+                              ToolTip="{x:Static properties:Strings.Word_Italic}">
+                    <TextBlock FontStyle="Italic"
+                               FontWeight="Bold">I</TextBlock>
+                </ToggleButton>
 
-            <Button AutomationProperties.Name="{x:Static properties:Strings.IncreaseFontSize}"
-                    Command="EditingCommands.IncreaseFontSize"
-                    Focusable="False"
-                    Grid.Column="5"
-                    Style="{StaticResource ToolbarButton}"
-                    ToolTip="{x:Static properties:Strings.IncreaseFontSize}">
-                <TextBlock FontWeight="Bold">A↑</TextBlock>
-            </Button>
+                <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.Word_Underline}"
+                              Command="EditingCommands.ToggleUnderline"
+                              Grid.Column="4"
+                              Style="{StaticResource ToolbarToggleButton}"
+                              ToolTip="{x:Static properties:Strings.Word_Underline}">
+                    <TextBlock TextDecorations="Underline"
+                               FontWeight="Bold">U</TextBlock>
+                </ToggleButton>
 
-            <Button AutomationProperties.Name="{x:Static properties:Strings.DecreaseFontSize}"
-                    Command="EditingCommands.DecreaseFontSize"
-                    Focusable="False"
-                    Grid.Column="6"
-                    Style="{StaticResource ToolbarButton}"
-                    ToolTip="{x:Static properties:Strings.DecreaseFontSize}">
-                <TextBlock FontWeight="Bold">a↓</TextBlock>
-            </Button>
+                <Button AutomationProperties.Name="{x:Static properties:Strings.IncreaseFontSize}"
+                        Command="EditingCommands.IncreaseFontSize"
+                        Grid.Column="5"
+                        Style="{StaticResource ToolbarButton}"
+                        ToolTip="{x:Static properties:Strings.IncreaseFontSize}">
+                    <TextBlock FontWeight="Bold">A↑</TextBlock>
+                </Button>
 
-            <Button AutomationProperties.Name="{x:Static properties:Strings.Label_TextColor}"
-                    Click="SelectColor"
-                    Focusable="False"
-                    Grid.Column="7"
-                    Style="{StaticResource ToolbarButton}"
-                    ToolTip="{x:Static properties:Strings.Label_TextColor}"
-                    x:Name="TextColorButton">
-                <Path Data="M13.354.646a1.207 1.207 0 0 0-1.708 0L8.5 3.793l-.646-.647a.5.5 0 1 0-.708.708L8.293 5l-7.147 7.146A.5.5 0 0 0 1 12.5v1.793l-.854.853a.5.5 0 1 0 .708.707L1.707 15H3.5a.5.5 0 0 0 .354-.146L11 7.707l1.146 1.147a.5.5 0 0 0 .708-.708l-.647-.646 3.147-3.146a1.207 1.207 0 0 0 0-1.708zM2 12.707l7-7L10.293 7l-7 7H2z"
-                      Fill="Black"
-                      Stroke="White"
-                      StrokeThickness="0.5" />
-            </Button>
+                <Button AutomationProperties.Name="{x:Static properties:Strings.DecreaseFontSize}"
+                        Command="EditingCommands.DecreaseFontSize"
+                        Grid.Column="6"
+                        Style="{StaticResource ToolbarButton}"
+                        ToolTip="{x:Static properties:Strings.DecreaseFontSize}">
+                    <TextBlock FontWeight="Bold">a↓</TextBlock>
+                </Button>
 
-            <Separator Grid.ColumnSpan="8"
-                       Grid.Row="1"
-                       Foreground="{Binding AppSettings.AccentForeground}"
-                       Height="2" />
+                <Button AutomationProperties.Name="{x:Static properties:Strings.Label_TextColor}"
+                        Click="SelectColor"
+                        Grid.Column="7"
+                        Style="{StaticResource ToolbarButton}"
+                        ToolTip="{x:Static properties:Strings.Label_TextColor}"
+                        x:Name="TextColorButton">
+                    <Path Data="M13.354.646a1.207 1.207 0 0 0-1.708 0L8.5 3.793l-.646-.647a.5.5 0 1 0-.708.708L8.293 5l-7.147 7.146A.5.5 0 0 0 1 12.5v1.793l-.854.853a.5.5 0 1 0 .708.707L1.707 15H3.5a.5.5 0 0 0 .354-.146L11 7.707l1.146 1.147a.5.5 0 0 0 .708-.708l-.647-.646 3.147-3.146a1.207 1.207 0 0 0 0-1.708zM2 12.707l7-7L10.293 7l-7 7H2z"
+                          Fill="Black"
+                          Stroke="White"
+                          StrokeThickness="0.5" />
+                </Button>
 
-            <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.Label_AlignLeft}"
-                          Command="EditingCommands.AlignLeft"
-                          Focusable="False"
-                          Grid.Column="1"
-                          Grid.Row="2"
-                          Style="{StaticResource ToolbarToggleButton}"
-                          ToolTip="{x:Static properties:Strings.Label_AlignLeft}">
-                <StackPanel>
-                    <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
-                          StrokeThickness="1"
-                          X1="0"
-                          X2="16"
-                          Y1="3"
-                          Y2="3" />
+                <Separator Grid.ColumnSpan="8"
+                           Grid.Row="1"
+                           Foreground="{Binding AppSettings.AccentForeground}"
+                           Height="2" />
 
-                    <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
-                          StrokeThickness="1"
-                          X1="0"
-                          X2="8"
-                          Y1="3"
-                          Y2="3" />
+                <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.Label_AlignLeft}"
+                              Command="EditingCommands.AlignLeft"
+                              Grid.Column="1"
+                              Grid.Row="2"
+                              Style="{StaticResource ToolbarToggleButton}"
+                              ToolTip="{x:Static properties:Strings.Label_AlignLeft}">
+                    <StackPanel>
+                        <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
+                              StrokeThickness="1"
+                              X1="0"
+                              X2="16"
+                              Y1="3"
+                              Y2="3" />
 
-                    <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
-                          StrokeThickness="1"
-                          X1="0"
-                          X2="12"
-                          Y1="3"
-                          Y2="3" />
+                        <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
+                              StrokeThickness="1"
+                              X1="0"
+                              X2="8"
+                              Y1="3"
+                              Y2="3" />
 
-                    <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
-                          StrokeThickness="1"
-                          X1="0"
-                          X2="8"
-                          Y1="3"
-                          Y2="3" />
-                </StackPanel>
-            </ToggleButton>
+                        <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
+                              StrokeThickness="1"
+                              X1="0"
+                              X2="12"
+                              Y1="3"
+                              Y2="3" />
 
-            <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.Label_AlignCenter}"
-                          Command="EditingCommands.AlignCenter"
-                          Focusable="False"
-                          Grid.Column="2"
-                          Grid.Row="2"
-                          Style="{StaticResource ToolbarToggleButton}"
-                          ToolTip="{x:Static properties:Strings.Label_AlignCenter}">
-                <StackPanel>
-                    <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
-                          StrokeThickness="1"
-                          X1="0"
-                          X2="16"
-                          Y1="3"
-                          Y2="3" />
+                        <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
+                              StrokeThickness="1"
+                              X1="0"
+                              X2="8"
+                              Y1="3"
+                              Y2="3" />
+                    </StackPanel>
+                </ToggleButton>
 
-                    <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
-                          StrokeThickness="1"
-                          X1="4"
-                          X2="12"
-                          Y1="3"
-                          Y2="3" />
+                <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.Label_AlignCenter}"
+                              Command="EditingCommands.AlignCenter"
+                              Grid.Column="2"
+                              Grid.Row="2"
+                              Style="{StaticResource ToolbarToggleButton}"
+                              ToolTip="{x:Static properties:Strings.Label_AlignCenter}">
+                    <StackPanel>
+                        <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
+                              StrokeThickness="1"
+                              X1="0"
+                              X2="16"
+                              Y1="3"
+                              Y2="3" />
 
-                    <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
-                          StrokeThickness="1"
-                          X1="2"
-                          X2="14"
-                          Y1="3"
-                          Y2="3" />
-
-                    <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
-                          StrokeThickness="1"
-                          X1="4"
-                          X2="12"
-                          Y1="3"
-                          Y2="3" />
-                </StackPanel>
-            </ToggleButton>
-
-            <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.Label_AlignRight}"
-                          Command="EditingCommands.AlignRight"
-                          Focusable="False"
-                          Grid.Column="3"
-                          Grid.Row="2"
-                          Style="{StaticResource ToolbarToggleButton}"
-                          ToolTip="{x:Static properties:Strings.Label_AlignRight}">
-                <StackPanel>
-                    <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
-                          StrokeThickness="1"
-                          X1="0"
-                          X2="16"
-                          Y1="3"
-                          Y2="3" />
-
-                    <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
-                          StrokeThickness="1"
-                          X1="8"
-                          X2="16"
-                          Y1="3"
-                          Y2="3" />
-
-                    <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
-                          StrokeThickness="1"
-                          X1="4"
-                          X2="16"
-                          Y1="3"
-                          Y2="3" />
-
-                    <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
-                          StrokeThickness="1"
-                          X1="8"
-                          X2="16"
-                          Y1="3"
-                          Y2="3" />
-                </StackPanel>
-            </ToggleButton>
-
-            <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.Word_Justify}"
-                          Command="EditingCommands.AlignJustify"
-                          Focusable="False"
-                          Grid.Column="4"
-                          Grid.Row="2"
-                          Style="{StaticResource ToolbarToggleButton}"
-                          ToolTip="{x:Static properties:Strings.Word_Justify}">
-                <StackPanel>
-                    <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
-                          StrokeThickness="1"
-                          X1="0"
-                          X2="16"
-                          Y1="3"
-                          Y2="3" />
-
-                    <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
-                          StrokeThickness="1"
-                          X1="0"
-                          X2="16"
-                          Y1="3"
-                          Y2="3" />
-
-                    <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
-                          StrokeThickness="1"
-                          X1="0"
-                          X2="16"
-                          Y1="3"
-                          Y2="3" />
-
-                    <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
-                          StrokeThickness="1"
-                          X1="0"
-                          X2="16"
-                          Y1="3"
-                          Y2="3" />
-                </StackPanel>
-            </ToggleButton>
-
-            <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.BulletList}"
-                          Command="EditingCommands.ToggleBullets"
-                          Focusable="False"
-                          Grid.Column="5"
-                          Grid.Row="2"
-                          Style="{StaticResource ToolbarToggleButton}"
-                          ToolTip="{x:Static properties:Strings.BulletList}">
-                <StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <Ellipse Fill="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
-                                 Height="4"
-                                 HorizontalAlignment="Left"
-                                 Width="4" />
+                        <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
+                              StrokeThickness="1"
+                              X1="4"
+                              X2="12"
+                              Y1="3"
+                              Y2="3" />
 
                         <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
                               StrokeThickness="1"
                               X1="2"
-                              X2="16"
-                              Y1="1.5"
-                              Y2="1.5" />
-                    </StackPanel>
-
-                    <StackPanel Orientation="Horizontal">
-                        <Ellipse Fill="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
-                                 Height="4"
-                                 HorizontalAlignment="Left"
-                                 Width="4" />
+                              X2="14"
+                              Y1="3"
+                              Y2="3" />
 
                         <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
                               StrokeThickness="1"
-                              X1="2"
-                              X2="16"
-                              Y1="1.5"
-                              Y2="1.5" />
+                              X1="4"
+                              X2="12"
+                              Y1="3"
+                              Y2="3" />
                     </StackPanel>
+                </ToggleButton>
 
-                    <StackPanel Orientation="Horizontal">
-                        <Ellipse Fill="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
-                                 Height="4"
-                                 HorizontalAlignment="Left"
-                                 Width="4" />
+                <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.Label_AlignRight}"
+                              Command="EditingCommands.AlignRight"
+                              Grid.Column="3"
+                              Grid.Row="2"
+                              Style="{StaticResource ToolbarToggleButton}"
+                              ToolTip="{x:Static properties:Strings.Label_AlignRight}">
+                    <StackPanel>
+                        <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
+                              StrokeThickness="1"
+                              X1="0"
+                              X2="16"
+                              Y1="3"
+                              Y2="3" />
 
                         <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
                               StrokeThickness="1"
-                              X1="2"
+                              X1="8"
                               X2="16"
-                              Y1="1.5"
-                              Y2="1.5" />
-                    </StackPanel>
-                </StackPanel>
-            </ToggleButton>
-
-            <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.NumberedList}"
-                          Command="EditingCommands.ToggleNumbering"
-                          Focusable="False"
-                          Grid.Row="2"
-                          Grid.Column="6"
-                          Style="{StaticResource ToolbarToggleButton}"
-                          ToolTip="{x:Static properties:Strings.NumberedList}">
-                <StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock FontSize="4"
-                                   FontWeight="Bold"
-                                   Text="1" />
+                              Y1="3"
+                              Y2="3" />
 
                         <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
                               StrokeThickness="1"
-                              X1="2"
+                              X1="4"
                               X2="16"
-                              Y1="2"
-                              Y2="2" />
-                    </StackPanel>
-
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock FontSize="4"
-                                   FontWeight="Bold"
-                                   Text="2" />
+                              Y1="3"
+                              Y2="3" />
 
                         <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
                               StrokeThickness="1"
-                              X1="2"
+                              X1="8"
                               X2="16"
-                              Y1="2"
-                              Y2="2" />
+                              Y1="3"
+                              Y2="3" />
                     </StackPanel>
+                </ToggleButton>
 
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock FontSize="4"
-                                   FontWeight="Bold"
-                                   Text="3" />
+                <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.Word_Justify}"
+                              Command="EditingCommands.AlignJustify"
+                              Grid.Column="4"
+                              Grid.Row="2"
+                              Style="{StaticResource ToolbarToggleButton}"
+                              ToolTip="{x:Static properties:Strings.Word_Justify}">
+                    <StackPanel>
+                        <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
+                              StrokeThickness="1"
+                              X1="0"
+                              X2="16"
+                              Y1="3"
+                              Y2="3" />
 
                         <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
                               StrokeThickness="1"
-                              X1="2"
+                              X1="0"
                               X2="16"
-                              Y1="2"
-                              Y2="2" />
+                              Y1="3"
+                              Y2="3" />
+
+                        <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
+                              StrokeThickness="1"
+                              X1="0"
+                              X2="16"
+                              Y1="3"
+                              Y2="3" />
+
+                        <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
+                              StrokeThickness="1"
+                              X1="0"
+                              X2="16"
+                              Y1="3"
+                              Y2="3" />
                     </StackPanel>
-                </StackPanel>
-            </ToggleButton>
+                </ToggleButton>
 
-            <Button AutomationProperties.Name="{x:Static properties:Strings.Word_Undo}"
-                    Command="{Binding InsertImageCommand}"
-                    Grid.Row="2"
-                    Grid.Column="7"
-                    Style="{StaticResource ToolbarButton}"
-                    ToolTip="{x:Static properties:Strings.InsertImage}">
-                <Viewbox Height="16"
-                         Stretch="Uniform"
-                         Width="Auto">
-                    <Canvas Height="18"
-                            Width="24">
-                        <Path Data="M1 2 L 1 16 L 23 16 L 23 2 Z"
-                              Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Background}"
-                              Stroke="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                              StrokeThickness="1.25" />
+                <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.BulletList}"
+                              Command="EditingCommands.ToggleBullets"
+                              Grid.Column="5"
+                              Grid.Row="2"
+                              Style="{StaticResource ToolbarToggleButton}"
+                              ToolTip="{x:Static properties:Strings.BulletList}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Fill="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
+                                     Height="4"
+                                     HorizontalAlignment="Left"
+                                     Width="4" />
 
-                        <Path Data="M 5.35 15.42 Q 5 16 5.5 16 L 13.5 16 Q 14 16 13.82 15.42 L 11.23 11.29 Q 11 11 10.5 11 L 8.5 11 Q 8 11 7.77 11.29 Z"
-                              Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                              StrokeThickness="0.5" />
+                            <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
+                                  StrokeThickness="1"
+                                  X1="2"
+                                  X2="16"
+                                  Y1="1.5"
+                                  Y2="1.5" />
+                        </StackPanel>
 
-                        <Path Data="M 12.85 15.42 Q 12.5 16 13 16 L 18 16 Q 18.5 16 18.32 15.42 L 16.71 7.29 Q 16.5 7 16 7 L 15 7 Q 14.5 7 14.29 7.29 Z"
-                              Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                              StrokeThickness="0.5" />
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Fill="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
+                                     Height="4"
+                                     HorizontalAlignment="Left"
+                                     Width="4" />
 
-                        <Ellipse Canvas.Left="4"
-                                 Canvas.Top="5"
-                                 Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                                 Height="4"
-                                 Width="4" />
-                    </Canvas>
-                </Viewbox>
-            </Button>
-        </Grid>
+                            <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
+                                  StrokeThickness="1"
+                                  X1="2"
+                                  X2="16"
+                                  Y1="1.5"
+                                  Y2="1.5" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Fill="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
+                                     Height="4"
+                                     HorizontalAlignment="Left"
+                                     Width="4" />
+
+                            <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
+                                  StrokeThickness="1"
+                                  X1="2"
+                                  X2="16"
+                                  Y1="1.5"
+                                  Y2="1.5" />
+                        </StackPanel>
+                    </StackPanel>
+                </ToggleButton>
+
+                <ToggleButton AutomationProperties.Name="{x:Static properties:Strings.NumberedList}"
+                              Command="EditingCommands.ToggleNumbering"
+                              Grid.Row="2"
+                              Grid.Column="6"
+                              Style="{StaticResource ToolbarToggleButton}"
+                              ToolTip="{x:Static properties:Strings.NumberedList}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontSize="4"
+                                       FontWeight="Bold"
+                                       Text="1" />
+
+                            <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
+                                  StrokeThickness="1"
+                                  X1="2"
+                                  X2="16"
+                                  Y1="2"
+                                  Y2="2" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontSize="4"
+                                       FontWeight="Bold"
+                                       Text="2" />
+
+                            <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
+                                  StrokeThickness="1"
+                                  X1="2"
+                                  X2="16"
+                                  Y1="2"
+                                  Y2="2" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontSize="4"
+                                       FontWeight="Bold"
+                                       Text="3" />
+
+                            <Line Stroke="{Binding RelativeSource={RelativeSource AncestorType=ToggleButton}, Path=Foreground}"
+                                  StrokeThickness="1"
+                                  X1="2"
+                                  X2="16"
+                                  Y1="2"
+                                  Y2="2" />
+                        </StackPanel>
+                    </StackPanel>
+                </ToggleButton>
+
+                <Button AutomationProperties.Name="{x:Static properties:Strings.InsertImage}"
+                        Command="{Binding InsertImageCommand}"
+                        Grid.Row="2"
+                        Grid.Column="7"
+                        Style="{StaticResource ToolbarButton}"
+                        ToolTip="{x:Static properties:Strings.InsertImage}">
+                    <Viewbox Height="16"
+                             Stretch="Uniform"
+                             Width="Auto">
+                        <Canvas Height="18"
+                                Width="24">
+                            <Path Data="M1 2 L 1 16 L 23 16 L 23 2 Z"
+                                  Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Background}"
+                                  Stroke="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                                  StrokeThickness="1.25" />
+
+                            <Path Data="M 5.35 15.42 Q 5 16 5.5 16 L 13.5 16 Q 14 16 13.82 15.42 L 11.23 11.29 Q 11 11 10.5 11 L 8.5 11 Q 8 11 7.77 11.29 Z"
+                                  Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                                  StrokeThickness="0.5" />
+
+                            <Path Data="M 12.85 15.42 Q 12.5 16 13 16 L 18 16 Q 18.5 16 18.32 15.42 L 16.71 7.29 Q 16.5 7 16 7 L 15 7 Q 14.5 7 14.29 7.29 Z"
+                                  Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                                  StrokeThickness="0.5" />
+
+                            <Ellipse Canvas.Left="4"
+                                     Canvas.Top="5"
+                                     Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                                     Height="4"
+                                     Width="4" />
+                        </Canvas>
+                    </Viewbox>
+                </Button>
+            </Grid>
+        </ToolBar>
 
         <local:ColorPicker x:Name="TextColorPicker" />
 
@@ -534,6 +526,7 @@
                Focusable="True"
                Height="75"
                IsOpen="False"
+               KeyDown="ISPText_KeyDown"
                Opened="SearchPopup_Opened"
                StaysOpen="True"
                Width="400"
@@ -557,8 +550,7 @@
 
                     <TextBox Grid.ColumnSpan="3"
                              Height="25"
-                             KeyDown="ISPText_KeyDown"
-                             Text="{Binding SearchText}"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                              Width="200"
                              x:Name="ISPText" />
 
@@ -595,6 +587,7 @@
                      utils:RichTextBoxUtils.Document="{Binding Document, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                      Focusable="{Binding IsLive}"
                      Grid.Row="2"
+                     utils:RichTextBoxUtils.InsertionColor="{Binding InsertionColor, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                      IsDocumentEnabled="True"
                      IsInactiveSelectionHighlightEnabled="True"
                      utils:RichTextBoxUtils.ObserveCaret="True"

@@ -54,7 +54,7 @@
                 <TextBox Grid.Column="1"
                          IsReadOnly="True"
                          Margin="5,5,5,5"
-                         Text="{Binding ImportTarget, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                         Text="{Binding ImportTarget, UpdateSourceTrigger=PropertyChanged}" />
             </Grid>
 
             <Grid Margin="0,25,0,0">

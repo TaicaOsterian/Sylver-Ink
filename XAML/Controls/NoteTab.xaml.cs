@@ -1,4 +1,5 @@
-﻿using static SylverInk.Interop.ClipboardUtils;
+﻿using System.Windows.Threading;
+using static SylverInk.Interop.ClipboardUtils;
 
 namespace SylverInk.XAML.Controls;
 
@@ -12,9 +13,11 @@ public sealed partial class NoteTab : UserControl
     internal NoteTab()
     {
         DataContext = new NoteTabViewModel();
-        ViewModel.RequestRefresh += RefreshRequested;
         ViewModel.RequestCloseSearchPopup += (_, _) => InternalSearchPopup.IsOpen = false;
+        ViewModel.RequestRefresh += RefreshRequested;
+        ViewModel.RequestUpdateInsertionColor += (_, _) => UpdateTextColorButton();
         InitializeComponent();
+        CommandManager.AddExecutedHandler(NoteToolbar, OnToolbarCommandExecuted);
     }
 
     private void CanRedo(object sender, CanExecuteRoutedEventArgs e)
@@ -61,11 +64,12 @@ public sealed partial class NoteTab : UserControl
     private void NoteBox_TextChanged(object sender, TextChangedEventArgs e)
     {
         ViewModel.TextChanged();
-        UpdateTextColorButton();
 
         var caret = GetDocumentCaret(NoteBox.Document);
         if (caret != 0)
             SetDocumentCaret(NoteBox, caret); // Raise the event and let it fully go through once the document's parent reference is set.
+
+        UpdateTextColorButton();
     }
 
     private void NoteTab_Loaded(object sender, RoutedEventArgs e)
@@ -91,6 +95,13 @@ public sealed partial class NoteTab : UserControl
 
         if (e.Key == Key.Escape)
         {
+            if (NoteToolbar.IsKeyboardFocusWithin)
+            {
+                NoteBox.Focus();
+                e.Handled = true;
+                return;
+            }
+
             ViewModel.ReturnCommand.Execute(null);
             e.Handled = true;
             return;
@@ -136,6 +147,7 @@ public sealed partial class NoteTab : UserControl
                 break;
             case Key.S:
                 ViewModel.SaveRecord();
+                ViewModel.CanSave = ViewModel.Edited;
                 e.Handled = true;
                 break;
             case Key.U when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
@@ -151,6 +163,28 @@ public sealed partial class NoteTab : UserControl
                 e.Handled = true;
                 break;
         }
+    }
+
+    private void NoteToolbar_MouseLeftButtonUp(object sender, MouseButtonEventArgs e) => NoteBox.Focus();
+
+    private void NoteToolbar_PreviewKeyUp(object sender, KeyEventArgs e)
+    {
+        if (e.Key is Key.Enter or Key.Space)
+            NoteBox.Focus();
+    }
+
+    private void OnToolbarCommandExecuted(object? sender, ExecutedRoutedEventArgs e)
+    {
+        if (InternalSearchPopup.IsOpen
+            || TextColorPicker.ViewModel.IsColorGridOpen
+            || TextColorPicker.ViewModel.IsCustomSelectionOpen)
+            return;
+
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (!InternalSearchPopup.IsKeyboardFocusWithin)
+                NoteBox.Focus();
+        }, DispatcherPriority.Input);
     }
 
     private void Redo(object sender, ExecutedRoutedEventArgs e)
@@ -193,7 +227,7 @@ public sealed partial class NoteTab : UserControl
 
     private void UpdateTextColorButton()
     {
-        var brush = NoteBox.Selection.End.Parent.GetValue(TextElement.ForegroundProperty) as Brush;
+        var brush = NoteBox.Selection.IsEmpty ? ViewModel.InsertionColor : NoteBox.Selection.End.Parent.GetValue(TextElement.ForegroundProperty) as Brush;
         TextColorButton.Background = brush ?? CommonUtils.Settings.ListForeground;
     }
 }

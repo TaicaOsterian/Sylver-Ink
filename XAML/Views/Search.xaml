@@ -38,7 +38,7 @@
         <TextBox AutomationProperties.LabeledBy="{Binding ElementName=SearchTextLabel}"
                  Grid.Row="1"
                  Margin="20,0"
-                 Text="{Binding QueryString, Mode=TwoWay}"
+                 Text="{Binding QueryString, UpdateSourceTrigger=PropertyChanged}"
                  x:Name="SearchText" />
 
         <StackPanel Grid.Row="2"

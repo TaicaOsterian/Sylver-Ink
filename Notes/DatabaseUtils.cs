@@ -237,8 +237,11 @@ internal static class DatabaseUtils
 
         var file = db.DBFile;
 
-        foreach (TabItem item in control.Items)
+        for (int i = control.Items.Count - 1; i > -1; i--)
         {
+            if (control.Items[i] is not TabItem item)
+                continue;
+
             if (item.Content is not DatabaseControl dbControl)
                 continue;
 
@@ -251,12 +254,7 @@ internal static class DatabaseUtils
             dbControl.Content = null;
             item.Content = null;
             item.Header = null;
-        }
-
-        if (CurrentDatabase.Equals(db))
-        {
-            control.Items.RemoveAt(control.SelectedIndex);
-            control.SelectedIndex = Math.Max(0, Math.Min(control.Items.Count - 1, control.SelectedIndex));
+            control.Items.RemoveAt(i);
         }
 
         for (int i = OpenQueries.Count - 1; i > -1; i--)

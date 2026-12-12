@@ -41,6 +41,8 @@ internal static class SettingsUtils
                 if (TextTarget is null)
                     break;
 
+                SetInsertionColor(TextTarget, ColorSelection);
+
                 if (TextTarget.Selection.IsEmpty)
                     break;
 

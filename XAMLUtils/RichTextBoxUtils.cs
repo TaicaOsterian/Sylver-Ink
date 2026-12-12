@@ -50,6 +50,13 @@ internal static class RichTextBoxUtils
             typeof(RichTextBoxUtils),
             new PropertyMetadata(0, OnDocumentCaretChanged));
 
+    internal static readonly DependencyProperty InsertionColorProperty =
+        DependencyProperty.RegisterAttached(
+            "InsertionColor",
+            typeof(Brush),
+            typeof(RichTextBoxUtils),
+            new PropertyMetadata(null, OnInsertionColorChanged));
+
     internal static readonly DependencyProperty ObserveCaretProperty =
         DependencyProperty.RegisterAttached(
             "ObserveCaret",
@@ -66,6 +73,8 @@ internal static class RichTextBoxUtils
     internal static FlowDocument GetDocument(DependencyObject source) => (FlowDocument)source.GetValue(DocumentProperty);
 
     internal static int GetDocumentCaret(DependencyObject source) => (int)source.GetValue(DocumentCaretProperty);
+
+    internal static Brush GetInsertionColor(DependencyObject source) => (Brush)source.GetValue(InsertionColorProperty);
 
     internal static bool GetObserveCaret(DependencyObject source) => (bool)source.GetValue(ObserveCaretProperty);
 
@@ -188,7 +197,16 @@ internal static class RichTextBoxUtils
         {
             FlowDocumentUtils.ScrollToPosition(rtb.Document, position);
             SetDocumentCaret(rtb.Document, 0);
+            SetInsertionColor(rtb, (Brush)rtb.Selection.End.Parent.GetValue(TextElement.ForegroundProperty));
         }), DispatcherPriority.Background);
+    }
+
+    private static void OnInsertionColorChanged(DependencyObject source, DependencyPropertyChangedEventArgs e)
+    {
+        if (source is not RichTextBox rtb || e.NewValue is not Brush)
+            return;
+
+        _cachedRTB = rtb;
     }
 
     private static void OnObserveCaretChanged(DependencyObject source, DependencyPropertyChangedEventArgs e)
@@ -201,11 +219,13 @@ internal static class RichTextBoxUtils
         if ((bool)e.NewValue)
         {
             rtb.SelectionChanged += RichTextBox_SelectionChanged;
+            rtb.PreviewTextInput += RichTextBox_PreviewTextInput;
             CommandManager.RequerySuggested += OnRequerySuggested;
         }
         else
         {
             rtb.SelectionChanged -= RichTextBox_SelectionChanged;
+            rtb.PreviewTextInput -= RichTextBox_PreviewTextInput;
             CommandManager.RequerySuggested -= OnRequerySuggested;
         }
     }
@@ -323,6 +343,46 @@ internal static class RichTextBoxUtils
         rtb.Focus();
     }
 
+    private static void RichTextBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
+    {
+        if (sender is not RichTextBox rtb)
+            return;
+
+        if (!rtb.Selection.IsEmpty)
+            return;
+
+        if (GetInsertionColor(rtb) is not Brush brush)
+            return;
+
+        if (string.IsNullOrEmpty(e.Text) || e.Text.IndexOfAny(['\r', '\n']) >= 0)
+            return;
+
+        var previousCaret = rtb.CaretPosition.GetInsertionPosition(LogicalDirection.Backward);
+        if (previousCaret is not null && previousCaret.Parent is Run previousRun && previousRun.Foreground.Equals(brush))
+        {
+            previousRun.Text += e.Text;
+            e.Handled = true;
+            return;
+        }
+
+        var caret = rtb.CaretPosition.GetInsertionPosition(LogicalDirection.Forward);
+        if (caret is null || caret.Paragraph is null)
+            return;
+
+        rtb.BeginChange();
+        try
+        {
+            var run = new Run(e.Text, caret) { Foreground = brush };
+            rtb.CaretPosition = run.ContentEnd;
+        }
+        finally
+        {
+            rtb.EndChange();
+        }
+
+        e.Handled = true;
+    }
+
     private static void RichTextBox_SelectionChanged(object sender, RoutedEventArgs e)
     {
         if (sender is not RichTextBox rtb)
@@ -346,6 +406,8 @@ internal static class RichTextBoxUtils
     internal static void SetDocument(DependencyObject source, FlowDocument value) => source.SetValue(DocumentProperty, value);
 
     internal static void SetDocumentCaret(DependencyObject source, int value) => source.SetValue(DocumentCaretProperty, value);
+
+    internal static void SetInsertionColor(DependencyObject source, Brush? value) => source.SetValue(InsertionColorProperty, value);
 
     internal static void SetObserveCaret(DependencyObject source, bool value) => source.SetValue(ObserveCaretProperty, value);
 }

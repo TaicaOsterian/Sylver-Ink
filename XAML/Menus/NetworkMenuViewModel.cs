@@ -90,7 +90,10 @@ internal sealed class NetworkMenuViewModel : ViewModelBase
     {
         try
         {
-            Clipboard.SetText(CurrentDatabase.Server?.AddressCode);
+            if (CurrentDatabase.Server.AddressCode is null)
+                return;
+
+            Clipboard.SetText(CurrentDatabase.Server.AddressCode);
         }
         catch (Exception e)
         {

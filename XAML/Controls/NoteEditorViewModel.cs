@@ -365,8 +365,6 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         return newText;
     }
 
-    internal void ScrollTo(int position) => FlowDocumentUtils.ScrollToPosition(Document, position);
-
     internal void ScrollTo(string? text) => FlowDocumentUtils.ScrollToText(Document, text);
 
     internal virtual void TextChanged()

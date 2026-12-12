@@ -44,11 +44,12 @@
         </Grid.RowDefinitions>
 
         <RichTextBox utils:RichTextBoxUtils.AcceptFileDrop="True"
-                     AutomationProperties.Name="{x:Static properties:Strings.Word_Note}"
+                     AutomationProperties.HelpText="{Binding LastChange}"
+                     AutomationProperties.Name="{x:Static properties:Strings.Label_EditingSurface}"
                      utils:RichTextBoxUtils.BoundCaret="{Binding CaretPosition, Mode=TwoWay}"
                      Grid.ColumnSpan="2"
                      DataObject.Pasting="RichTextBox_Pasting"
-                     utils:RichTextBoxUtils.Document="{Binding Document, Mode=TwoWay}"
+                     utils:RichTextBoxUtils.Document="{Binding Document, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                      Height="Auto"
                      IsDocumentEnabled="True"
                      IsEnabled="{Binding IsEnabled}"

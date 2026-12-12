@@ -1,6 +1,6 @@
 ﻿namespace SylverInk.XAML.Controls;
 
-internal sealed class ColorPickerViewModel() : ViewModelBase
+internal sealed class ColorPickerViewModel : ViewModelBase
 {
     private Brush _customColor = Brushes.Transparent;
     private string _customColorCode = "00000000";
@@ -46,5 +46,14 @@ internal sealed class ColorPickerViewModel() : ViewModelBase
             _isCustomSelectionOpen = value;
             OnPropertyChanged();
         }
+    }
+
+    public ICommand SaveCommand { get; }
+
+    public EventHandler? RequestSave;
+
+    internal ColorPickerViewModel()
+    {
+        SaveCommand = new RelayCommand(_ => RequestSave?.Invoke(null, EventArgs.Empty));
     }
 }

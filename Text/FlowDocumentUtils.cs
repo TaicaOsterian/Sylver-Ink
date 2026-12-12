@@ -10,6 +10,53 @@ internal static class FlowDocumentUtils
 {
     private const int PreviewLength = 250;
 
+    /// <summary>
+    /// Moves a <seealso cref="TextPointer"/> a certain number of plaintext characters (as opposed to symbols) in a given direction.
+    /// </summary>
+    private static TextPointer? AdvancePointer(TextPointer start, int charCount, LogicalDirection direction)
+    {
+        TextPointer? current = start;
+        int remaining = charCount;
+        int sign = direction == LogicalDirection.Forward ? 1 : -1;
+
+        while (current is not null && remaining > 0)
+        {
+            TextPointerContext context = current.GetPointerContext(direction);
+
+            switch (context)
+            {
+                case TextPointerContext.Text:
+                    string runText = current.GetTextInRun(direction);
+                    if (runText.Length >= remaining)
+                        return current.GetPositionAtOffset(remaining * sign);
+
+                    remaining -= runText.Length;
+                    current = current.GetNextContextPosition(direction);
+                    break;
+                case TextPointerContext.ElementEnd when direction == LogicalDirection.Forward:
+                    if (current.GetAdjacentElement(LogicalDirection.Forward) is TableCell)
+                        remaining -= 1;
+
+                    current = current.GetNextContextPosition(direction);
+                    break;
+                case TextPointerContext.ElementStart when direction == LogicalDirection.Backward:
+                    if (current.GetAdjacentElement(LogicalDirection.Backward) is TableCell)
+                        remaining -= 1;
+
+                    current = current.GetNextContextPosition(direction);
+                    break;
+                default:
+                    current = current.GetNextContextPosition(direction);
+                    break;
+            }
+        }
+
+        return current;
+    }
+
+    /// <summary>
+    /// Produces a plaintext translation of a <seealso cref="FlowDocument"/> truncated to a certain number of characters.
+    /// </summary>
     internal static string FlowDocumentPreview(FlowDocument? document)
     {
         if (document is null)
@@ -24,6 +71,9 @@ internal static class FlowDocumentUtils
         return content.ToString().Trim();
     }
 
+    /// <summary>
+    /// Advance a <seealso cref="RichTextBox"/>'s caret to a certain symbol position within its <seealso cref="FlowDocument"/>.
+    /// </summary>
     internal static void ScrollToPosition(FlowDocument? document, int offset = 0, LogicalDirection direction = LogicalDirection.Forward)
     {
         if (document is null)
@@ -50,30 +100,27 @@ internal static class FlowDocumentUtils
         box.CaretPosition = pointer;
     }
 
+    /// <summary>
+    /// Advance a <seealso cref="RichTextBox"/>'s caret to a certain position demarcated by a search string within its <seealso cref="FlowDocument"/>.
+    /// </summary>
     internal static int ScrollToText(FlowDocument? document, string? text, LogicalDirection direction = LogicalDirection.Forward)
     {
-        if (document is null)
+        if (document is null || string.IsNullOrEmpty(text) || document.Parent is not RichTextBox box)
             return 0;
 
-        if (text is null)
-            return 0;
+        var escaped = Regex.Escape(text);
+        var fullRange = new TextRange(document.ContentStart, document.ContentEnd);
+        var rangeText = fullRange.Text.ReplaceLineEndings(string.Empty);
+        int findCount = Regex.Count(rangeText, escaped, RegexOptions.IgnoreCase);
 
-        if (document.Parent is not RichTextBox box)
+        if (findCount == 0)
             return 0;
-
-        int findCount = Regex.Count(new TextRange(document.ContentStart, document.ContentEnd).Text, Regex.Escape(text));
 
         box.CaretPosition ??= document.ContentStart;
 
-        int index = 0;
-        string plaintext = (direction == LogicalDirection.Forward
-            ? new TextRange(box.CaretPosition, document.ContentEnd)
-            : new TextRange(document.ContentStart, box.CaretPosition))
-            .Text.ReplaceLineEndings(string.Empty);
-
-        TextPointer pointer = direction == LogicalDirection.Forward
-            ? box.CaretPosition
-            : document.ContentStart;
+        TextPointer sliceStart = direction == LogicalDirection.Forward ? box.CaretPosition : document.ContentStart;
+        TextPointer sliceEnd = direction == LogicalDirection.Forward ? document.ContentEnd : box.CaretPosition;
+        string plaintext = new TextRange(sliceStart, sliceEnd).Text.ReplaceLineEndings(string.Empty);
 
         if (direction == LogicalDirection.Backward && plaintext.EndsWith(text, StringComparison.InvariantCultureIgnoreCase))
             plaintext = plaintext[..^text.Length];
@@ -83,42 +130,36 @@ internal static class FlowDocumentUtils
             : plaintext.LastIndexOf(text, StringComparison.InvariantCultureIgnoreCase);
 
         if (offset == -1)
+        {
+            sliceStart = document.ContentStart;
+            plaintext = rangeText;
+
+            offset = direction == LogicalDirection.Forward
+                ? plaintext.IndexOf(text, StringComparison.InvariantCultureIgnoreCase)
+                : plaintext.LastIndexOf(text, StringComparison.InvariantCultureIgnoreCase);
+
+            if (offset == -1)
+                return findCount;
+        }
+
+        TextPointer? matchStart = AdvancePointer(sliceStart, offset, LogicalDirection.Forward);
+        if (matchStart is null)
             return findCount;
 
-        offset += text.Length;
+        TextPointer? matchEnd = AdvancePointer(matchStart, text.Length, LogicalDirection.Forward);
+        if (matchEnd is null)
+            return findCount;
 
-        while (index < offset)
-        {
-            if (pointer is null)
-                return findCount;
-
-            var next = pointer.GetTextInRun(LogicalDirection.Forward);
-            if (index + next.Length > offset)
-            {
-                pointer = pointer.GetPositionAtOffset(offset - index);
-                break;
-            }
-
-            index += next.Length;
-            pointer = pointer.GetNextContextPosition(LogicalDirection.Forward);
-        }
-
-        box.CaretPosition = pointer;
-
-        pointer = box.CaretPosition;
-        for (int i = 0; i < text.Length; i++)
-        {
-            pointer = pointer.GetNextInsertionPosition(LogicalDirection.Backward);
-            if (pointer is null)
-                return findCount;
-        }
-
-        box.Selection.Select(pointer, box.CaretPosition);
+        box.CaretPosition = matchEnd;
+        box.Selection.Select(matchStart, matchEnd);
         box.Focus();
 
         return findCount;
     }
 
+    /// <summary>
+    /// Moves a <seealso cref="TextPointer"/> to the next context position, while appending plaintext elements (if any exist) to an existing <seealso cref="StringBuilder"/>.
+    /// </summary>
     internal static TextPointer? TranslatePointer(TextPointer textPointer, ref StringBuilder content)
     {
         switch (textPointer.GetPointerContext(LogicalDirection.Forward))

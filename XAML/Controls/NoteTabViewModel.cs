@@ -7,6 +7,7 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
 {
     private bool _canSave;
     private FlowDocument? _historicalDocument;
+    private Brush? _insertionColor;
     private bool _isLive = true;
     private int _revisionIndex;
     private string _saveLabel = Strings.Word_Save!;
@@ -36,6 +37,18 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
             OnPropertyChanged();
         }
     }
+
+    public Brush? InsertionColor
+    {
+        get => _insertionColor;
+        set
+        {
+            _insertionColor = value;
+            OnPropertyChanged();
+            RequestUpdateInsertionColor?.Invoke(null, EventArgs.Empty);
+        }
+    }
+
     public bool IsLive
     {
         get => _isLive;
@@ -45,6 +58,7 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
             OnPropertyChanged();
         }
     }
+
     public int RevisionIndex
     {
         get => _revisionIndex;
@@ -54,6 +68,7 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
             OnPropertyChanged();
         }
     }
+
     public string SaveLabel
     {
         get => _saveLabel;
@@ -63,6 +78,7 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
             OnPropertyChanged();
         }
     }
+
     public string SearchCount
     {
         get => _searchCount;
@@ -72,6 +88,7 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
             OnPropertyChanged();
         }
     }
+
     public string SearchText
     {
         get => _searchText;
@@ -92,8 +109,9 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
     public ICommand ReturnCommand { get; }
     public ICommand SaveCommand { get; }
 
-    internal event EventHandler<DocumentRefreshEventArgs>? RequestRefresh;
     internal event EventHandler? RequestCloseSearchPopup;
+    internal event EventHandler<DocumentRefreshEventArgs>? RequestRefresh;
+    internal event EventHandler? RequestUpdateInsertionColor;
 
     internal NoteTabViewModel() : base()
     {

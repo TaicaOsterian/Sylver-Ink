@@ -17,6 +17,7 @@ public sealed partial class ColorPicker : UserControl
     public ColorPicker()
     {
         DataContext = new ColorPickerViewModel();
+        ViewModel.RequestSave += Save;
         InitializeComponent();
     }
 
@@ -171,7 +172,7 @@ public sealed partial class ColorPicker : UserControl
             option.Click += (sender, _) =>
             {
                 var button = (Button)sender;
-                LastColorSelection = TextTarget?.Selection.IsEmpty is true ? null : ((Rectangle)button.Content).Fill;
+                LastColorSelection = ((Rectangle)button.Content).Fill;
                 ColorChanged(ColorTag, LastColorSelection, TextTarget);
             };
 
@@ -227,23 +228,23 @@ public sealed partial class ColorPicker : UserControl
         Button customOption = new()
         {
             Content = rainbowRect,
-            Height = 20,
-            Margin = new(2.5),
+            Height = 28,
+            Margin = new(0),
             MinHeight = 0,
             MinWidth = 0,
-            Padding = new Thickness(0),
-            Width = 20
+            Padding = new Thickness(4),
+            Width = 28
         };
 
         Button clearOption = new()
         {
             Content = clearRect,
-            Height = 20,
-            Margin = new(2.5),
+            Height = 28,
+            Margin = new(0),
             MinHeight = 0,
             MinWidth = 0,
-            Padding = new Thickness(0),
-            Width = 20
+            Padding = new Thickness(4),
+            Width = 28
         };
 
         customOption.Click += (_, _) =>
