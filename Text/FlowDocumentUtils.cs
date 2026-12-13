@@ -150,9 +150,18 @@ internal static class FlowDocumentUtils
         if (matchEnd is null)
             return findCount;
 
-        char[] textBuffer = new char[1];
-        while (matchStart.GetTextInRun(LogicalDirection.Forward, textBuffer, 0, 1) == 1 && !char.IsAscii(textBuffer[0]))
-            matchStart = matchStart.GetPositionAtOffset(1, LogicalDirection.Forward);
+        while (matchStart.CompareTo(matchEnd) < 0)
+        {
+            string match = new TextRange(matchStart, matchEnd).Text;
+            if (match.Length == 0 || (match[0] != '\r' && match[0] != '\n'))
+                break;
+
+            TextPointer? next = matchStart.GetNextInsertionPosition(LogicalDirection.Forward);
+            if (next is null || next.CompareTo(matchEnd) >= 0)
+                break;
+
+            matchStart = next;
+        }
 
         box.CaretPosition = matchEnd;
         box.Selection.Select(matchStart, matchEnd);
