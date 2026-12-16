@@ -13,7 +13,7 @@ public sealed partial class NoteTab : UserControl
     internal NoteTab()
     {
         DataContext = new NoteTabViewModel();
-        ViewModel.RequestCloseSearchPopup += (_, _) => InternalSearchPopup.IsOpen = false;
+        ViewModel.RequestCloseSearchPopup += (_, _) => ViewModel.SearchOpen = false;
         ViewModel.RequestRefresh += RefreshRequested;
         ViewModel.RequestUpdateInsertionColor += (_, _) => UpdateTextColorButton();
         InitializeComponent();
@@ -33,31 +33,6 @@ public sealed partial class NoteTab : UserControl
     }
 
     private void DetectImageDoubleClick(object sender, RoutedEventArgs e) => ImageContainer.DetectImageDoubleClick(sender, e);
-
-    private void ISPText_KeyDown(object sender, KeyEventArgs e)
-    {
-        switch (e.Key)
-        {
-            case Key.Enter:
-                if ((Keyboard.Modifiers & ModifierKeys.Control) != 0
-                    || (Keyboard.Modifiers & ModifierKeys.Shift) != 0) // Reverse search direction on either Ctrl+Enter or Shift+Enter
-                {
-                    ViewModel.FindPreviousCommand.Execute(null);
-                    ISPText.Focus();
-                    e.Handled = true;
-                    break;
-                }
-
-                ViewModel.FindNextCommand.Execute(null);
-                ISPText.Focus();
-                e.Handled = true;
-                break;
-            case Key.Escape:
-                InternalSearchPopup.IsOpen = false;
-                e.Handled = true;
-                break;
-        }
-    }
 
     private void NoteBox_SelectionChanged(object sender, RoutedEventArgs e) => UpdateTextColorButton();
 
@@ -87,7 +62,7 @@ public sealed partial class NoteTab : UserControl
 
         if (TextColorPicker.ViewModel.IsColorGridOpen
             || TextColorPicker.ViewModel.IsCustomSelectionOpen
-            || InternalSearchPopup.IsKeyboardFocusWithin)
+            || ViewModel.SearchOpen)
             return;
 
         if (e.Key == Key.Escape)
@@ -126,8 +101,7 @@ public sealed partial class NoteTab : UserControl
                 e.Handled = true;
                 break;
             case Key.F:
-                InternalSearchPopup.IsOpen = true;
-                ISPText.Focus();
+                ViewModel.SearchOpen = true;
                 e.Handled = true;
                 break;
             case Key.I when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
@@ -183,14 +157,14 @@ public sealed partial class NoteTab : UserControl
 
     private void OnToolbarCommandExecuted(object? sender, ExecutedRoutedEventArgs e)
     {
-        if (InternalSearchPopup.IsOpen
+        if (ViewModel.SearchOpen
             || TextColorPicker.ViewModel.IsColorGridOpen
             || TextColorPicker.ViewModel.IsCustomSelectionOpen)
             return;
 
         Dispatcher.BeginInvoke(() =>
         {
-            if (!InternalSearchPopup.IsKeyboardFocusWithin)
+            if (!ViewModel.SearchOpen)
                 NoteBox.Focus();
         }, DispatcherPriority.Input);
     }
@@ -206,17 +180,6 @@ public sealed partial class NoteTab : UserControl
     internal void RequestUnlock(NoteRecord record) => ViewModel.RequestUnlock(record);
 
     private void RichTextBox_Pasting(object? sender, DataObjectPastingEventArgs e) => HandlePaste(sender, e);
-
-    private void SearchPopup_Closed(object sender, EventArgs e)
-    {
-        NoteBox.Focus();
-    }
-
-    private void SearchPopup_Opened(object? sender, EventArgs e)
-    {
-        ISPText.Focus();
-        ISPText.SelectAll();
-    }
 
     private void SelectColor(object? sender, RoutedEventArgs e)
     {

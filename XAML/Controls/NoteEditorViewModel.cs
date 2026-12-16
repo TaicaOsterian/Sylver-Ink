@@ -22,6 +22,7 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
     private string _originalText = string.Empty;
     private NoteRecord _record;
     private string _searchCount = string.Empty;
+    private bool _searchOpen;
     private string _searchText = string.Empty;
 
     public bool Autosaving
@@ -161,6 +162,16 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         set
         {
             _searchCount = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool SearchOpen
+    {
+        get => _searchOpen;
+        set
+        {
+            _searchOpen = value;
             OnPropertyChanged();
         }
     }

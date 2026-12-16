@@ -52,63 +52,7 @@
         </Grid.RowDefinitions>
 
         <controls:ColorPicker x:Name="TextColorPicker" />
-
-        <Popup Closed="SearchPopup_Closed"
-               Focusable="True"
-               Height="75"
-               IsOpen="False"
-               KeyDown="ISPText_KeyDown"
-               Opened="SearchPopup_Opened"
-               StaysOpen="True"
-               Width="400"
-               x:Name="InternalSearchPopup">
-            <Border BorderBrush="{Binding AppSettings.MenuForeground}"
-                    BorderThickness="1">
-                <Grid Background="{Binding AppSettings.MenuBackground}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-
-                    <Label Content="{x:Static properties:Strings.Word_Search}" />
-
-                    <TextBox Grid.ColumnSpan="3"
-                             Height="25"
-                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                             Width="200"
-                             x:Name="ISPText" />
-
-                    <TextBlock AutomationProperties.LiveSetting="Assertive"
-                               Foreground="{Binding AppSettings.MenuForeground}"
-                               FontStyle="Italic"
-                               Grid.Column="3"
-                               Grid.ColumnSpan="2"
-                               Text="{Binding SearchCount}" />
-
-                    <Button Command="{Binding FindPreviousCommand}"
-                            Content="{x:Static properties:Strings.Label_Previous}"
-                            Grid.Column="1"
-                            Grid.Row="1" />
-
-                    <Button Command="{Binding FindNextCommand}"
-                            Content="{x:Static properties:Strings.Label_Next}"
-                            Grid.Column="2"
-                            Grid.Row="1" />
-
-                    <Button Command="{Binding CloseSearchPopupCommand}"
-                            Content="{x:Static properties:Strings.Word_Close}"
-                            Grid.Column="3"
-                            Grid.Row="1" />
-                </Grid>
-            </Border>
-        </Popup>
+        <controls:SearchPopup x:Name="InternalSearchPopup" />
 
         <RichTextBox utils:RichTextBoxUtils.AcceptFileDrop="True"
                      AutomationProperties.HelpText="{Binding LastChange}"
