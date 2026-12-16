@@ -20,7 +20,8 @@
         Width="325">
     <Window.InputBindings>
         <KeyBinding Key="F1"
-                    Command="{Binding AppSettings.HelpCommand}" />
+                    Command="{Binding AppSettings.HelpCommand}"
+                    CommandParameter="#Windows.Import" />
     </Window.InputBindings>
 
     <Grid>

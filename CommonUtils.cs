@@ -1,5 +1,7 @@
 ﻿using Microsoft.Win32;
 using SylverInk.XAML;
+using System.Globalization;
+using System.Reflection;
 using System.Threading;
 
 namespace SylverInk;
@@ -50,7 +52,7 @@ internal static partial class CommonUtils
 
     internal static bool AbortRun { get; set; }
     internal static string DateFormat { get; } = "yyyy-MM-dd HH:mm:ss";
-    internal static StickyNote? FocusedQuery { get; set; }
+    internal static Popout? FocusedQuery { get; set; }
     internal static bool InitComplete { get; set; }
     internal static List<ImageView> OpenImages { get; } = [];
     internal static List<StickyNote> OpenQueries { get; } = [];
@@ -111,6 +113,21 @@ internal static partial class CommonUtils
     /// </summary>
     /// <param name="callback">The function to be executed on the main thread</param>
     internal static TResult Concurrent<T1, T2, T3, TResult>(Func<T1, T2, T3, TResult> callback, T1 arg1, T2 arg2, T3 arg3) => (TResult)Application.Current.Dispatcher.Invoke(callback, arg1, arg2, arg3);
+
+    internal static Stream? GetHelpStream(string tag) => Assembly.GetExecutingAssembly().GetManifestResourceStream(GetHelpUri(tag));
+
+    internal static string GetHelpUri(string tag)
+    {
+        var names = Assembly.GetExecutingAssembly().GetManifestResourceNames();
+
+        if (names.Contains($"SylverInk.Docs._{CultureInfo.CurrentCulture.LCID}.{tag}.md"))
+            return $"SylverInk.Docs._{CultureInfo.CurrentCulture.LCID}.{tag}.md";
+
+        if (names.Contains($"SylverInk.Docs._1033.{tag}.md"))
+            return $"SylverInk.Docs._1033.{tag}.md";
+
+        return string.Empty;
+    }
 
     internal static async void HandleCheckInit()
     {

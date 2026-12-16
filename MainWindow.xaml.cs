@@ -196,6 +196,16 @@ public sealed partial class MainWindow : Window
 
     private void Window_KeyDown(object sender, KeyEventArgs e)
     {
+        switch (e.Key)
+        {
+            case Key.Escape:
+                Close();
+                break;
+        }
+    }
+
+    private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
         if ((Keyboard.Modifiers & ModifierKeys.Shift) == 0)
             return;
 

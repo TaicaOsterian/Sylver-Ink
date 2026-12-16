@@ -86,8 +86,8 @@ internal static class ClipboardUtils
 
     private static ImageContainer? HandleFilePaste(IDataObject e, string format, bool autoConvert) => e.GetData(format, autoConvert) switch
     {
-        BitmapSource bitmap => ImageContainer.FromSource(bitmap),
         MemoryStream stream => ImageContainer.FromStream(stream),
+        BitmapSource bitmap => ImageContainer.FromSource(bitmap),
         byte[] array => ImageContainer.FromBytes(array),
         _ => null,
     };
@@ -133,7 +133,9 @@ internal static class ClipboardUtils
                 ("JFIF", HandleFilePaste, false),
                 ("PNG", HandleFilePaste, false),
                 ("TIFF", HandleFilePaste, false),
-                (DataFormats.Bitmap, HandleFilePaste, true),
+                (DataFormats.Bitmap, HandleFilePaste, false), // Lossless first...
+                (DataFormats.Dib, HandleFilePaste, false),
+                (DataFormats.Bitmap, HandleFilePaste, true), // Then lossy.
                 (DataFormats.Dib, HandleFilePaste, true),
             };
 

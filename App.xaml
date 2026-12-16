@@ -407,6 +407,32 @@
                         Value="Auto" />
             </Style>
 
+            <Style TargetType="{x:Type Hyperlink}"
+                   x:Key="HyperlinkStyle">
+                <Setter Property="Foreground"
+                        Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=AccentForeground}" />
+
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver"
+                             Value="True">
+                        <Setter Property="Foreground"
+                                Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=SelectionForeground}" />
+                    </Trigger>
+
+                    <Trigger Property="IsKeyboardFocusWithin"
+                             Value="True">
+                        <Setter Property="Foreground"
+                                Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=SelectionForeground}" />
+                    </Trigger>
+
+                    <Trigger Property="IsEnabled"
+                             Value="False">
+                        <Setter Property="Foreground"
+                                Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledForeground}" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
             <Style TargetType="{x:Type Label}">
                 <Setter Property="FontFamily"
                         Value="{Binding AppSettings.MainFontFamily}" />

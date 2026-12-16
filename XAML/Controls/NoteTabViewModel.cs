@@ -1,5 +1,4 @@
-﻿using Microsoft.Win32;
-using System.Globalization;
+﻿using System.Globalization;
 
 namespace SylverInk.XAML.Controls;
 
@@ -103,7 +102,6 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
     public ICommand DeleteCommand { get; }
     public ICommand FindNextCommand { get; }
     public ICommand FindPreviousCommand { get; }
-    public ICommand InsertImageCommand { get; }
     public ICommand NavigateNextCommand { get; }
     public ICommand NavigatePreviousCommand { get; }
     public ICommand ReturnCommand { get; }
@@ -119,7 +117,6 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
         DeleteCommand = new RelayCommand(Delete);
         FindNextCommand = new RelayCommand(FindNext);
         FindPreviousCommand = new RelayCommand(FindPrevious);
-        InsertImageCommand = new RelayCommand(InsertImage);
         NavigateNextCommand = new RelayCommand(NavigateNext, CanNavigateNext);
         NavigatePreviousCommand = new RelayCommand(NavigatePrevious, CanNavigatePrevious);
         ReturnCommand = new RelayCommand(Return);
@@ -230,6 +227,31 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
         EventBus.Publish(new NotesChangedEvent(Record.DB));
     }
 
+    internal async void Export(string fileName)
+    {
+        if (Document is null || (!IsLive && HistoricalDocument is null))
+            return;
+
+        try
+        {
+            IsLive = false;
+
+            using var stream = new FileStream(fileName, FileMode.Create, FileAccess.Write, FileShare.None);
+            using var writer = new StreamWriter(stream);
+            await writer.WriteAsync(TextConverter.Save(Document, TextFormat.Markdown));
+        }
+        catch (Exception ex)
+        {
+            EventBus.Publish<NotificationRequestedEvent>(new(string.Format(CultureInfo.CurrentCulture, CompositeCache.CacheMessageFailedToExportNote.Format, fileName)));
+            App.LogException(ex);
+            return;
+        }
+        finally
+        {
+            IsLive = true;
+        }
+    }
+
     private void FindNext(object? param)
     {
         var count = FlowDocumentUtils.ScrollToText(Document, SearchText);
@@ -242,30 +264,6 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
         var count = FlowDocumentUtils.ScrollToText(Document, SearchText, LogicalDirection.Backward);
         var countFormat = count == 0 ? "No" : $"{count:N0}";
         SearchCount = $"{countFormat} matches found.";
-    }
-
-    private void InsertImage(object? param)
-    {
-        var box = (RichTextBox?)Document?.Parent;
-        if (box is null)
-            return;
-
-        var dialog = new OpenFileDialog()
-        {
-            CheckFileExists = true,
-            Filter = Strings.FileFilter_Image,
-            FilterIndex = 5,
-            Multiselect = true,
-            ValidateNames = true,
-        };
-
-        if (!dialog.ShowDialog() is true)
-            return;
-
-        foreach (var file in dialog.FileNames)
-            RichTextBoxUtils.InsertImage(box, ImageContainer.Load(file));
-
-        box.Focus();
     }
 
     private void NavigateNext(object? param)

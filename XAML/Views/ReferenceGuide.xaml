@@ -4,23 +4,26 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:SylverInk"
+        xmlns:mvvm="clr-namespace:SylverInk.Mvvm"
         xmlns:properties="clr-namespace:SylverInk.Localization"
+        xmlns:utils="clr-namespace:SylverInk.XAMLUtils"
         xmlns:vm="clr-namespace:SylverInk.XAML.ViewModels"
         mc:Ignorable="d"
         Background="{Binding AppSettings.MenuBackground}"
         Foreground="{Binding AppSettings.MenuForeground}"
-        Height="500"
+        Height="450"
         KeyDown="Window_KeyDown"
+        Loaded="Window_Loaded"
         MinHeight="250"
         MinWidth="200"
         MouseLeftButtonDown="Drag"
         ResizeMode="CanResize"
         Title="{x:Static properties:Strings.Title_ReferenceGuide}"
-        Width="450">
+        Width="600">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="2*" />
+            <ColumnDefinition Width="3*" />
         </Grid.ColumnDefinitions>
 
         <Grid.RowDefinitions>
@@ -28,18 +31,35 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <TreeView Background="{Binding AppSettings.ListBackground}"
-                  Foreground="{Binding AppSettings.ListForeground}"
-                  Margin="1"
-                  Grid.RowSpan="2"
-                  Width="150">
-            
+        <TreeView Grid.RowSpan="2"
+                  ItemsSource="{Binding HelpItems}"
+                  SelectedItemChanged="HelpTree_SelectedItemChanged"
+                  x:Name="HelpTree">
+            <TreeView.Resources>
+                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}"
+                                 Color="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=SelectionBackground.Color}" />
+
+                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}"
+                                 Color="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=SelectionForeground.Color}" />
+
+                <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}"
+                                 Color="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=MenuBackground.Color}" />
+
+                <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}"
+                                 Color="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=MenuForeground.Color}" />
+            </TreeView.Resources>
         </TreeView>
 
-        <RichTextBox Grid.Column="1"
+        <RichTextBox utils:RichTextBoxUtils.AcceptFileDrop="False"
+                     Focusable="True"
+                     IsInactiveSelectionHighlightEnabled="True"
+                     Grid.Column="1"
                      IsReadOnly="True"
                      IsReadOnlyCaretVisible="True"
-                     Margin="1" />
+                     Margin="1"
+                     utils:RichTextBoxUtils.ObserveCaret="True"
+                     PreviewMouseDoubleClick="DetectImageDoubleClick"
+                     x:Name="HelpBox" />
 
         <Button Command="{Binding CloseCommand}"
                 Content="{x:Static properties:Strings.Word_Close}"

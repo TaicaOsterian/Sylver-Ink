@@ -349,7 +349,7 @@ internal static class RichTextBoxUtils
 
     private static void RichTextBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
     {
-        if (sender is not RichTextBox rtb || !rtb.Selection.IsEmpty)
+        if (sender is not RichTextBox rtb || !rtb.Selection.IsEmpty || rtb.IsReadOnly)
             return;
 
         var brush = GetInsertionColor(rtb);

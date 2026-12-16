@@ -80,22 +80,61 @@ public sealed partial class StickyNote : Popout
 
     private void RichTextBox_Pasting(object? sender, DataObjectPastingEventArgs e) => HandlePaste(sender, e);
 
-    private void StickyNote_IsKeyboardFocusWithinChanged(object? sender, DependencyPropertyChangedEventArgs e)
+    private void StickyNote_PreviewKeyDown(object? sender, KeyEventArgs e)
     {
-        if ((bool)e.NewValue)
-            FocusedQuery = this;
-    }
+        if (NoteBox is null || e.Handled)
+            return;
 
-    private void StickyNote_KeyDown(object? sender, KeyEventArgs e)
-    {
+        if (e.Key == Key.Escape)
+        {
+            RequestClose();
+            e.Handled = true;
+            return;
+        }
+
+        if ((Keyboard.Modifiers & ModifierKeys.Control) == 0)
+            return;
+
         switch (e.Key)
         {
-            case Key.Escape:
-                HandleClose();
+            case Key.E when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                EditingCommands.AlignCenter.Execute(null, NoteBox);
                 e.Handled = true;
                 break;
-            case Key.S when (Keyboard.Modifiers & ModifierKeys.Control) != 0:
+            case Key.I when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                ViewModel.InsertImageCommand.Execute(null);
+                e.Handled = true;
+                break;
+            case Key.J when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                EditingCommands.AlignJustify.Execute(null, NoteBox);
+                e.Handled = true;
+                break;
+            case Key.L when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                EditingCommands.AlignLeft.Execute(null, NoteBox);
+                e.Handled = true;
+                break;
+            case Key.O when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                EditingCommands.ToggleNumbering.Execute(null, NoteBox);
+                e.Handled = true;
+                break;
+            case Key.R when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                EditingCommands.AlignRight.Execute(null, NoteBox);
+                e.Handled = true;
+                break;
+            case Key.S:
                 ViewModel.SaveRecord();
+                e.Handled = true;
+                break;
+            case Key.U when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                EditingCommands.ToggleBullets.Execute(null, NoteBox);
+                e.Handled = true;
+                break;
+            case Key.OemPeriod:
+                EditingCommands.IncreaseFontSize.Execute(null, NoteBox);
+                e.Handled = true;
+                break;
+            case Key.OemComma:
+                EditingCommands.DecreaseFontSize.Execute(null, NoteBox);
                 e.Handled = true;
                 break;
         }

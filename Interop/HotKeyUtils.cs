@@ -1,4 +1,5 @@
-﻿using System.Runtime.InteropServices;
+﻿using SylverInk.XAML;
+using System.Runtime.InteropServices;
 using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
 
@@ -141,13 +142,31 @@ internal static class HotKeyUtils
             return;
         }
 
-        var index = OpenQueries.IndexOf(FocusedQuery);
-        index++; // If FocusedQuery isn't found, IndexOf will always return -1. This is convenient for our purposes.
+        if (FocusedQuery is StickyNote query)
+        {
+            var index = OpenQueries.IndexOf(query);
+            index++; // If FocusedQuery isn't found, IndexOf will always return -1. This is convenient for our purposes.
 
-        if (index >= OpenQueries.Count)
-            index = 0;
+            if (index >= OpenQueries.Count)
+                index = 0;
 
-        OpenQueries[index].NoteBox.Focus();
+            OpenQueries[index].Activate();
+            OpenQueries[index].NoteBox.Focus();
+            return;
+        }
+
+        if (FocusedQuery is ImageView imgView)
+        {
+            var index = OpenImages.IndexOf(imgView);
+            index++;
+
+            if (index >= OpenImages.Count)
+                index = 0;
+
+            OpenImages[index].Activate();
+            OpenImages[index].Focus();
+            return;
+        }
     }
 
     private static void OnNewNoteHotKey() => CreateNewNote();
@@ -156,9 +175,9 @@ internal static class HotKeyUtils
 
     private static void RegisterHotKeys()
     {
-        RegisterHotKey(CycleOpenNotesHotKeyID, Settings.CycleOpenNotesHotKey);
-        RegisterHotKey(NewNoteHotKeyID, Settings.NewNoteHotKey);
-        RegisterHotKey(PreviousNoteHotKeyID, Settings.PreviousNoteHotKey);
+        RegisterHotKey(CycleOpenNotesHotKeyID, CommonUtils.Settings.CycleOpenNotesHotKey);
+        RegisterHotKey(NewNoteHotKeyID, CommonUtils.Settings.NewNoteHotKey);
+        RegisterHotKey(PreviousNoteHotKeyID, CommonUtils.Settings.PreviousNoteHotKey);
     }
 
     internal static bool RegisterHotKey(int hotKeyID, HotKey gesture)

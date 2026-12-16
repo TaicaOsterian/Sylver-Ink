@@ -378,7 +378,6 @@ public sealed class ImageContainer : Image, IDisposable
         {
             var source = DecodeScaled(originalBytes, srcWidth, srcHeight);
             container.CompositedFrames.Add(source);
-            container.FrameTiming.Add(1_000_000L); // For a static image, apply the software-default delay of 100 milliseconds (here written as 10^6 ticks) to keep other routines happy.
             container.Init(mime);
             return container;
         }
@@ -467,7 +466,7 @@ public sealed class ImageContainer : Image, IDisposable
     {
         DependencyObject? source = e.OriginalSource as DependencyObject;
 
-        while (source != null && source != sender)
+        while (source != null && source != sender && source is Visual)
         {
             if (source is ImageContainer container)
             {
@@ -579,9 +578,11 @@ public sealed class ImageContainer : Image, IDisposable
 
         try
         {
-            var frame = BitmapFrame.Create(Snapshot(source));
-            container.RawFrames.Add(frame);
-            container.CompositedFrames.Add(frame);
+            var normalized = NormalizeClipboardSource(source);
+            var snapshot = Snapshot(normalized);
+
+            container.RawFrames.Add(BitmapFrame.Create(snapshot));
+            container.CompositedFrames.Add(snapshot);
             container.Init();
             return container;
         }
@@ -620,6 +621,8 @@ public sealed class ImageContainer : Image, IDisposable
         Margin = new Thickness(5, 0, 5, 0);
         Source = CompositedFrames[0];
         Stretch = Stretch.UniformToFill;
+        if (FrameTiming.Count == 0)
+            FrameTiming.Add(1_000_000L); // For a static image, apply the software-default delay of 100 milliseconds (here written as 10^6 ticks) to keep other routines happy.
         EndInit();
     }
 
@@ -643,6 +646,42 @@ public sealed class ImageContainer : Image, IDisposable
             App.LogException(ex);
             return new();
         }
+    }
+
+    // Pasting a BitmapSource from the clipboard can sometimes leave its alpha channel filled with zeroes.
+    private static BitmapSource NormalizeClipboardSource(BitmapSource source)
+    {
+        var fmt = source.Format;
+        if (fmt != PixelFormats.Bgra32 && fmt != PixelFormats.Pbgra32)
+            return source;
+
+        int stride = source.PixelWidth * 4;
+        byte[] pixels = new byte[stride * source.PixelHeight];
+        source.CopyPixels(pixels, stride, 0);
+
+        bool anyAlpha = false;
+        bool anyRgb = false;
+        for (int i = 0; i < pixels.Length; i += 4)
+        {
+            if (pixels[i + 3] != 0)
+            {
+                anyAlpha = true;
+                break;
+            }
+
+            if (pixels[i] != 0 || pixels[i + 1] != 0 || pixels[i + 2] != 0)
+                anyRgb = true;
+        }
+
+        if (anyAlpha || !anyRgb)
+            return source;
+
+        var fixedBmp = new WriteableBitmap(source.PixelWidth, source.PixelHeight, source.DpiX, source.DpiY, PixelFormats.Bgr32, null);
+        for (int i = 0; i < pixels.Length; i += 4)
+            pixels[i + 3] = 0xFF;
+        fixedBmp.WritePixels(new Int32Rect(0, 0, source.PixelWidth, source.PixelHeight), pixels, stride, 0);
+        fixedBmp.Freeze();
+        return fixedBmp;
     }
 
     internal static void OnLoaded(object? sender, EventArgs e)

@@ -1,4 +1,4 @@
-# Sylver Ink: An Exercise in Brainrot
+﻿# Sylver Ink: An Exercise in Brainrot
 
 Several to many 'sticky note' applications exist for Windows, including one built into the very operating system. But none of these applications are particularly wieldy for the neurodivergent brain, which necessitates the keeping of multiple notebooks all containing hundreds of blank pages with the occasional single line of text somewhere in the haystack.
 

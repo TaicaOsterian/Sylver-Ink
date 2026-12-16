@@ -305,7 +305,7 @@ internal sealed partial class NoteController : IDisposable
     {
         ReloadSerializer();
 
-        string file = DialogFileSelect(outgoing: true, filterIndex: 1, defaultName: Name);
+        string file = DialogDatabaseFileSelect(outgoing: true, filterIndex: 1, defaultName: Name);
         if (string.IsNullOrWhiteSpace(file))
             return;
 

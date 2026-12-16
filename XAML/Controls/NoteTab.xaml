@@ -12,6 +12,11 @@
              d:DataContext="{d:DesignInstance Type=local:NoteTabViewModel}"
              Loaded="NoteTab_Loaded"
              PreviewKeyDown="NoteTab_PreviewKeyDown">
+    <UserControl.InputBindings>
+        <KeyBinding Key="F1"
+                    Command="{Binding AppSettings.HelpCommand}"
+                    CommandParameter="#Notes.NoteTabs" />
+    </UserControl.InputBindings>
     <UserControl.Resources>
         <ResourceDictionary>
             <Style BasedOn="{StaticResource {x:Type Button}}"

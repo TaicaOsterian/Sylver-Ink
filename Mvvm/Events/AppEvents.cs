@@ -1,4 +1,11 @@
-﻿namespace SylverInk.Mvvm.Events;
+﻿using SylverInk.XAML;
+
+namespace SylverInk.Mvvm.Events;
+
+/// <summary>
+/// Raised when a <seealso cref="Hyperlink"/> is navigated within a help document displayed by <seealso cref="ReferenceGuide"/>,
+/// </summary>
+internal readonly record struct HelpHyperlinkNavigateEvent(string? Target);
 
 /// <summary>
 /// Raised when network status changes (Connected, Disconnected, Serving, Inactive).

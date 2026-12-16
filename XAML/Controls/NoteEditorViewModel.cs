@@ -1,4 +1,5 @@
-﻿using System.Threading;
+﻿using Microsoft.Win32;
+using System.Threading;
 
 namespace SylverInk.XAML.Controls;
 
@@ -151,12 +152,16 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         }
     }
 
+    public ICommand InsertImageCommand { get; }
+
     internal NoteEditorViewModel()
     {
         _cts = new();
         _record = new();
         _document = _record.GetDocument();
         _caretPosition = _document.ContentStart;
+
+        InsertImageCommand = new RelayCommand(InsertImage);
     }
 
     private async void Autosave()
@@ -339,6 +344,30 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
     {
         Record?.EraseAutosave();
         EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
+    }
+
+    private void InsertImage(object? param)
+    {
+        var box = (RichTextBox?)Document?.Parent;
+        if (box is null)
+            return;
+
+        var dialog = new OpenFileDialog()
+        {
+            CheckFileExists = true,
+            Filter = Strings.FileFilter_Image,
+            FilterIndex = 5,
+            Multiselect = true,
+            ValidateNames = true,
+        };
+
+        if (!dialog.ShowDialog() is true)
+            return;
+
+        foreach (var file in dialog.FileNames)
+            RichTextBoxUtils.InsertImage(box, ImageContainer.Load(file));
+
+        box.Focus();
     }
 
     internal void RequestUnlock(NoteRecord source)

@@ -260,6 +260,9 @@ length</value>
   <data name="FileFilter_Image" xml:space="preserve">
     <value>GIF images (*.gif)|*.gif|JPEG images (*.jpg;*.jpeg)|*.jpg;*.jpeg|PNG images (*.png)|*.png|TIFF images (*.tif)|*.tif|All image files (*.gif;*.jpg;*.jpeg;*.png;*.tif)|*.gif;*.jpg;*.jpeg;*.png;*.tif|All files (*.*)|*.*</value>
   </data>
+  <data name="FileFilter_Note" xml:space="preserve">
+    <value>Markdown files (*.md)|*.md|Text files (*.txt)|*.txt</value>
+  </data>
   <data name="FileFormatUnsupported" xml:space="preserve">
     <value>The file format is unsupported.</value>
   </data>
@@ -549,6 +552,9 @@ Remember to press Import to finalize your changes!</value>
   </data>
   <data name="Message_DatabaseTooNew" xml:space="preserve">
     <value>This database was created in a newer format than the current version of Sylver Ink supports. Please update your installation before opening this database.</value>
+  </data>
+  <data name="Message_FailedToExportNote" xml:space="preserve">
+    <value>Failed to export note to file {0}</value>
   </data>
   <data name="Message_FileMovedOrDeleted" xml:space="preserve">
     <value>The file {0} has been either moved or deleted.

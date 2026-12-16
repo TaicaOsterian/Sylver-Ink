@@ -33,8 +33,19 @@ internal sealed class HelpMenuViewModel : ViewModelBase
 
     internal void OpenReferenceGuide(object? param)
     {
-        _referenceGuide?.Close();
-        _referenceGuide = new();
-        _referenceGuide?.Show();
+        if (_referenceGuide is null || _referenceGuide.IsClosed)
+        {
+            _referenceGuide?.Close();
+            _referenceGuide = new();
+            _referenceGuide?.Show();
+        }
+
+        _referenceGuide?.Activate();
+        _referenceGuide?.Focus();
+
+        if (param is string uri)
+            EventBus.Publish(new HelpHyperlinkNavigateEvent(uri));
+
+        return;
     }
 }

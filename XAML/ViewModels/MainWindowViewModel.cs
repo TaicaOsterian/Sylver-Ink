@@ -41,6 +41,7 @@ internal sealed class MainWindowViewModel : ViewModelBase
         {
             try
             {
+                records[i].Refresh();
                 result.Add(records[i]);
             }
             catch (IndexOutOfRangeException)

@@ -477,7 +477,7 @@ internal sealed class ImportViewModel : ViewModelBase
 
     private async Task OpenFileAsync()
     {
-        string file = DialogFileSelect(outgoing: false, filterIndex: 3);
+        string file = DialogDatabaseFileSelect(outgoing: false, filterIndex: 3);
         if (string.IsNullOrEmpty(file))
             return;
 

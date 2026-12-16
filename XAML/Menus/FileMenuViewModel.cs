@@ -82,7 +82,7 @@ internal sealed class FileMenuViewModel : ViewModelBase
 
     private async void MenuOpen(object? param)
     {
-        string dbFile = DialogFileSelect(filterIndex: 2);
+        string dbFile = DialogDatabaseFileSelect(filterIndex: 2);
         if (string.IsNullOrWhiteSpace(dbFile))
             return;
 
@@ -127,7 +127,7 @@ internal sealed class FileMenuViewModel : ViewModelBase
 
     private static void MenuSaveAs(object? param)
     {
-        var newPath = DialogFileSelect(true, 2, CurrentDatabase.Name);
+        var newPath = DialogDatabaseFileSelect(true, 2, CurrentDatabase.Name);
         if (!string.IsNullOrWhiteSpace(newPath))
             CurrentDatabase.DBFile = newPath;
         CurrentDatabase.Format = HighestSIDBFormat;

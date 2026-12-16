@@ -250,6 +250,9 @@ de las notas</value>
   <data name="FileFilter_Image" xml:space="preserve">
     <value>Imágenes GIF (*.gif)|*.gif|Imágenes JPEG (*.jpg;*.jpeg)|*.jpg;*.jpeg|Imágenes PNG (*.png)|*.png|Imágenes TIFF (*.tif)|*.tif|Todos los archivos de imagen (*.gif;*.jpg;*.jpeg;*.png;*.tif)|*.gif;*.jpg;*.jpeg;*.png;*.tif|Todos los archivos (*.*)|*.*</value>
   </data>
+  <data name="FileFilter_Note" xml:space="preserve">
+    <value>Archivos de Markdown (*.md)|*.md|Archivos de texto (*.txt)|*.txt</value>
+  </data>
   <data name="FileFormatUnsupported" xml:space="preserve">
     <value>El formato de archivo no es compatible.</value>
   </data>
@@ -525,6 +528,9 @@ Recuerda presionar Importar para finalizar tus cambios!</value>
   </data>
   <data name="Message_DatabaseTooNew" xml:space="preserve">
     <value>Esta base de datos fue creada en un formato más nuevo que la versión de Sylver Ink actual puede soportar. Actualiza antes de abrir esta base de datos.</value>
+  </data>
+  <data name="Message_FailedToExportNote" xml:space="preserve">
+    <value>No se pudo exportar la nota al archivo {0}</value>
   </data>
   <data name="Message_FileMovedOrDeleted" xml:space="preserve">
     <value>El archivo {0} se ha movido o eliminado.

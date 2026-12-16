@@ -20,7 +20,7 @@ internal record struct StringDiff()
     internal int ReplacementLength = -1;
 }
 
-public sealed partial class NoteRecord
+public sealed partial class NoteRecord : ViewModelBase
 {
     private string? _cachedPreview;
     private string _cachedPlaintext = string.Empty;
@@ -151,6 +151,8 @@ public sealed partial class NoteRecord
         PlaintextDirty = true;
         PreviewDirty = true;
         TagsDirty = true;
+
+        EventBus.Publish(new NotesChangedEvent(DB));
     }
 
     internal async Task BeginAutosave(FlowDocument document, CancellationTokenSource cts)
@@ -573,6 +575,8 @@ public sealed partial class NoteRecord
             });
         }
     }
+
+    internal void Refresh() => OnPropertyChanged(null);
 
     internal NoteRecord RestoreFromAutosave(Serializer? serializer)
     {

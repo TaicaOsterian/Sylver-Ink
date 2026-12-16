@@ -21,6 +21,7 @@ internal static class CompositeCache
     internal static readonly CompositeFormat CacheLabelNoteNumber = CompositeFormat.Parse(Strings.Label_NoteNumber!);
     internal static readonly CompositeFormat CacheLabelNotesImported = CompositeFormat.Parse(Strings.Label_NotesImported!);
     internal static readonly CompositeFormat CacheMessageDatabaseAutosaved = CompositeFormat.Parse(Strings.Message_DatabaseAutosaved!);
+    internal static readonly CompositeFormat CacheMessageFailedToExportNote = CompositeFormat.Parse(Strings.Message_FailedToExportNote!);
     internal static readonly CompositeFormat CacheMessageFileMovedOrDeleted = CompositeFormat.Parse(Strings.Message_FileMovedOrDeleted!);
     internal static readonly CompositeFormat CacheMessageInvalidPath = CompositeFormat.Parse(Strings.Message_InvalidPath!);
     internal static readonly CompositeFormat CacheMessageUpdateAvailable = CompositeFormat.Parse(Strings.Message_UpdateAvailable!);

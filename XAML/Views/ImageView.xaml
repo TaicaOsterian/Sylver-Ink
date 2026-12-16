@@ -13,6 +13,7 @@
               Closed="Result_Closed"
               Deactivated="WindowDeactivated"
               Height="350"
+              IsKeyboardFocusWithinChanged="Popout_IsKeyboardFocusWithinChanged"
               KeyDown="Popout_KeyDown"
               Loaded="WindowLoaded"
               MinHeight="125"
@@ -30,7 +31,8 @@
               Width="350">
     <Window.InputBindings>
         <KeyBinding Key="F1"
-                    Command="{Binding AppSettings.HelpCommand}" />
+                    Command="{Binding AppSettings.HelpCommand}"
+                    CommandParameter="#Windows.ImageViews" />
     </Window.InputBindings>
 
     <Grid>

@@ -8,6 +8,11 @@
              xmlns:sylverink="clr-namespace:SylverInk"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=local:ColorPickerViewModel}">
+    <UserControl.InputBindings>
+        <KeyBinding Key="F1"
+                    Command="{Binding AppSettings.HelpCommand}"
+                    CommandParameter="#Notes.Editing.ColorPicker" />
+    </UserControl.InputBindings>
     <Grid>
         <Popup AutomationProperties.HelpText="{x:Static properties:Strings.HexCodeTooltip}"
                AutomationProperties.Name="{x:Static properties:Strings.Label_CustomColor}"

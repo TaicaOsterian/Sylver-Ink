@@ -14,9 +14,8 @@
               Background="{x:Null}"
               Closed="Result_Closed"
               Deactivated="WindowDeactivated"
-              IsKeyboardFocusWithinChanged="StickyNote_IsKeyboardFocusWithinChanged"
+              IsKeyboardFocusWithinChanged="Popout_IsKeyboardFocusWithinChanged"
               Height="225"
-              KeyDown="StickyNote_KeyDown"
               Loaded="WindowLoaded"
               MinHeight="125"
               MinWidth="175"
@@ -25,6 +24,7 @@
               MouseLeave="WindowMouseLeave"
               MouseMove="WindowMove"
               MouseUp="WindowMouseUp"
+              PreviewKeyDown="StickyNote_PreviewKeyDown"
               ResizeMode="CanResizeWithGrip"
               ShowInTaskbar="{Binding AppSettings.StickyNotesInTaskbar}"
               Style="{StaticResource PopoutStyle}"
@@ -34,7 +34,8 @@
               WindowStyle="None">
     <Window.InputBindings>
         <KeyBinding Key="F1"
-                    Command="{Binding AppSettings.HelpCommand}" />
+                    Command="{Binding AppSettings.HelpCommand}"
+                    CommandParameter="#Windows.StickyNotes" />
     </Window.InputBindings>
 
     <Grid>

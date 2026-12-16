@@ -27,7 +27,7 @@ internal static class FileUtils
         new(Subfolder.Databases, Path.Join(DocumentsFolder, Strings.Subfolder_Databases!)),
         ]);
 
-    internal static string DialogFileSelect(bool outgoing = false, int filterIndex = 3, string? defaultName = null)
+    internal static string DialogDatabaseFileSelect(bool outgoing = false, int filterIndex = 3, string? defaultName = null)
     {
         FileDialog dialog = outgoing ? new SaveFileDialog()
         {
@@ -37,7 +37,7 @@ internal static class FileUtils
         {
             CheckFileExists = true,
             Filter = Strings.FileFilter_DatabaseAndText,
-            InitialDirectory = Subfolders[Subfolder.Databases],
+            InitialDirectory = DocumentsFolder,
         };
 
         dialog.FilterIndex = filterIndex;

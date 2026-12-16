@@ -150,6 +150,12 @@ public partial class Popout : Window, IDisposable
         InitMouseMonitor();
     }
 
+    protected void Popout_IsKeyboardFocusWithinChanged(object? sender, DependencyPropertyChangedEventArgs e)
+    {
+        if ((bool)e.NewValue)
+            FocusedQuery = this;
+    }
+
     protected void Result_Closed(object? sender, EventArgs e)
     {
         StopMonitors();

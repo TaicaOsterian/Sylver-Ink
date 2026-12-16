@@ -1,4 +1,5 @@
 ﻿using System.Collections.Concurrent;
+using System.Threading;
 using System.Windows.Threading;
 
 namespace SylverInk.Mvvm;
@@ -8,7 +9,7 @@ namespace SylverInk.Mvvm;
 /// </summary>
 internal static class EventBus
 {
-    private static readonly object _lock = new();
+    private static readonly Lock _lock = new();
     private static readonly ConcurrentDictionary<Type, List<Subscription>> _subscriptions = new();
 
     /// <summary>

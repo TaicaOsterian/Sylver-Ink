@@ -72,6 +72,10 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Docs\**\*.md" />
+  </ItemGroup>
   
   <ItemGroup>
     <PackageReference Include="VocaDb.ResXFileCodeGenerator" Version="2.0.0">
@@ -115,5 +119,9 @@
     <EmbeddedResource Update="Localization\Strings.resx">
       <Generator></Generator>
     </EmbeddedResource>
+  </ItemGroup>
+  
+  <ItemGroup>
+    <Folder Include="Docs\3082\" />
   </ItemGroup>
 </Project>
