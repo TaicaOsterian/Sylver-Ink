@@ -3,6 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:controls="clr-namespace:SylverInk.XAML.Controls"
+        xmlns:local="clr-namespace:SylverInk.XAML"
         xmlns:properties="clr-namespace:SylverInk.Localization"
         xmlns:vm="clr-namespace:SylverInk.XAML.ViewModels"
         mc:Ignorable="d"
@@ -39,162 +41,6 @@
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-
-        <Popup Focusable="True"
-               IsOpen="{Binding DatabaseMenu.RenamePopupVisible, Mode=TwoWay}"
-               Height="75"
-               Opened="RenamePopup_Opened"
-               Placement="Mouse"
-               PopupAnimation="Fade"
-               StaysOpen="False"
-               Width="275"
-               x:Name="RenameDatabase">
-            <Border BorderBrush="{Binding AppSettings.MenuForeground}"
-                    BorderThickness="1">
-                <Grid Background="{Binding AppSettings.MenuBackground}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
-                    <TextBox AutomationProperties.HelpText="{x:Static properties:Strings.HelpText_Rename}"
-                             AutomationProperties.Name="{x:Static properties:Strings.Word_Rename}"
-                             Margin="0,10"
-                             Text="{Binding DatabaseMenu.RenameDatabaseName, UpdateSourceTrigger=PropertyChanged}"
-                             Width="250"
-                             x:Name="DatabaseNameBox">
-                        <TextBox.InputBindings>
-                            <KeyBinding Command="{Binding DatabaseMenu.RenamePopupEnterCommand}"
-                                        Key="Enter" />
-
-                            <KeyBinding Command="{Binding DatabaseMenu.RenamePopupEscapeCommand}"
-                                        Key="Escape" />
-                        </TextBox.InputBindings>
-                    </TextBox>
-
-                    <StackPanel Grid.Row="1"
-                                HorizontalAlignment="Center"
-                                Orientation="Horizontal">
-                        <Button Command="{Binding DatabaseMenu.SaveRenameCommand}"
-                                Content="{x:Static properties:Strings.Word_Save}"
-                                Margin="5" />
-
-                        <Button Command="{Binding DatabaseMenu.CancelRenameCommand}"
-                                Content="{x:Static properties:Strings.Word_Cancel}"
-                                Margin="5" />
-                    </StackPanel>
-                </Grid>
-            </Border>
-        </Popup>
-
-        <Popup Focusable="True"
-               Height="75"
-               IsOpen="{Binding NetworkMenu.ConnectPopupVisible, Mode=TwoWay}"
-               Opened="ConnectPopup_Opened"
-               Placement="Mouse"
-               PopupAnimation="Fade"
-               StaysOpen="False"
-               Width="275"
-               x:Name="ConnectAddress">
-            <Border BorderBrush="{Binding AppSettings.MenuForeground}"
-                    BorderThickness="1">
-                <Grid Background="{Binding AppSettings.MenuBackground}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
-                    <StackPanel HorizontalAlignment="Center"
-                                Orientation="Horizontal"
-                                VerticalAlignment="Center">
-                        <Label AutomationProperties.HelpText="{x:Static properties:Strings.ConnectLabelTooltip}"
-                               Content="{x:Static properties:Strings.Label_AddressCode}"
-                               x:Name="AddressCodeLabel" />
-
-                        <TextBox AutomationProperties.HelpText="{x:Static properties:Strings.ConnectLabelTooltip}"
-                                 AutomationProperties.LabeledBy="{Binding ElementName=AddressCodeLabel}"
-                                 Margin="0,10"
-                                 Text="{Binding NetworkMenu.AddressCode, UpdateSourceTrigger=PropertyChanged}"
-                                 x:Name="AddressBox">
-                            <TextBox.InputBindings>
-                                <KeyBinding Command="{Binding NetworkMenu.ConnectPopupEnterCommand}"
-                                            Key="Enter" />
-
-                                <KeyBinding Command="{Binding NetworkMenu.ConnectPopupEscapeCommand}"
-                                            Key="Escape" />
-                            </TextBox.InputBindings>
-                        </TextBox>
-
-                        <TextBlock Foreground="{Binding AppSettings.AccentForeground}"
-                                   Text="(?)"
-                                   TextDecorations="Underline"
-                                   ToolTip="{x:Static properties:Strings.ConnectLabelTooltip}" />
-                    </StackPanel>
-
-                    <StackPanel Grid.Row="1"
-                                HorizontalAlignment="Center"
-                                Orientation="Horizontal">
-                        <Button Command="{Binding NetworkMenu.SaveConnectCommand}"
-                                Content="{x:Static properties:Strings.Word_Connect}"
-                                Margin="5" />
-
-                        <Button Command="{Binding NetworkMenu.CancelConnectCommand}"
-                                Content="{x:Static properties:Strings.Word_Cancel}"
-                                Margin="5" />
-                    </StackPanel>
-                </Grid>
-            </Border>
-        </Popup>
-
-        <Popup Focusable="True"
-               Height="75"
-               IsOpen="{Binding NetworkMenu.CodePopupVisible, Mode=TwoWay}"
-               Placement="Mouse"
-               PopupAnimation="Fade"
-               StaysOpen="False"
-               Width="275"
-               x:Name="CodePopup">
-            <Border BorderBrush="{Binding AppSettings.MenuForeground}"
-                    BorderThickness="1">
-                <Grid Background="{Binding AppSettings.MenuBackground}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
-                    <StackPanel HorizontalAlignment="Center"
-                                Orientation="Horizontal"
-                                VerticalAlignment="Center">
-                        <Label Content="{x:Static properties:Strings.Label_AddressCode}"
-                               x:Name="AddressCodeDisplayLabel" />
-
-                        <TextBox AutomationProperties.LabeledBy="{Binding ElementName=AddressCodeDisplayLabel}"
-                                 AutomationProperties.HelpText="{x:Static properties:Strings.ServerCodeLabelTooltip}"
-                                 IsReadOnly="True"
-                                 Margin="0,10"
-                                 Text="{Binding NetworkMenu.AddressCodeDisplay, Mode=OneWay}"
-                                 x:Name="CodeBox" />
-
-                        <TextBlock Foreground="{Binding AppSettings.AccentForeground}"
-                                   Text="(?)"
-                                   TextDecorations="Underline"
-                                   ToolTip="{x:Static properties:Strings.ServerCodeLabelTooltip}" />
-                    </StackPanel>
-
-                    <StackPanel Grid.Row="1"
-                                HorizontalAlignment="Center"
-                                Orientation="Horizontal">
-                        <Button Command="{Binding NetworkMenu.CopyAddressCodeCommand}"
-                                Content="{x:Static properties:Strings.Word_Copy}"
-                                Margin="5" />
-
-                        <Button Command="{Binding NetworkMenu.CloseCodePopupCommand}"
-                                Content="{x:Static properties:Strings.Word_Close}"
-                                Margin="5" />
-                    </StackPanel>
-                </Grid>
-            </Border>
-        </Popup>
 
         <Menu Grid.ColumnSpan="2"
               x:Name="DatabaseMenu">
@@ -332,6 +178,7 @@
                    Grid.Row="3"
                    HorizontalAlignment="Left"
                    Margin="10,5"
+                   TextWrapping="WrapWithOverflow"
                    VerticalAlignment="Center"
                    x:Name="StatusAnnouncer" />
 

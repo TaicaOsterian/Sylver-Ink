@@ -29,7 +29,7 @@ public sealed partial class StickyNote : Popout
         NoteBox.Focus();
     }
 
-    private void DetectImageDoubleClick(object sender, RoutedEventArgs e) => ImageContainer.DetectImageDoubleClick(sender, e);
+    private void DetectImageDoubleClick(object sender, MouseButtonEventArgs e) => ImageContainer.DetectImageDoubleClick(sender, e);
 
     private void HandleClose(bool force = false)
     {

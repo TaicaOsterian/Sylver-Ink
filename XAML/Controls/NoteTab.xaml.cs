@@ -32,7 +32,7 @@ public sealed partial class NoteTab : UserControl
         e.Handled = true;
     }
 
-    private void DetectImageDoubleClick(object sender, RoutedEventArgs e) => ImageContainer.DetectImageDoubleClick(sender, e);
+    private void DetectImageDoubleClick(object sender, MouseButtonEventArgs e) => ImageContainer.DetectImageDoubleClick(sender, e);
 
     private void NoteBox_SelectionChanged(object sender, RoutedEventArgs e) => UpdateTextColorButton();
 

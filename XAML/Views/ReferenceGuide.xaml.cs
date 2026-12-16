@@ -47,7 +47,7 @@ public sealed partial class ReferenceGuide : Window
         return default;
     }
 
-    private void DetectImageDoubleClick(object sender, RoutedEventArgs e) => ImageContainer.DetectImageDoubleClick(sender, e);
+    private void DetectImageDoubleClick(object sender, MouseButtonEventArgs e) => ImageContainer.DetectImageDoubleClick(sender, e);
 
     private void Drag(object? sender, MouseButtonEventArgs e) => DragMove();
 

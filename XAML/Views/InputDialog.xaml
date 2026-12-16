@@ -1,0 +1,68 @@
+﻿<UserControl x:Class="SylverInk.XAML.InputDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:SylverInk.XAML"
+             xmlns:properties="clr-namespace:SylverInk.Localization"
+             xmlns:vm="clr-namespace:SylverInk.XAML.ViewModels"
+             mc:Ignorable="d">
+    <UserControl.InputBindings>
+        <KeyBinding Command="{Binding SaveCommand}"
+                    Key="Enter" />
+
+        <KeyBinding Command="{Binding CancelCommand}"
+                    Key="Escape" />
+    </UserControl.InputBindings>
+    <Popup Closed="Popup_Closed"
+           Focusable="True"
+           Height="75"
+           Placement="Center"
+           PopupAnimation="Fade"
+           StaysOpen="False"
+           Width="275"
+           x:Name="PART_Popup">
+        <Border BorderBrush="{Binding AppSettings.MenuForeground}"
+                BorderThickness="1">
+            <Grid Background="{Binding AppSettings.MenuBackground}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel HorizontalAlignment="Center"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <Label x:Name="TextBoxLabel">
+                        <TextBlock Text="{Binding AutomationName}"
+                                   TextWrapping="WrapWithOverflow"/>
+                    </Label>
+
+                    <TextBox AutomationProperties.HelpText="{Binding AutomationHelpText}"
+                             AutomationProperties.LabeledBy="{Binding ElementName=TextBoxLabel}"
+                             Loaded="DialogTextBox_Loaded"
+                             Margin="10"
+                             Text="{Binding DialogResult, UpdateSourceTrigger=PropertyChanged}"
+                             x:Name="DialogTextBox" />
+
+                    <TextBlock Foreground="{Binding AppSettings.AccentForeground}"
+                               Text="(?)"
+                               TextDecorations="Underline"
+                               ToolTip="{Binding AutomationHelpText}" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="1"
+                            HorizontalAlignment="Center"
+                            Orientation="Horizontal">
+                    <Button Command="{Binding SaveCommand}"
+                            Content="{Binding SaveButtonContent}"
+                            Margin="5" />
+
+                    <Button Command="{Binding CancelCommand}"
+                            Content="{Binding CancelButtonContent}"
+                            Margin="5" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Popup>
+</UserControl>

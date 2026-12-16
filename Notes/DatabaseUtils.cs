@@ -325,6 +325,10 @@ internal static class DatabaseUtils
             }
         }
 
+        if (panel.SelectedItem is TabItem { Name: "PlusTab" } plusItem
+            && plusItem.FindName("RecentNotesBox") is ListBox box)
+            box.Focus();
+
         EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }
 

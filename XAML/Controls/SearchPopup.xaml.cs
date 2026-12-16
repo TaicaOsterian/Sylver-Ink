@@ -1,4 +1,6 @@
-﻿namespace SylverInk.XAML.Controls;
+﻿using System.Windows.Controls.Primitives;
+
+namespace SylverInk.XAML.Controls;
 
 /// <summary>
 /// Interaction logic for SearchPopup.xaml
@@ -45,6 +47,14 @@ public sealed partial class SearchPopup : UserControl
 
     private void SearchPopup_Opened(object? sender, EventArgs e)
     {
+        if (sender is not Popup popup)
+            return;
+
+        if (ViewModel.Document?.Parent is not RichTextBox box)
+            return;
+
+        popup.Placement = PlacementMode.Bottom;
+        popup.PlacementTarget = box;
         ISPText.Focus();
         ISPText.SelectAll();
     }

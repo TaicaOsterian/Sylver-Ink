@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Text;
+using System.Windows.Automation;
 using System.Windows.Markup;
 
 namespace SylverInk.Text;
@@ -23,19 +24,24 @@ internal sealed partial class XamlConverter : ITextConverter
             return new();
 
         var images = new List<(byte[] Bytes, string Format)>();
+        var names = new List<string>();
 
         string stripped = Base64RunRegex().Replace(text, match =>
         {
-            var (bytes, format) = DecodeBase64(match.Groups[1].ValueSpan);
+            var name = match.Groups[1].Value;
+            names.Add(name);
+            var (bytes, format) = DecodeBase64(match.Groups[2].ValueSpan);
             images.Add((bytes, format));
-            return $"<Run Tag=\"base64\">{images.Count - 1}</Run>";
+            return $"<Run Tag=\"base64\"{(string.IsNullOrWhiteSpace(name) ? "" : $" AutomationProperties.Name=\"{name}\"")}>{images.Count - 1}</Run>";
         });
 
         stripped = Base64BlockRegex().Replace(stripped, match =>
         {
-            var (bytes, format) = DecodeBase64(match.Groups[1].ValueSpan);
+            var name = match.Groups[1].Value;
+            names.Add(name);
+            var (bytes, format) = DecodeBase64(match.Groups[2].ValueSpan);
             images.Add((bytes, format));
-            return $"<Paragraph Tag=\"base64\">{images.Count - 1}</Paragraph>";
+            return $"<Paragraph Tag=\"base64\"{(string.IsNullOrWhiteSpace(name) ? "" : $" AutomationProperties.Name=\"{name}\"")}>{images.Count - 1}</Paragraph>";
         });
 
         if (stripped.Contains("{}{"))
@@ -68,7 +74,11 @@ internal sealed partial class XamlConverter : ITextConverter
                     && index >= 0 && index < images.Count)
                 {
                     var (bytes, format) = images[index];
-                    var container = new InlineUIContainer(ImageContainer.FromBytes(bytes, format));
+                    var name = names[index];
+                    var imgContainer = ImageContainer.FromBytes(bytes, format);
+                    if (!string.IsNullOrWhiteSpace(name))
+                        AutomationProperties.SetName(imgContainer, name);
+                    var container = new InlineUIContainer(imgContainer);
                     pointer?.Paragraph.Inlines.InsertAfter(run, container);
                     pointer?.Paragraph.Inlines.Remove(run);
                     pointer = pointer?.GetNextContextPosition(LogicalDirection.Backward);
@@ -82,7 +92,11 @@ internal sealed partial class XamlConverter : ITextConverter
                     && index >= 0 && index < images.Count)
                 {
                     var (bytes, format) = images[index];
-                    var container = new InlineUIContainer(ImageContainer.FromBytes(bytes, format));
+                    var name = names[index];
+                    var imgContainer = ImageContainer.FromBytes(bytes, format);
+                    if (!string.IsNullOrWhiteSpace(name))
+                        AutomationProperties.SetName(imgContainer, name);
+                    var container = new InlineUIContainer(imgContainer);
                     paragraph.Inlines.Clear();
                     paragraph.Inlines.Add(container);
                     paragraph.Tag = string.Empty;
@@ -118,7 +132,14 @@ internal sealed partial class XamlConverter : ITextConverter
                         continue;
                     }
 
-                    sb.Append("<Run Tag=\"base64\">")
+                    sb.Append("<Run Tag=\"base64\"");
+                    if (AutomationProperties.GetName(inlineImg) is string imgName)
+                    {
+                        sb.Append(" AutomationProperties.Name=\"")
+                            .Append(imgName)
+                            .Append('"');
+                    }
+                    sb.Append('>')
                         .Append(inlineImg.ToBase64())
                         .Append("</Run>");
                 }
@@ -135,10 +156,10 @@ internal sealed partial class XamlConverter : ITextConverter
 
     private string ToXamlFromOther(string text, TextFormat format) => Save(TextConverter.Parse(text, format));
 
-    [GeneratedRegex(@"<Run Tag=""base64"">([^<]*)</Run>", RegexOptions.Singleline)]
+    [GeneratedRegex(@"<Run Tag=""base64""(.*?)>([^<]*)</Run>", RegexOptions.Singleline)]
     private static partial Regex Base64RunRegex();
 
-    [GeneratedRegex(@"<Paragraph Tag=""base64"">(.*?)</Paragraph>", RegexOptions.Singleline)]
+    [GeneratedRegex(@"<Paragraph Tag=""base64""(.*?)>(.*?)</Paragraph>", RegexOptions.Singleline)]
     private static partial Regex Base64BlockRegex();
 
     [GeneratedRegex(@"<Image.*?>.*?</Image>")]

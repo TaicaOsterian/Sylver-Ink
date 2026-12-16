@@ -28,18 +28,6 @@ public sealed partial class MainWindow : Window
         });
     }
 
-    private void CodePopup_Opened(object? sender, EventArgs e)
-    {
-        CodeBox.Focus();
-        CodeBox.SelectAll();
-    }
-
-    private void ConnectPopup_Opened(object? sender, EventArgs e)
-    {
-        AddressBox.Focus();
-        AddressBox.SelectAll();
-    }
-
     private void Drag(object? sender, MouseButtonEventArgs e) => DragMove();
 
     private async void MainWindow_Closing(object? sender, CancelEventArgs e)
@@ -97,7 +85,6 @@ public sealed partial class MainWindow : Window
             case MessageBoxResult.No:
                 foreach (Database db in Databases)
                     Erase(GetLockFile(db.DBFile));
-
                 Shutdown();
                 return;
         }
@@ -167,12 +154,6 @@ public sealed partial class MainWindow : Window
             control.NoteListActualWidth,
             control.NoteListActualHeight,
             dpi.PixelsPerInchY);
-    }
-
-    private void RenamePopup_Opened(object? sender, EventArgs e)
-    {
-        DatabaseNameBox.Focus();
-        DatabaseNameBox.SelectAll();
     }
 
     private void SelectDatabaseTab(string filePath)

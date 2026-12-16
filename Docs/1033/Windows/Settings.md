@@ -1,0 +1,18 @@
+﻿## Settings
+
+-
+
+
+### Behavior
+
+-
+
+
+### Appearance
+
+-
+
+
+### Hotkeys
+
+-

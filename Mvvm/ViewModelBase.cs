@@ -6,6 +6,7 @@ namespace SylverInk.Mvvm;
 public abstract class ViewModelBase : INotifyPropertyChanged
 {
     public static ContextSettings AppSettings => Settings;
+    public static readonly IDialogService DialogService = new DialogService();
 
     public event PropertyChangedEventHandler? PropertyChanged;
 

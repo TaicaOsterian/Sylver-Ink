@@ -3,31 +3,36 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:conv="clr-namespace:SylverInk.Mvvm.Converters"
              xmlns:local="clr-namespace:SylverInk.XAML.Controls"
              xmlns:properties="clr-namespace:SylverInk.Localization"
              mc:Ignorable="d"
-             Height="75"
-             Width="375"
              d:DataContext="{d:DesignInstance Type=local:NoteEditorViewModel}">
     <UserControl.InputBindings>
         <KeyBinding Key="F1"
                     Command="{Binding AppSettings.HelpCommand}"
                     CommandParameter="#Notes.Editing.TextSearching" />
     </UserControl.InputBindings>
+    <UserControl.Resources>
+        <conv:FlowDocumentToRichTextBoxConverter x:Key="fdConv" />
+    </UserControl.Resources>
     <Popup Closed="SearchPopup_Closed"
            Focusable="True"
+           Height="75"
            IsOpen="{Binding SearchOpen, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
            Opened="SearchPopup_Opened"
+           Placement="Bottom"
+           PlacementTarget="{Binding Document, Converter={StaticResource fdConv}}"
            PreviewKeyDown="ISPText_KeyDown"
-           StaysOpen="True">
+           StaysOpen="True"
+           Width="380">
         <Border BorderBrush="{Binding AppSettings.MenuForeground}"
                 BorderThickness="1">
             <Grid Background="{Binding AppSettings.MenuBackground}">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
@@ -40,9 +45,10 @@
                 <TextBox Grid.ColumnSpan="3"
                          Height="25"
                          HorizontalAlignment="Left"
+                         Margin="5,0"
                          Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                          VerticalAlignment="Center"
-                         Width="200"
+                         Width="250"
                          x:Name="ISPText" />
 
                 <TextBlock AutomationProperties.LiveSetting="Assertive"
@@ -51,22 +57,24 @@
                            Grid.Column="3"
                            Grid.ColumnSpan="2"
                            HorizontalAlignment="Right"
+                           Margin="5,0"
+                           Grid.RowSpan="2"
                            Text="{Binding SearchCount}"
+                           TextWrapping="WrapWithOverflow"
                            VerticalAlignment="Center" />
 
                 <Button Command="{Binding FindPreviousCommand}"
                         Content="{x:Static properties:Strings.Label_Previous}"
-                        Grid.Column="1"
                         Grid.Row="1" />
 
                 <Button Command="{Binding FindNextCommand}"
                         Content="{x:Static properties:Strings.Label_Next}"
-                        Grid.Column="2"
+                        Grid.Column="1"
                         Grid.Row="1" />
 
                 <Button Command="{Binding CloseSearchPopupCommand}"
                         Content="{x:Static properties:Strings.Word_Close}"
-                        Grid.Column="3"
+                        Grid.Column="2"
                         Grid.Row="1" />
             </Grid>
         </Border>

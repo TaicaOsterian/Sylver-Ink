@@ -49,7 +49,7 @@
             <Label FontStyle="Italic"
                    HorizontalAlignment="Right"
                    Margin="10,0"
-                   x:Name="RempveEmptyNotesLabel">
+                   x:Name="RemoveEmptyNotesLabel">
                 <TextBlock Text="{x:Static properties:Strings.Label_RemoveEmptyNotes}"
                            TextAlignment="Right"
                            TextWrapping="WrapWithOverflow" />
@@ -59,7 +59,7 @@
                    HorizontalAlignment="Right"
                    Margin="10,0"
                    Grid.Row="1"
-                   x:Name="RempveOldRevisionsLabel">
+                   x:Name="RemoveOldRevisionsLabel">
                 <TextBlock Text="{x:Static properties:Strings.Label_RemoveOldRevisions}"
                            TextAlignment="Right"
                            TextWrapping="WrapWithOverflow" />

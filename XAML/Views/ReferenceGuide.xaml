@@ -58,7 +58,7 @@
                      IsReadOnlyCaretVisible="True"
                      Margin="1"
                      utils:RichTextBoxUtils.ObserveCaret="True"
-                     PreviewMouseDoubleClick="DetectImageDoubleClick"
+                     PreviewMouseLeftButtonDown="DetectImageDoubleClick"
                      x:Name="HelpBox" />
 
         <Button Command="{Binding CloseCommand}"

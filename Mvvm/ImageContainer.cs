@@ -1,5 +1,8 @@
 ﻿using SylverInk.XAML;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using System.Windows.Automation;
+using System.Windows.Controls.Primitives;
 using System.Windows.Markup;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -16,12 +19,17 @@ public sealed class ImageContainer : Image, IDisposable
     private string _format = "image/png";
     private int _frameIndex;
     private readonly List<long> _frameTiming = [];
+    // Per-RichTextBox hook registration; ConditionalWeakTable so removed RichTextBoxes don't leak
+    private static readonly ConditionalWeakTable<FrameworkElement, object> _hookedMenus = new();
+    private static readonly object _hookSentinel = new();
     private long _lastVisibilityCheck;
     private const int _maxDisplayDimension = 2048;
     private const int _maxCompositeDimension = 1024;
     private byte[] _originalBytes = [];
     private Window? _parentWindow;
     private readonly List<BitmapFrame> _rawFrames = [];
+    private static readonly object _renameSeparatorTag = new();
+    private static readonly object _renameTag = new();
     private long _ticksElapsed;
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -462,29 +470,22 @@ public sealed class ImageContainer : Image, IDisposable
         return image;
     }
 
-    internal static void DetectImageDoubleClick(object sender, RoutedEventArgs e)
+    internal static void DetectImageDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        DependencyObject? source = e.OriginalSource as DependencyObject;
+        if (sender is not RichTextBox box || e.ClickCount != 2)
+            return;
 
-        while (source != null && source != sender && source is Visual)
-        {
-            if (source is ImageContainer container)
-            {
-                container.ExpandImage();
-                e.Handled = true;
-                return;
-            }
+        var hitResult = VisualTreeHelper.HitTest(box, e.GetPosition(box));
+        if (hitResult?.VisualHit is not DependencyObject hitObject)
+            return;
 
-            try
-            {
-                source = VisualTreeHelper.GetParent(source);
-            }
-            catch (Exception ex)
-            {
-                App.LogException(ex);
-                return;
-            }
-        }
+        var container = FindAncestorOrSelf(hitObject);
+        if (container == null)
+            return;
+
+        container.ExpandImage();
+        e.Handled = true;
+        return;
     }
 
     private void Dispose(bool disposing)
@@ -549,6 +550,44 @@ public sealed class ImageContainer : Image, IDisposable
         view.Show();
     }
 
+    private static ImageContainer? FindAncestorOrSelf(DependencyObject source)
+    {
+        if (source is ImageContainer container)
+            return container;
+
+        try
+        {
+            var parent = VisualTreeHelper.GetParent(source);
+            if (parent is ImageContainer parentContainer)
+                return parentContainer; // We'll save one call on the stack. Why not?
+
+            return FindAncestorOrSelf(parent);
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
+        catch (Exception ex)
+        {
+            App.LogException(ex);
+            return null;
+        }
+    }
+
+    private static ImageContainer? FindImageUnderCursor()
+    {
+        DependencyObject? current = Mouse.DirectlyOver as DependencyObject;
+        while (current != null)
+        {
+            if (current is ImageContainer ic)
+                return ic;
+
+            try { current = VisualTreeHelper.GetParent(current); }
+            catch (InvalidOperationException) { break; }
+        }
+        return null;
+    }
+
     internal static ImageContainer FromBase64(string data)
     {
         var decoded = DecodeBase64(data);
@@ -611,6 +650,23 @@ public sealed class ImageContainer : Image, IDisposable
         finally
         {
             GC.Collect(2, GCCollectionMode.Optimized, blocking: false, compacting: true);
+        }
+    }
+
+    private static void HookAncestorContextMenu(ImageContainer container)
+    {
+        DependencyObject? current = VisualTreeHelper.GetParent(container);
+        while (current != null)
+        {
+            if (current is FrameworkElement fe && fe.ContextMenu != null)
+            {
+                bool added = false;
+                _hookedMenus.GetValue(fe, _ => { added = true; return _hookSentinel; });
+                if (added)
+                    fe.ContextMenuOpening += OnAncestorContextMenuOpening;
+                return;
+            }
+            current = VisualTreeHelper.GetParent(current);
         }
     }
 
@@ -684,6 +740,40 @@ public sealed class ImageContainer : Image, IDisposable
         return fixedBmp;
     }
 
+    private static void OnAncestorContextMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        if (sender is not FrameworkElement fe || fe.ContextMenu is not ContextMenu menu)
+            return;
+
+        // Undo any rename item left from a previous open of this (shared) menu.
+        for (int i = menu.Items.Count - 1; i >= 0; i--)
+        {
+            if (menu.Items[i] is FrameworkElement el
+                && (ReferenceEquals(el.Tag, _renameTag) || ReferenceEquals(el.Tag, _renameSeparatorTag)))
+                menu.Items.RemoveAt(i);
+        }
+
+        ImageContainer? target = FindImageUnderCursor();
+        if (target is null)
+            return;
+
+        var renameItem = new MenuItem
+        {
+            Header = "Rename...",
+            InputGestureText = $"{Strings.Key_Ctrl}+{Strings.Key_Shift}+{HotKey.GetLocalizedKeyName(Key.R)}",
+            Tag = _renameTag,
+        };
+
+        renameItem.Click += (_, _) =>
+        {
+            if (target.PromptForRename() && fe is RichTextBox rtb)
+                rtb.RaiseEvent(new TextChangedEventArgs(TextBoxBase.TextChangedEvent, UndoAction.Create));
+        };
+
+        menu.Items.Add(new Separator { Tag = _renameSeparatorTag });
+        menu.Items.Add(renameItem);
+    }
+
     internal static void OnLoaded(object? sender, EventArgs e)
     {
         if (sender is not ImageContainer container)
@@ -697,6 +787,7 @@ public sealed class ImageContainer : Image, IDisposable
         }
 
         container.EvaluateVisibility();
+        HookAncestorContextMenu(container);
     }
 
     private static void OnUnloaded(object? sender, RoutedEventArgs e)
@@ -722,6 +813,23 @@ public sealed class ImageContainer : Image, IDisposable
             return;
 
         container.EvaluateVisibility();
+    }
+
+    internal bool PromptForRename()
+    {
+        string currentName = AutomationProperties.GetName(this) ?? string.Empty;
+
+        var dialog = new InputDialogViewModel()
+        {
+
+        };
+
+        string? newName = ViewModelBase.DialogService.ShowDialog(dialog, ParentWindow);
+        if (newName is null || newName == currentName)
+            return false;
+
+        AutomationProperties.SetName(this, string.IsNullOrWhiteSpace(newName) ? null : newName);
+        return true;
     }
 
     private static byte[] ReadAllBytes(Stream stream)

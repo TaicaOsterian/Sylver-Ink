@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Text;
+using System.Windows.Automation;
 
 namespace SylverInk.Text;
 
@@ -314,6 +315,7 @@ internal sealed partial class MarkdownConverter : ITextConverter
                 int closeAlt = text.IndexOf(']', i + 2);
                 if (closeAlt != -1 && closeAlt + 1 < text.Length && text[closeAlt + 1] == '[')
                 {
+                    var altText = text[(i + 2)..closeAlt];
                     int closeRef = text.IndexOf(']', closeAlt + 2);
                     if (closeRef != -1)
                     {
@@ -323,8 +325,10 @@ internal sealed partial class MarkdownConverter : ITextConverter
                         {
                             Flush();
                             var (bytes, format) = DecodeBase64(data);
-                            para.Inlines.Add(new InlineUIContainer(
-                                ImageContainer.FromBytes(bytes, format)));
+                            var imgContainer = ImageContainer.FromBytes(bytes, format);
+                            AutomationProperties.SetName(imgContainer, altText);
+                            var uiContainer = new InlineUIContainer(imgContainer);
+                            para.Inlines.Add(uiContainer);
                             i = closeRef + 1;
                             continue;
                         }
@@ -518,7 +522,9 @@ internal sealed partial class MarkdownConverter : ITextConverter
                             break;
                         case InlineUIContainer ic when ic.Child is ImageContainer img:
                             ImageEmbeds.Add(img.ToBase64());
-                            content.Append(CultureInfo.CurrentCulture, $"![Image {ImageEmbeds.Count}][img{ImageEmbeds.Count - 1}]");
+                            if (AutomationProperties.GetName(img) is not string imgName)
+                                imgName = $"Image {ImageEmbeds.Count}";
+                            content.Append(CultureInfo.CurrentCulture, $"![{imgName}][img{ImageEmbeds.Count - 1}]");
                             break;
                         case Italic:
                             content.Append('*');
