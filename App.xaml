@@ -587,62 +587,68 @@
                         <ContextMenu Placement="Mouse">
                             <MenuItem Command="ApplicationCommands.Cut"
                                       CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
-                                <MenuItem.Header>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="20" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
+                                <MenuItem.HeaderTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="20" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
 
-                                        <TextBlock Grid.Column="1"
-                                                   Text="Cut" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="Cut" />
 
-                                        <TextBlock Foreground="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledForeground}"
-                                                   Grid.Column="2"
-                                                   Text="Ctrl+X" />
-                                    </Grid>
-                                </MenuItem.Header>
+                                            <TextBlock Foreground="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledForeground}"
+                                                       Grid.Column="2"
+                                                       Text="Ctrl+X" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </MenuItem.HeaderTemplate>
                             </MenuItem>
 
                             <MenuItem Command="ApplicationCommands.Copy"
                                       CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
-                                <MenuItem.Header>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="20" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
+                                <MenuItem.HeaderTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="20" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
 
-                                        <TextBlock Grid.Column="1"
-                                                   Text="Copy" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="Copy" />
 
-                                        <TextBlock Foreground="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledForeground}"
-                                                   Grid.Column="2"
-                                                   Text="Ctrl+C" />
-                                    </Grid>
-                                </MenuItem.Header>
+                                            <TextBlock Foreground="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledForeground}"
+                                                       Grid.Column="2"
+                                                       Text="Ctrl+C" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </MenuItem.HeaderTemplate>
                             </MenuItem>
 
                             <MenuItem Command="ApplicationCommands.Paste"
                                       CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
-                                <MenuItem.Header>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="20" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
+                                <MenuItem.HeaderTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="20" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
 
-                                        <TextBlock Grid.Column="1"
-                                                   Text="Paste" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="Paste" />
 
-                                        <TextBlock Foreground="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledForeground}"
-                                                   Grid.Column="2"
-                                                   Text="Ctrl+V" />
-                                    </Grid>
-                                </MenuItem.Header>
+                                            <TextBlock Foreground="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledForeground}"
+                                                       Grid.Column="2"
+                                                       Text="Ctrl+V" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </MenuItem.HeaderTemplate>
                             </MenuItem>
                         </ContextMenu>
                     </Setter.Value>
@@ -1031,6 +1037,34 @@
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style TargetType="{x:Type TreeView}">
+                <Setter Property="Background"
+                        Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListBackground}" />
+                <Setter Property="BorderBrush"
+                        Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=MenuForeground}" />
+                <Setter Property="BorderThickness"
+                        Value="1" />
+                <Setter Property="Foreground"
+                        Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListForeground}" />
+                <Setter Property="Margin"
+                        Value="1" />
+            </Style>
+
+            <Style TargetType="{x:Type TreeViewItem}">
+                <Setter Property="Background"
+                        Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListBackground}" />
+                <Setter Property="Foreground"
+                        Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListForeground}" />
+                <Setter Property="HeaderTemplate">
+                    <Setter.Value>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}"
+                                       TextWrapping="WrapWithOverflow" />
+                        </DataTemplate>
                     </Setter.Value>
                 </Setter>
             </Style>
