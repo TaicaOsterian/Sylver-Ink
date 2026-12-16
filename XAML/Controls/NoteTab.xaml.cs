@@ -32,8 +32,6 @@ public sealed partial class NoteTab : UserControl
         e.Handled = true;
     }
 
-    private void DetectImageDoubleClick(object sender, MouseButtonEventArgs e) => ImageContainer.DetectImageDoubleClick(sender, e);
-
     private void NoteBox_SelectionChanged(object sender, RoutedEventArgs e) => UpdateTextColorButton();
 
     private void NoteBox_TextChanged(object sender, TextChangedEventArgs e)
@@ -168,6 +166,8 @@ public sealed partial class NoteTab : UserControl
                 NoteBox.Focus();
         }, DispatcherPriority.Input);
     }
+
+    private void PreviewMouseLeftDown(object sender, MouseButtonEventArgs e) => ImageContainer.DetectImageDoubleClick(sender, e);
 
     private void Redo(object sender, ExecutedRoutedEventArgs e)
     {

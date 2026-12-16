@@ -54,11 +54,12 @@
                      Focusable="True"
                      IsInactiveSelectionHighlightEnabled="True"
                      Grid.Column="1"
+                     IsDocumentEnabled="True"
                      IsReadOnly="True"
                      IsReadOnlyCaretVisible="True"
                      Margin="1"
                      utils:RichTextBoxUtils.ObserveCaret="True"
-                     PreviewMouseLeftButtonDown="DetectImageDoubleClick"
+                     PreviewMouseLeftButtonDown="PreviewMouseLeftDown"
                      x:Name="HelpBox" />
 
         <Button Command="{Binding CloseCommand}"

@@ -48,3 +48,4 @@ GlobalSuppressions.cs
 *.tmp
 changeEndings.sh
 *.db*
+TODO.md

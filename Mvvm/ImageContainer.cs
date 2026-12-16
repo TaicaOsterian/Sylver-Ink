@@ -19,8 +19,7 @@ public sealed class ImageContainer : Image, IDisposable
     private string _format = "image/png";
     private int _frameIndex;
     private readonly List<long> _frameTiming = [];
-    // Per-RichTextBox hook registration; ConditionalWeakTable so removed RichTextBoxes don't leak
-    private static readonly ConditionalWeakTable<FrameworkElement, object> _hookedMenus = new();
+    private static readonly ConditionalWeakTable<FrameworkElement, object> _hookedMenus = []; // Per-RichTextBox hook registration; ConditionalWeakTable so removed RichTextBoxes don't leak
     private static readonly object _hookSentinel = new();
     private long _lastVisibilityCheck;
     private const int _maxDisplayDimension = 2048;
@@ -470,7 +469,7 @@ public sealed class ImageContainer : Image, IDisposable
         return image;
     }
 
-    internal static void DetectImageDoubleClick(object sender, MouseButtonEventArgs e)
+    internal static void DetectImageDoubleClick(object? sender, MouseButtonEventArgs e)
     {
         if (sender is not RichTextBox box || e.ClickCount != 2)
             return;
@@ -485,7 +484,6 @@ public sealed class ImageContainer : Image, IDisposable
 
         container.ExpandImage();
         e.Handled = true;
-        return;
     }
 
     private void Dispose(bool disposing)
@@ -550,8 +548,11 @@ public sealed class ImageContainer : Image, IDisposable
         view.Show();
     }
 
-    private static ImageContainer? FindAncestorOrSelf(DependencyObject source)
+    private static ImageContainer? FindAncestorOrSelf(DependencyObject? source)
     {
+        if (source is null)
+            return null;
+
         if (source is ImageContainer container)
             return container;
 
@@ -577,15 +578,7 @@ public sealed class ImageContainer : Image, IDisposable
     private static ImageContainer? FindImageUnderCursor()
     {
         DependencyObject? current = Mouse.DirectlyOver as DependencyObject;
-        while (current != null)
-        {
-            if (current is ImageContainer ic)
-                return ic;
-
-            try { current = VisualTreeHelper.GetParent(current); }
-            catch (InvalidOperationException) { break; }
-        }
-        return null;
+        return FindAncestorOrSelf(current);
     }
 
     internal static ImageContainer FromBase64(string data)

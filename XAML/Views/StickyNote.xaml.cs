@@ -29,8 +29,6 @@ public sealed partial class StickyNote : Popout
         NoteBox.Focus();
     }
 
-    private void DetectImageDoubleClick(object sender, MouseButtonEventArgs e) => ImageContainer.DetectImageDoubleClick(sender, e);
-
     private void HandleClose(bool force = false)
     {
         if (ViewModel.Edited && !force && ViewModel.ConfirmExit())
@@ -49,6 +47,8 @@ public sealed partial class StickyNote : Popout
     }
 
     private void OnRecordDeleted(RecordClosedOrDeletedEvent e) => RequestClose(e.Record);
+
+    private void PreviewMouseLeftDown(object sender, MouseButtonEventArgs e) => ImageContainer.DetectImageDoubleClick(sender, e);
 
     private void ResultBlock_TextChanged(object? sender, TextChangedEventArgs e)
     {

@@ -47,13 +47,11 @@ public sealed partial class ReferenceGuide : Window
         return default;
     }
 
-    private void DetectImageDoubleClick(object sender, MouseButtonEventArgs e) => ImageContainer.DetectImageDoubleClick(sender, e);
-
     private void Drag(object? sender, MouseButtonEventArgs e) => DragMove();
 
     private void HelpTree_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
     {
-        if (sender is not TreeView tree)
+        if (sender is not TreeView)
             return;
 
         if (e.NewValue is not TreeViewItem item)
@@ -122,6 +120,8 @@ public sealed partial class ReferenceGuide : Window
             });
         }
     }
+
+    private void PreviewMouseLeftDown(object sender, MouseButtonEventArgs e) => ImageContainer.DetectImageDoubleClick(sender, e);
 
     private void Window_KeyDown(object sender, KeyEventArgs e)
     {
