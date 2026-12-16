@@ -723,7 +723,7 @@ public sealed class ContextSettings : ViewModelBase
                         break;
                     case "LastDatabases":
                         FirstRun = false;
-                        LastDatabases.AddRange(keyValue[1].Replace("?\\", DocumentsFolder).Split(';').Distinct().Where(File.Exists));
+                        LastDatabases.AddRange(keyValue[1].Replace("?\\", AppDataFolder).Split(';').Distinct().Where(File.Exists));
                         break;
                     case "LastUpdate":
                         if (!long.TryParse(keyValue[1], CultureInfo.InvariantCulture, out var lastUpdate))
@@ -784,7 +784,7 @@ public sealed class ContextSettings : ViewModelBase
                     case "RecentDatabases":
                         FirstRun = false;
 
-                        foreach (var path in keyValue[1].Replace("?\\", DocumentsFolder).Split(';').Distinct())
+                        foreach (var path in keyValue[1].Replace("?\\", AppDataFolder).Split(';').Distinct())
                             RecentDatabases.Add(new() { FullPath = path });
 
                         break;
@@ -899,7 +899,7 @@ public sealed class ContextSettings : ViewModelBase
         $"LastActiveNotesLeft:{string.Join(';', OpenQueries.Select(query => $"{query.ViewModel.Record.DB?.Name}:{query.ViewModel.Record.UUID}:{query.Left.ToString(CultureInfo.InvariantCulture)}"))}",
         $"LastActiveNotesTop:{string.Join(';', OpenQueries.Select(query => $"{query.ViewModel.Record.DB?.Name}:{query.ViewModel.Record.UUID}:{query.Top.ToString(CultureInfo.InvariantCulture)}"))}",
         $"LastActiveNotesWidth:{string.Join(';', OpenQueries.Select(query => $"{query.ViewModel.Record.DB?.Name}:{query.ViewModel.Record.UUID}:{query.Width.ToString(CultureInfo.InvariantCulture)}"))}",
-        $"LastDatabases:{string.Join(';', DatabaseFiles.Distinct().Where(File.Exists)).Replace(DocumentsFolder, "?\\")}",
+        $"LastDatabases:{string.Join(';', DatabaseFiles.Distinct().Where(File.Exists)).Replace(AppDataFolder, "?\\")}",
         $"LastUpdate:{LastUpdate.ToString(CultureInfo.InvariantCulture)}",
         $"ListBackground:{BytesFromBrush(_listBackground)}",
         $"ListForeground:{BytesFromBrush(_listForeground)}",
@@ -912,7 +912,7 @@ public sealed class ContextSettings : ViewModelBase
         $"PromptForUpdate:{PromptForUpdate}",
         $"PromptOnUnsaved:{PromptOnUnsaved}",
         $"QueryAllDatabases:{QueryAllDatabases}",
-        $"RecentDatabases:{string.Join(';', RecentDatabases.Select(item => item.FullPath).Distinct()).Replace(DocumentsFolder, "?\\")}",
+        $"RecentDatabases:{string.Join(';', RecentDatabases.Select(item => item.FullPath).Distinct()).Replace(AppDataFolder, "?\\")}",
         $"RecentNotesSortMode:{((int)RecentEntriesSortMode).ToString(CultureInfo.InvariantCulture)}",
         $"RibbonDisplayMode:{((int)RibbonTabContent).ToString(CultureInfo.InvariantCulture)}",
         $"SelectedTheme:{SelectedTheme}",
