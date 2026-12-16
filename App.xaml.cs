@@ -170,6 +170,10 @@ public sealed partial class App : Application
         // Perform first run operations (if needed)
         await OnFirstRun();
 
+        // Handle incoming command-line verbs.
+        await MutexUtils.HandleShellVerbs();
+        MutexUtils.StartPipeServer();
+
         // Finally, create and display the main window.
         MainWindow = new MainWindow();
         Settings.HelpCommand = new RelayCommand(((MainWindow)MainWindow).ViewModel.HelpMenu.OpenReferenceGuide);
