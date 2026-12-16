@@ -13,6 +13,7 @@ public sealed partial class StickyNote : Popout
     {
         DataContext = new StickyNoteViewModel();
         Construct((StickyNoteViewModel)DataContext);
+        ViewModel.RequestCloseSearchPopup += (_, _) => InternalSearchPopup.IsOpen = false;
         ViewModel.ForceClose += (_, _) => HandleClose(true);
         ViewModel.RequestClose += (_, _) => HandleClose();
         InitializeComponent();
@@ -23,6 +24,7 @@ public sealed partial class StickyNote : Popout
     internal void Construct()
     {
         ViewModel.Construct();
+        TextColorPicker.Init();
         OpenQueries.Add(this);
         NoteBox.Focus();
     }
@@ -44,6 +46,31 @@ public sealed partial class StickyNote : Popout
         OpenQueries.Remove(this);
         EventBus.Unsubscribe<RecordClosedOrDeletedEvent>(OnRecordDeleted);
         Close();
+    }
+
+    private void ISPText_KeyDown(object sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Enter:
+                if ((Keyboard.Modifiers & ModifierKeys.Control) != 0
+                    || (Keyboard.Modifiers & ModifierKeys.Shift) != 0) // Reverse search direction on either Ctrl+Enter or Shift+Enter
+                {
+                    ViewModel.FindPreviousCommand.Execute(null);
+                    ISPText.Focus();
+                    e.Handled = true;
+                    break;
+                }
+
+                ViewModel.FindNextCommand.Execute(null);
+                ISPText.Focus();
+                e.Handled = true;
+                break;
+            case Key.Escape:
+                InternalSearchPopup.IsOpen = false;
+                e.Handled = true;
+                break;
+        }
     }
 
     private void OnRecordDeleted(RecordClosedOrDeletedEvent e) => RequestClose(e.Record);
@@ -80,9 +107,33 @@ public sealed partial class StickyNote : Popout
 
     private void RichTextBox_Pasting(object? sender, DataObjectPastingEventArgs e) => HandlePaste(sender, e);
 
+    private void SearchPopup_Closed(object sender, EventArgs e)
+    {
+        NoteBox.Focus();
+    }
+
+    private void SearchPopup_Opened(object? sender, EventArgs e)
+    {
+        ISPText.Focus();
+        ISPText.SelectAll();
+    }
+
+    private void SelectColor(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not UIElement element)
+            return;
+
+        TextColorPicker.OpenFor(element, "PT", NoteBox);
+    }
+
     private void StickyNote_PreviewKeyDown(object? sender, KeyEventArgs e)
     {
         if (NoteBox is null || e.Handled)
+            return;
+
+        if (TextColorPicker.ViewModel.IsColorGridOpen
+            || TextColorPicker.ViewModel.IsCustomSelectionOpen
+            || InternalSearchPopup.IsKeyboardFocusWithin)
             return;
 
         if (e.Key == Key.Escape)
@@ -97,8 +148,25 @@ public sealed partial class StickyNote : Popout
 
         switch (e.Key)
         {
+            case Key.C when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                SelectColor(NoteBox, e);
+                e.Handled = true;
+                break;
+            case Key.E when (Keyboard.Modifiers & ModifierKeys.Alt) != 0:
+                var outFile = DialogNoteFileSelect(outgoing: true);
+                if (string.IsNullOrWhiteSpace(outFile))
+                    break;
+
+                ViewModel.Export(outFile);
+                e.Handled = true;
+                break;
             case Key.E when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
                 EditingCommands.AlignCenter.Execute(null, NoteBox);
+                e.Handled = true;
+                break;
+            case Key.F:
+                InternalSearchPopup.IsOpen = true;
+                ISPText.Focus();
                 e.Handled = true;
                 break;
             case Key.I when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:

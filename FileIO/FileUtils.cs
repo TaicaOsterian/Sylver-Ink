@@ -46,6 +46,25 @@ internal static class FileUtils
         return dialog.ShowDialog() is true ? dialog.FileName : string.Empty;
     }
 
+    internal static string DialogNoteFileSelect(bool outgoing = false, int filterIndex = 1, string? defaultName = null)
+    {
+        FileDialog dialog = outgoing ? new SaveFileDialog()
+        {
+            FileName = defaultName ?? string.Empty,
+            Filter = Strings.FileFilter_Note,
+        } : new OpenFileDialog()
+        {
+            CheckFileExists = true,
+            Filter = Strings.FileFilter_Note,
+            InitialDirectory = DocumentsFolder,
+        };
+
+        dialog.FilterIndex = filterIndex;
+        dialog.ValidateNames = true;
+
+        return dialog.ShowDialog() is true ? dialog.FileName : string.Empty;
+    }
+
     /// <summary>
     /// Deletes a file if it exists.
     /// </summary>

@@ -33,6 +33,14 @@ internal sealed class StickyNoteViewModel : NoteEditorViewModel
         OpenQueries.RemoveAll(query => query.ViewModel.Record.Equals(Record));
     }
 
+    internal async void Export(string fileName)
+    {
+        if (Document is null)
+            return;
+
+        await Export(fileName, Document);
+    }
+
     private void View(object? param)
     {
         ForceClose?.Invoke(this, EventArgs.Empty);

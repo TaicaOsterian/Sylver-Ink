@@ -10,8 +10,6 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
     private bool _isLive = true;
     private int _revisionIndex;
     private string _saveLabel = Strings.Word_Save!;
-    private string _searchCount = string.Empty;
-    private string _searchText = string.Empty;
 
     private int BackstepIndex => Record.GetNumRevisions() - RevisionIndex;
     private bool Saving;
@@ -78,45 +76,18 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
         }
     }
 
-    public string SearchCount
-    {
-        get => _searchCount;
-        set
-        {
-            _searchCount = value;
-            OnPropertyChanged();
-        }
-    }
-
-    public string SearchText
-    {
-        get => _searchText;
-        set
-        {
-            _searchText = value;
-            OnPropertyChanged();
-        }
-    }
-
-    public ICommand CloseSearchPopupCommand { get; }
     public ICommand DeleteCommand { get; }
-    public ICommand FindNextCommand { get; }
-    public ICommand FindPreviousCommand { get; }
     public ICommand NavigateNextCommand { get; }
     public ICommand NavigatePreviousCommand { get; }
     public ICommand ReturnCommand { get; }
     public ICommand SaveCommand { get; }
 
-    internal event EventHandler? RequestCloseSearchPopup;
     internal event EventHandler<DocumentRefreshEventArgs>? RequestRefresh;
     internal event EventHandler? RequestUpdateInsertionColor;
 
     internal NoteTabViewModel() : base()
     {
-        CloseSearchPopupCommand = new RelayCommand(_ => RequestCloseSearchPopup?.Invoke(this, EventArgs.Empty));
         DeleteCommand = new RelayCommand(Delete);
-        FindNextCommand = new RelayCommand(FindNext);
-        FindPreviousCommand = new RelayCommand(FindPrevious);
         NavigateNextCommand = new RelayCommand(NavigateNext, CanNavigateNext);
         NavigatePreviousCommand = new RelayCommand(NavigatePrevious, CanNavigatePrevious);
         ReturnCommand = new RelayCommand(Return);
@@ -229,41 +200,11 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
 
     internal async void Export(string fileName)
     {
-        if (Document is null || (!IsLive && HistoricalDocument is null))
+        var document = IsLive ? Document : HistoricalDocument;
+        if (document is null)
             return;
 
-        try
-        {
-            IsLive = false;
-
-            using var stream = new FileStream(fileName, FileMode.Create, FileAccess.Write, FileShare.None);
-            using var writer = new StreamWriter(stream);
-            await writer.WriteAsync(TextConverter.Save(Document, TextFormat.Markdown));
-        }
-        catch (Exception ex)
-        {
-            EventBus.Publish<NotificationRequestedEvent>(new(string.Format(CultureInfo.CurrentCulture, CompositeCache.CacheMessageFailedToExportNote.Format, fileName)));
-            App.LogException(ex);
-            return;
-        }
-        finally
-        {
-            IsLive = true;
-        }
-    }
-
-    private void FindNext(object? param)
-    {
-        var count = FlowDocumentUtils.ScrollToText(Document, SearchText);
-        var countFormat = count == 0 ? "No" : $"{count:N0}";
-        SearchCount = $"{countFormat} matches found.";
-    }
-
-    private void FindPrevious(object? param)
-    {
-        var count = FlowDocumentUtils.ScrollToText(Document, SearchText, LogicalDirection.Backward);
-        var countFormat = count == 0 ? "No" : $"{count:N0}";
-        SearchCount = $"{countFormat} matches found.";
+        await Export(fileName, document);
     }
 
     private void NavigateNext(object? param)

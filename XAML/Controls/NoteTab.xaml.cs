@@ -1,5 +1,4 @@
-﻿using Microsoft.Win32;
-using System.Windows.Threading;
+﻿using System.Windows.Threading;
 using static SylverInk.Interop.ClipboardUtils;
 
 namespace SylverInk.XAML.Controls;
@@ -34,25 +33,6 @@ public sealed partial class NoteTab : UserControl
     }
 
     private void DetectImageDoubleClick(object sender, RoutedEventArgs e) => ImageContainer.DetectImageDoubleClick(sender, e);
-
-    private static string DialogNoteFileSelect(bool outgoing = false, int filterIndex = 1, string? defaultName = null)
-    {
-        FileDialog dialog = outgoing ? new SaveFileDialog()
-        {
-            FileName = defaultName ?? string.Empty,
-            Filter = Strings.FileFilter_Note,
-        } : new OpenFileDialog()
-        {
-            CheckFileExists = true,
-            Filter = Strings.FileFilter_Note,
-            InitialDirectory = DocumentsFolder,
-        };
-
-        dialog.FilterIndex = filterIndex;
-        dialog.ValidateNames = true;
-
-        return dialog.ShowDialog() is true ? dialog.FileName : string.Empty;
-    }
 
     private void ISPText_KeyDown(object sender, KeyEventArgs e)
     {
@@ -134,7 +114,7 @@ public sealed partial class NoteTab : UserControl
                 e.Handled = true;
                 break;
             case Key.E when (Keyboard.Modifiers & ModifierKeys.Alt) != 0:
-                var outFile = DialogNoteFileSelect(true);
+                var outFile = DialogNoteFileSelect(outgoing: true);
                 if (string.IsNullOrWhiteSpace(outFile))
                     break;
 
@@ -244,7 +224,6 @@ public sealed partial class NoteTab : UserControl
             return;
 
         TextColorPicker.OpenFor(element, "PT", NoteBox);
-        //TextColorPicker.Focus();
     }
 
     private void Undo(object sender, ExecutedRoutedEventArgs e)

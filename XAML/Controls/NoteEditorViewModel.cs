@@ -1,4 +1,5 @@
 ﻿using Microsoft.Win32;
+using System.Globalization;
 using System.Threading;
 
 namespace SylverInk.XAML.Controls;
@@ -20,6 +21,8 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
     private int _originalRevisionCount;
     private string _originalText = string.Empty;
     private NoteRecord _record;
+    private string _searchCount = string.Empty;
+    private string _searchText = string.Empty;
 
     public bool Autosaving
     {
@@ -152,16 +155,44 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         }
     }
 
+    public string SearchCount
+    {
+        get => _searchCount;
+        set
+        {
+            _searchCount = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string SearchText
+    {
+        get => _searchText;
+        set
+        {
+            _searchText = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public ICommand CloseSearchPopupCommand { get; }
+    public ICommand FindNextCommand { get; }
+    public ICommand FindPreviousCommand { get; }
     public ICommand InsertImageCommand { get; }
+
+    internal event EventHandler? RequestCloseSearchPopup;
 
     internal NoteEditorViewModel()
     {
+        CloseSearchPopupCommand = new RelayCommand(_ => RequestCloseSearchPopup?.Invoke(this, EventArgs.Empty));
+        FindNextCommand = new RelayCommand(FindNext);
+        FindPreviousCommand = new RelayCommand(FindPrevious);
+        InsertImageCommand = new RelayCommand(InsertImage);
+
         _cts = new();
         _record = new();
         _document = _record.GetDocument();
         _caretPosition = _document.ContentStart;
-
-        InsertImageCommand = new RelayCommand(InsertImage);
     }
 
     private async void Autosave()
@@ -344,6 +375,36 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
     {
         Record?.EraseAutosave();
         EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
+    }
+
+    protected static async Task Export(string fileName, FlowDocument document)
+    {
+        try
+        {
+            using var stream = new FileStream(fileName, FileMode.Create, FileAccess.Write, FileShare.None);
+            using var writer = new StreamWriter(stream);
+            await writer.WriteAsync(TextConverter.Save(document, TextFormat.Markdown));
+        }
+        catch (Exception ex)
+        {
+            EventBus.Publish<NotificationRequestedEvent>(new(string.Format(CultureInfo.CurrentCulture, CacheMessageFailedToExportNote.Format, fileName)));
+            App.LogException(ex);
+            return;
+        }
+    }
+
+    private void FindNext(object? param)
+    {
+        var count = FlowDocumentUtils.ScrollToText(Document, SearchText);
+        var countFormat = count == 0 ? "No" : $"{count:N0}";
+        SearchCount = $"{countFormat} matches found.";
+    }
+
+    private void FindPrevious(object? param)
+    {
+        var count = FlowDocumentUtils.ScrollToText(Document, SearchText, LogicalDirection.Backward);
+        var countFormat = count == 0 ? "No" : $"{count:N0}";
+        SearchCount = $"{countFormat} matches found.";
     }
 
     private void InsertImage(object? param)
