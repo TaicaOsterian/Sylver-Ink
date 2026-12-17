@@ -639,6 +639,10 @@ public sealed class ContextSettings : ViewModelBase
                     case "AccentForeground":
                         _accentForeground = BrushFromBytes(keyValue[1]);
                         break;
+                    case "CycleOpenNotesHotKey":
+                        _cycleOpenNotesHotKey = HotKey.FromString(keyValue[1]);
+                        _cycleOpenNotesHotKey.KeyID = HotKeyUtils.CycleOpenNotesHotKeyID;
+                        break;
                     case "FirstRun":
                         if (!bool.TryParse(keyValue[1], out var firstRun))
                             firstRun = true;
@@ -888,6 +892,7 @@ public sealed class ContextSettings : ViewModelBase
     internal void Save() => File.WriteAllLines(SettingsFile, [
         $"AccentBackground:{BytesFromBrush(_accentBackground)}",
         $"AccentForeground:{BytesFromBrush(_accentForeground)}",
+        $"CycleOpenNotesHotKey:{CycleOpenNotesHotKey.ToString(false)}",
         $"FirstRun:{FirstRun}",
         $"FontFamily:{MainFontFamily?.Source}",
         $"FontSize:{MainFontSize.ToString(CultureInfo.InvariantCulture)}",
