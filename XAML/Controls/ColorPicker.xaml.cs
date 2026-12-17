@@ -8,7 +8,7 @@ namespace SylverInk.XAML.Controls;
 /// </summary>
 public sealed partial class ColorPicker : UserControl
 {
-    private List<SolidColorBrush> AvailableBrushes { get; } = [];
+    private List<SolidColorBrush> AvailableBrushes { get; set; } = [];
     private string? ColorTag { get; set; }
     private Brush? LastColorSelection { get; set; }
     private RichTextBox? TextTarget { get; set; }
@@ -127,12 +127,37 @@ public sealed partial class ColorPicker : UserControl
             AvailableBrushes.Add(brushCopy);
         }
 
-        AvailableBrushes.Sort(new Comparison<SolidColorBrush>((brush1, brush2) =>
+        static (double H, double S, double V) GetHSV(SolidColorBrush b)
         {
-            var HSV1 = HSVFromRGB(brush1);
-            var HSV2 = HSVFromRGB(brush2);
-            return HSV1.CompareTo(HSV2);
-        }));
+            double r = b.Color.R / 255.0;
+            double g = b.Color.G / 255.0;
+            double bl = b.Color.B / 255.0;
+
+            double max = Math.Max(r, Math.Max(g, bl));
+            double min = Math.Min(r, Math.Min(g, bl));
+            double delta = max - min;
+
+            double h = 0.0;
+            if (delta > 0)
+            {
+                if (max == r) h = 60.0 * (((g - bl) / delta) % 6.0);
+                else if (max == g) h = 60.0 * (((bl - r) / delta) + 2.0);
+                else h = 60.0 * (((r - g) / delta) + 4.0);
+                if (h < 0) h += 360.0;
+            }
+
+            double s = max == 0 ? 0 : delta / max;
+            return (h, s, max);
+        }
+
+        AvailableBrushes = [.. AvailableBrushes
+            .Select(b => new { Brush = b, Hsv = GetHSV(b), Lum = GetRelativeLuminance(b.Color) })
+            .OrderBy(x => x.Hsv.S < 0.05 ? 0 : 1)
+            .ThenBy(x => x.Hsv.S < 0.05 ? 0 : (int)(((x.Hsv.H + 15.0) % 360.0) / 30.0))
+            .ThenBy(x => x.Lum)
+            .Select(x => x.Brush)];
+
+        return;
     }
 
     private void InitColorGrid()

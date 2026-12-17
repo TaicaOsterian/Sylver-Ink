@@ -177,7 +177,7 @@ internal static class VisualUtils
 
     internal static SolidColorBrush HSVToRGB(uint hsv)
     {
-        var H = (double)((hsv >> 16) & 0xFF);
+        var H = ((hsv >> 16) & 0xFF) / 0.7083333333;
         var S = (hsv >> 8 & 0xFF) / 255.0;
         var V = (hsv & 0xFF) / 255.0;
         var C = V * S;

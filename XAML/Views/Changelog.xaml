@@ -28,10 +28,12 @@
                HorizontalAlignment="Right"
                Margin="10"
                x:Name="TitleLabel">
-            <TextBlock x:Name="TitleLabelBlock" />
+            <TextBlock TextWrapping="WrapWithOverflow"
+                       x:Name="TitleLabelBlock" />
         </Label>
         
-        <RichTextBox utils:RichTextBoxUtils.AcceptFileDrop="False"
+        <RichTextBox AutomationProperties.LabeledBy="TitleLabel"
+                     utils:RichTextBoxUtils.AcceptFileDrop="False"
                      Focusable="True"
                      Grid.Row="1"
                      IsInactiveSelectionHighlightEnabled="True"

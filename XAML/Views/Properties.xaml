@@ -144,6 +144,7 @@
                            x:Name="FormatText" />
 
                     <TextBlock AutomationProperties.LabeledBy="{Binding ElementName=PathLabel}"
+                               Background="Transparent"
                                FontFamily="{Binding AppSettings.MainFontFamily}"
                                FontSize="{Binding AppSettings.MainFontSize}"
                                Foreground="{Binding AppSettings.MenuForeground}"
