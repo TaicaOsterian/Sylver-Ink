@@ -74,7 +74,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Docs\**\*.md" />
+	  <EmbeddedResource Include="Docs\**\*.md" />
+	  <EmbeddedResource Include="CHANGELOG" />
   </ItemGroup>
   
   <ItemGroup>

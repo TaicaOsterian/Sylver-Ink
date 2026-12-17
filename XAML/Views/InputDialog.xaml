@@ -20,7 +20,7 @@
            Placement="Center"
            PopupAnimation="Fade"
            StaysOpen="False"
-           Width="275"
+           Width="325"
            x:Name="PART_Popup">
         <Border BorderBrush="{Binding AppSettings.MenuForeground}"
                 BorderThickness="1">
@@ -43,6 +43,7 @@
                              Loaded="DialogTextBox_Loaded"
                              Margin="10"
                              Text="{Binding DialogResult, UpdateSourceTrigger=PropertyChanged}"
+                             Width="120"
                              x:Name="DialogTextBox" />
 
                     <TextBlock Foreground="{Binding AppSettings.AccentForeground}"

@@ -266,6 +266,9 @@ length</value>
   <data name="FileFormatUnsupported" xml:space="preserve">
     <value>The file format is unsupported.</value>
   </data>
+  <data name="HelpText_AssignAltTextToImage" xml:space="preserve">
+    <value>Assign a helpful label to the image, to be announced by a screen reader.</value>
+  </data>
   <data name="HelpText_Rename" xml:space="preserve">
     <value>Enter the new name of the database here.</value>
   </data>
@@ -348,6 +351,9 @@ Remember to press Import to finalize your changes!</value>
   </data>
   <data name="Label_AlignRight" xml:space="preserve">
     <value>Align right</value>
+  </data>
+  <data name="Label_AssignAltText" xml:space="preserve">
+    <value>Set image alt text:</value>
   </data>
   <data name="Label_Backup" xml:space="preserve">
     <value>Backup...</value>

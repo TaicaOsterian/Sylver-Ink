@@ -90,13 +90,13 @@ public sealed partial class DatabaseControl : UserControl
         MenuItem itemOpen = new()
         {
             Header = Strings.Word_Open,
-            Style = (Style)Application.Current.FindResource("ContextMenuItemStyle")
+            InputGestureText = $"{Strings.Key_Enter}/{Strings.Key_Space}",
         };
 
         MenuItem itemDelete = new()
         {
             Header = Strings.Word_Delete,
-            Style = (Style)Application.Current.FindResource("ContextMenuItemStyle")
+            InputGestureText = $"{Strings.Key_Ctrl}+{HotKey.GetLocalizedKeyName(Key.D)}",
         };
 
         itemOpen.Click += ContextOpen;

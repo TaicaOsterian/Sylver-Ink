@@ -18,7 +18,11 @@ internal sealed class Subscription(Delegate handler, bool marshalToUi)
             return;
 
         var action = (Action<T>)Delegate.CreateDelegate(_delegateType, target, _method);
-        action(message);
+
+        if (MarshalToUI)
+            Concurrent(action, message);
+        else
+            action(message);
     }
 
     internal bool Matches(Delegate other) => _method == other.Method && Equals(_targetRef?.Target, other.Target);

@@ -256,6 +256,9 @@ de las notas</value>
   <data name="FileFormatUnsupported" xml:space="preserve">
     <value>El formato de archivo no es compatible.</value>
   </data>
+  <data name="HelpText_AssignAltTextToImage" xml:space="preserve">
+    <value>Asigna una etiqueta útil a la imagen, para que sea anunciada por un lector de pantalla.</value>
+  </data>
   <data name="HelpText_Rename" xml:space="preserve">
     <value>Escriba aquí el nuevo nombre para la base de datos.</value>
   </data>
@@ -330,6 +333,9 @@ Recuerda presionar Importar para finalizar tus cambios!</value>
   </data>
   <data name="Label_AlignRight" xml:space="preserve">
     <value>Alinear a la derecha</value>
+  </data>
+  <data name="Label_AssignAltText" xml:space="preserve">
+    <value>Texto alternativo de la imagen:</value>
   </data>
   <data name="Label_Backup" xml:space="preserve">
     <value>Respaldo...</value>

@@ -10,7 +10,7 @@ internal class NetConnection : IDisposable
 {
     internal bool Active;
     protected IPAddress? Address;
-    protected Database? DB;
+    protected Database DB;
     protected bool _disposed;
     protected byte? Flags;
     internal System.Windows.Shapes.Ellipse? Indicator;
@@ -19,7 +19,7 @@ internal class NetConnection : IDisposable
     protected NetConnection(Database DB)
     {
         this.DB = DB;
-        EventBus.Subscribe<NetworkStatusChangedEvent>(OnNetworkStatusChanged);
+        EventBus.Subscribe<NetworkStatusChangedEvent>(OnNetworkStatusChanged, true);
     }
 
     protected virtual void Dispose(bool disposing)
@@ -30,7 +30,6 @@ internal class NetConnection : IDisposable
         if (disposing)
         {
             Address = null;
-            DB = null;
             Indicator = null;
             EventBus.Unsubscribe<NetworkStatusChangedEvent>(OnNetworkStatusChanged);
         }
@@ -72,9 +71,6 @@ internal class NetConnection : IDisposable
 
     protected async Task<byte[]> ParseNetworkMessage(TcpClient client)
     {
-        if (DB is null)
-            return [];
-
         int oldData;
 
         do

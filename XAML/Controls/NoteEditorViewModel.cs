@@ -274,6 +274,27 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         }
     }
 
+    internal bool CheckForImageExpansion()
+    {
+        if (Document?.Parent is not RichTextBox NoteBox)
+            return false;
+
+        if (NoteBox.Selection.IsEmpty)
+            return false;
+
+        var pointer = NoteBox.Selection.Start;
+        while (pointer is not null && pointer.CompareTo(NoteBox.Selection.End) == -1)
+        {
+            if (pointer.GetAdjacentElement(LogicalDirection.Forward) is InlineUIContainer uiContainer && uiContainer.Child is ImageContainer imgContainer)
+            {
+                imgContainer.ExpandImage();
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     internal bool ConfirmExit()
     {
         if (!CommonUtils.Settings.PromptOnUnsaved)

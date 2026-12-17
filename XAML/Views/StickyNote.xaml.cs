@@ -107,6 +107,16 @@ public sealed partial class StickyNote : Popout
             return;
         }
 
+        // Expand nearby ImageContainer.
+        if (e.Key == Key.Enter && (Keyboard.Modifiers & ModifierKeys.Shift) != 0)
+        {
+            if (!ViewModel.CheckForImageExpansion())
+                return;
+
+            e.Handled = true;
+            return;
+        }
+
         if ((Keyboard.Modifiers & ModifierKeys.Control) == 0)
             return;
 

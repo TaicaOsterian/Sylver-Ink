@@ -1,7 +1,4 @@
-﻿using System.Net.Http;
-using System.Net.Http.Headers;
-using System.Reflection;
-using System.Text;
+﻿using System.Text;
 using System.Windows.Media.Imaging;
 using System.Xml;
 
@@ -9,14 +6,6 @@ namespace SylverInk.Interop;
 
 internal static class ClipboardUtils
 {
-    private static readonly HttpClient fileClient = new();
-
-    static ClipboardUtils()
-    {
-        fileClient.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Sylver-Ink", Assembly.GetExecutingAssembly().GetName().Version?.ToString(3)));
-        fileClient.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("(+https://motebeta.com/sylverink; taica@motebeta.com)"));
-    }
-
     private static Uri? ExtractHtmlImageUri(string baseHtml)
     {
         var html = baseHtml.ReplaceLineEndings();
@@ -179,21 +168,7 @@ internal static class ClipboardUtils
     {
         try
         {
-            switch (uri.Scheme)
-            {
-                case "data":
-                    return ImageContainer.FromBase64(uri.AbsolutePath);
-                case "file":
-                    return ImageContainer.Load(uri.LocalPath);
-                case "ftp":
-                case "ftps":
-                case "http":
-                case "https":
-                    var stream = await fileClient.GetStreamAsync(uri);
-                    return ImageContainer.FromStream(stream);
-                default:
-                    return null;
-            }
+            return await FromUri(uri);
         }
         catch (Exception ex)
         {

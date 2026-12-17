@@ -1,10 +1,21 @@
 ﻿using System.Globalization;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Reflection;
 using System.Windows.Media.Imaging;
 
 namespace SylverInk.FileIO;
 
 internal static class BitmapUtils
 {
+    private static readonly HttpClient fileClient = new();
+
+    static BitmapUtils()
+    {
+        fileClient.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Sylver-Ink", Assembly.GetExecutingAssembly().GetName().Version?.ToString(3)));
+        fileClient.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("(+https://motebeta.com/sylverink; taica@motebeta.com)"));
+    }
+
     /// <summary>
     /// Splits a "format;base64,payload" string (as emitted by
     /// <see cref="ImageContainer.ToBase64"/>) into the MIME type and decoded bytes.
@@ -16,6 +27,9 @@ internal static class BitmapUtils
         try
         {
             var format = string.Empty;
+
+            if (data.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+                data = data[5..];
 
             if (data.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
             {
@@ -49,6 +63,27 @@ internal static class BitmapUtils
         {
             App.LogException(ex);
             return ([], string.Empty);
+        }
+    }
+
+    internal static async Task<ImageContainer?> FromUri(Uri uri)
+    {
+        switch (uri.Scheme)
+        {
+            case "data":
+                return ImageContainer.FromBase64(uri.AbsolutePath);
+            case "file":
+                return ImageContainer.Load(uri.LocalPath);
+            case "ftp":
+            case "ftps":
+            case "http":
+            case "https":
+                {
+                    await using var stream = await fileClient.GetStreamAsync(uri);
+                    return ImageContainer.FromStream(stream);
+                }
+            default:
+                return null;
         }
     }
 

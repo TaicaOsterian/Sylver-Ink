@@ -85,6 +85,8 @@ internal sealed partial class MarkdownConverter : ITextConverter
         if (run.Parent is not Paragraph paragraph)
             return string.Empty;
 
+        string text = run.Text;
+
         var fontStyle = run.FontStyle == paragraph.FontStyle ? FontStyles.Normal : run.FontStyle;
         var fontWeight = run.FontWeight == paragraph.FontWeight ? FontWeights.Normal : run.FontWeight;
 
@@ -97,7 +99,19 @@ internal sealed partial class MarkdownConverter : ITextConverter
         bool hasFontFamily = run.FontFamily != paragraph.FontFamily;
         bool hasFontSize = run.FontSize != paragraph.FontSize;
 
-        string text = run.Text;
+        var headerLevel = (int)Math.Ceiling(4.0 - (paragraph.FontSize - Settings.MainFontSize) / 2.0);
+        switch (headerLevel)
+        {
+            case 1:
+                text = $"# {text}";
+                break;
+            case 2:
+                text = $"## {text}";
+                break;
+            case 3:
+                text = $"### {text}";
+                break;
+        }
 
         if (hasBackground || hasForeground || hasFontFamily || hasFontSize || underline)
         {
@@ -518,13 +532,14 @@ internal sealed partial class MarkdownConverter : ITextConverter
                             content.Append("**");
                             break;
                         case Hyperlink link when link.Inlines.FirstInline is Run linkRun:
-                            content.Append(CultureInfo.CurrentCulture, $"[{linkRun.Text}](#{link.CommandParameter ?? link.NavigateUri})");
+                            content.Append(CultureInfo.InvariantCulture, $"[{linkRun.Text}]({link.CommandParameter ?? link.NavigateUri})");
+                            pointer = linkRun.ContentEnd;
                             break;
                         case InlineUIContainer ic when ic.Child is ImageContainer img:
                             ImageEmbeds.Add(img.ToBase64());
-                            if (AutomationProperties.GetName(img) is not string imgName)
+                            if (AutomationProperties.GetName(img) is not string imgName || string.IsNullOrWhiteSpace(imgName))
                                 imgName = $"Image {ImageEmbeds.Count}";
-                            content.Append(CultureInfo.CurrentCulture, $"![{imgName}][img{ImageEmbeds.Count - 1}]");
+                            content.Append(CultureInfo.InvariantCulture, $"![{imgName}][img{ImageEmbeds.Count - 1}]");
                             break;
                         case Italic:
                             content.Append('*');
@@ -536,7 +551,7 @@ internal sealed partial class MarkdownConverter : ITextConverter
                         case ListItem:
                             listItemCounter++;
                             if (activeListStyle == TextMarkerStyle.Decimal)
-                                content.Append(CultureInfo.CurrentCulture, $"{listItemCounter}. ");
+                                content.Append(CultureInfo.InvariantCulture, $"{listItemCounter}. ");
                             else
                                 content.Append("- ");
                             break;
@@ -549,7 +564,7 @@ internal sealed partial class MarkdownConverter : ITextConverter
                                 _ => "left",
                             };
 
-                            content.Append(CultureInfo.CurrentCulture, $"<p style=\"text-align: {align};\">");
+                            content.Append(CultureInfo.InvariantCulture, $"<p style=\"text-align: {align};\">");
                             break;
                         case Run run:
                             content.Append(GetRunConversion(run));
@@ -567,9 +582,6 @@ internal sealed partial class MarkdownConverter : ITextConverter
                 case TextPointerContext.ElementEnd:
                     if (element is null)
                         continue;
-
-                    while (content.Length > 0 && content[^1] == ' ')
-                        content.Length--;
 
                     switch (element)
                     {
@@ -617,7 +629,7 @@ internal sealed partial class MarkdownConverter : ITextConverter
         }
 
         for (int i = 0; i < ImageEmbeds.Count; i++)
-            content.Append(CultureInfo.CurrentCulture, $"\r\n\r\n[img{i}]: {ImageEmbeds[i]}");
+            content.Append(CultureInfo.InvariantCulture, $"\r\n\r\n[img{i}]: {ImageEmbeds[i]}");
 
         ImageEmbeds.Clear();
         return content.ToString();

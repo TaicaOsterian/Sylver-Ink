@@ -22,12 +22,15 @@ internal sealed class NetClient : NetConnection
                 DBClient.Connect(Address!, TcpPort);
                 DBClient.GetStream().Write(new List<byte>([Flags ?? 0]).ToArray());
 
+                EventBus.Publish<NetworkStatusChangedEvent>(new()
+                {
+                    Database = DB,
+                    Status = IndicatorStatus.Connected
+                });
+
                 while (!task.CancellationPending)
                 {
                     Thread.Sleep(500);
-
-                    if (this.DB is null)
-                        return;
 
                     if (Connected == false)
                         return;
@@ -79,6 +82,12 @@ internal sealed class NetClient : NetConnection
             SendBufferSize = int.MaxValue
         };
 
+        EventBus.Publish<NetworkStatusChangedEvent>(new()
+        {
+            Database = DB,
+            Status = IndicatorStatus.Connecting
+        });
+
         try
         {
             WatchTask.RunWorkerAsync();
@@ -87,9 +96,9 @@ internal sealed class NetClient : NetConnection
         catch (Exception e)
         {
             App.LogException(e);
+            Disconnect();
             EventBus.Publish(new NotificationRequestedEvent(Strings.FailedConnection!));
-            if (DB is not null)
-                Concurrent(RemoveDatabase, DB, false);
+            Concurrent(RemoveDatabase, DB, false);
             return;
         }
     }
@@ -97,12 +106,20 @@ internal sealed class NetClient : NetConnection
     internal async void Disconnect()
     {
         DBClient.Close();
+
         do
         {
             Thread.Sleep(200);
         } while (DBClient.Connected);
+
         Active = false;
         Connected = false;
+
+        EventBus.Publish<NetworkStatusChangedEvent>(new()
+        {
+            Database = DB,
+            Status = IndicatorStatus.Inactive
+        });
     }
 
     protected override void Dispose(bool disposing)

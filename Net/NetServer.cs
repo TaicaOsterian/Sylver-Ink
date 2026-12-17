@@ -32,11 +32,14 @@ internal sealed class NetServer : NetConnection
             {
                 DBServer.Start(256);
 
+                EventBus.Publish<NetworkStatusChangedEvent>(new()
+                {
+                    Database = DB,
+                    Status = IndicatorStatus.Serving
+                });
+
                 while (!task.CancellationPending)
                 {
-                    if (this.DB is null)
-                        return;
-
                     Clients.ForEach(client =>
                     {
                         if (client.Available <= 0)
@@ -84,6 +87,11 @@ internal sealed class NetServer : NetConnection
             finally
             {
                 DBServer.Stop();
+                EventBus.Publish<NetworkStatusChangedEvent>(new()
+                {
+                    Database = DB,
+                    Status = IndicatorStatus.Inactive
+                });
             }
         };
 

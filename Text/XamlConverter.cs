@@ -28,7 +28,8 @@ internal sealed partial class XamlConverter : ITextConverter
 
         string stripped = Base64RunRegex().Replace(text, match =>
         {
-            var name = match.Groups[1].Value;
+            var nameMatch = TagValueRegex().Match(match.Groups[1].Value);
+            var name = nameMatch.Success ? nameMatch.Groups[1].Value : string.Empty;
             names.Add(name);
             var (bytes, format) = DecodeBase64(match.Groups[2].ValueSpan);
             images.Add((bytes, format));
@@ -37,7 +38,8 @@ internal sealed partial class XamlConverter : ITextConverter
 
         stripped = Base64BlockRegex().Replace(stripped, match =>
         {
-            var name = match.Groups[1].Value;
+            var nameMatch = TagValueRegex().Match(match.Groups[1].Value);
+            var name = nameMatch.Success ? nameMatch.Groups[1].Value : string.Empty;
             names.Add(name);
             var (bytes, format) = DecodeBase64(match.Groups[2].ValueSpan);
             images.Add((bytes, format));
@@ -133,7 +135,7 @@ internal sealed partial class XamlConverter : ITextConverter
                     }
 
                     sb.Append("<Run Tag=\"base64\"");
-                    if (AutomationProperties.GetName(inlineImg) is string imgName)
+                    if (AutomationProperties.GetName(inlineImg) is string imgName && !string.IsNullOrWhiteSpace(imgName))
                     {
                         sb.Append(" AutomationProperties.Name=\"")
                             .Append(imgName)
@@ -164,4 +166,7 @@ internal sealed partial class XamlConverter : ITextConverter
 
     [GeneratedRegex(@"<Image.*?>.*?</Image>")]
     private static partial Regex ImageTagRegex();
+
+    [GeneratedRegex(@"\s*?[\w=\P{Pc}\.]*?""(.*?)""")]
+    private static partial Regex TagValueRegex();
 }

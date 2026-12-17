@@ -419,8 +419,6 @@ public sealed class ImageContainer : Image, IDisposable
 
         container.Init(mime);
         RenderOptions.SetBitmapScalingMode(container, BitmapScalingMode.LowQuality);
-        container.Loaded += OnLoaded;
-        container.Unloaded += OnUnloaded;
 
         return container;
     }
@@ -520,12 +518,15 @@ public sealed class ImageContainer : Image, IDisposable
 
         if (!IsVisible || _parentWindow == null || ActualWidth == 0 || ActualHeight == 0)
         {
+            UnhookAncestorContextMenu();
             _delayTimer.Stop();
             return;
         }
 
         try
         {
+            HookAncestorContextMenu();
+
             GeneralTransform transform = TransformToAncestor(_parentWindow);
             Rect controlBounds = transform.TransformBounds(new Rect(0, 0, ActualWidth, ActualHeight));
             Rect windowBounds = new(0, 0, _parentWindow.ActualWidth, _parentWindow.ActualHeight);
@@ -541,7 +542,7 @@ public sealed class ImageContainer : Image, IDisposable
         }
     }
 
-    private void ExpandImage()
+    internal void ExpandImage()
     {
         ImageView view = new();
         view.Construct(Clone());
@@ -646,9 +647,9 @@ public sealed class ImageContainer : Image, IDisposable
         }
     }
 
-    private static void HookAncestorContextMenu(ImageContainer container)
+    private void HookAncestorContextMenu()
     {
-        DependencyObject? current = VisualTreeHelper.GetParent(container);
+        DependencyObject? current = VisualTreeHelper.GetParent(this);
         while (current != null)
         {
             if (current is FrameworkElement fe && fe.ContextMenu != null)
@@ -672,6 +673,8 @@ public sealed class ImageContainer : Image, IDisposable
         Stretch = Stretch.UniformToFill;
         if (FrameTiming.Count == 0)
             FrameTiming.Add(1_000_000L); // For a static image, apply the software-default delay of 100 milliseconds (here written as 10^6 ticks) to keep other routines happy.
+        Loaded += OnLoaded;
+        Unloaded += OnUnloaded;
         EndInit();
     }
 
@@ -780,7 +783,6 @@ public sealed class ImageContainer : Image, IDisposable
         }
 
         container.EvaluateVisibility();
-        HookAncestorContextMenu(container);
     }
 
     private static void OnUnloaded(object? sender, RoutedEventArgs e)
@@ -814,7 +816,8 @@ public sealed class ImageContainer : Image, IDisposable
 
         var dialog = new InputDialogViewModel()
         {
-
+            AutomationName = Strings.Label_AssignAltText,
+            AutomationHelpText = Strings.HelpText_AssignAltTextToImage,
         };
 
         string? newName = ViewModelBase.DialogService.ShowDialog(dialog, ParentWindow);
@@ -834,7 +837,7 @@ public sealed class ImageContainer : Image, IDisposable
         return mem.ToArray();
     }
 
-    internal string ToBase64() => $"{Format};base64,{Convert.ToBase64String(ToByteArray())}";
+    internal string ToBase64() => $"data:{Format};base64,{Convert.ToBase64String(ToByteArray())}";
 
     internal byte[] ToByteArray(string? exportFormat = null)
     {
@@ -886,5 +889,23 @@ public sealed class ImageContainer : Image, IDisposable
         }
 
         return _originalBytes;
+    }
+
+    private void UnhookAncestorContextMenu()
+    {
+        DependencyObject? current = VisualTreeHelper.GetParent(this);
+        while (current != null)
+        {
+            if (current is FrameworkElement fe && fe.ContextMenu != null)
+            {
+                bool added = true;
+                _hookedMenus.GetValue(fe, _ => { added = false; return _hookSentinel; });
+                if (added)
+                    fe.ContextMenuOpening -= OnAncestorContextMenuOpening;
+                _hookedMenus.Remove(fe);
+                return;
+            }
+            current = VisualTreeHelper.GetParent(current);
+        }
     }
 }

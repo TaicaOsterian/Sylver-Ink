@@ -10,25 +10,37 @@
     <Application.Resources>
         <ResourceDictionary>
             <conv:BooleanToVisibilityConverter x:Key="BoolToVis" />
-            
+
             <ControlTemplate TargetType="{x:Type MenuItem}"
                              x:Key="MenuItemTemplate">
                 <Border Background="{TemplateBinding Background}"
                         BorderBrush="{TemplateBinding BorderBrush}"
                         BorderThickness="{TemplateBinding BorderThickness}"
+                        SnapsToDevicePixels="True"
                         x:Name="HeaderBorder">
                     <Grid x:Name="HeaderGrid">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
+                            <ColumnDefinition SharedSizeGroup="MenuGestureGroup"
+                                              Width="Auto"/>
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <ContentPresenter ContentSource="Header"
+                        <ContentPresenter Grid.Column="0"
+                                          ContentSource="Header"
                                           Margin="5,4"
+                                          RecognizesAccessKey="True"
                                           VerticalAlignment="Center" />
 
-                        <Path Grid.Column="1"
-                              Data="M0,0 L4,4 L8,0"
+                        <TextBlock Foreground="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledForeground}"
+                                   Grid.Column="1"
+                                   Margin="20,0,4,0"
+                                   Text="{TemplateBinding InputGestureText}"
+                                   VerticalAlignment="Center"
+                                   x:Name="PART_Gesture"/>
+
+                        <Path Data="M0,0 L4,4 L8,0"
+                              Grid.Column="2"
                               Margin="6,0"
                               Stroke="{TemplateBinding Foreground}"
                               VerticalAlignment="Center"
@@ -53,20 +65,37 @@
                 <ControlTemplate.Triggers>
                     <Trigger Property="Role"
                              Value="SubmenuHeader">
-                        <Setter TargetName="Arrow"
-                                Property="Visibility"
+                        <Setter Property="Visibility"
+                                TargetName="Arrow"
                                 Value="Visible" />
-                        <Setter TargetName="PART_Popup"
-                                Property="Placement"
+                        <Setter Property="Placement"
+                                TargetName="PART_Popup"
                                 Value="Right" />
                         <Setter Property="MinWidth"
                                 Value="120" />
                     </Trigger>
 
                     <Trigger Property="Role"
+                             Value="TopLevelHeader">
+                        <Setter Property="Margin"
+                                TargetName="PART_Gesture"
+                                Value="0" />
+                    </Trigger>
+
+                    <Trigger Property="Role"
                              Value="SubmenuItem">
                         <Setter Property="MinWidth"
                                 Value="120" />
+                    </Trigger>
+
+                    <Trigger Property="IsHighlighted"
+                             Value="True">
+                        <Setter Property="Background"
+                                Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListBackground}" />
+                        <Setter Property="BorderBrush"
+                                Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListForeground}" />
+                        <Setter Property="Foreground"
+                                Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListForeground}" />
                     </Trigger>
 
                     <Trigger Property="IsEnabled"
@@ -77,26 +106,6 @@
                                 Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledBackground}" />
                         <Setter Property="Foreground"
                                 Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledForeground}" />
-                    </Trigger>
-
-                    <Trigger Property="IsKeyboardFocused"
-                             Value="True">
-                        <Setter Property="Background"
-                                Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListBackground}" />
-                        <Setter Property="BorderBrush"
-                                Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListForeground}" />
-                        <Setter Property="Foreground"
-                                Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListForeground}" />
-                    </Trigger>
-
-                    <Trigger Property="IsMouseOver"
-                             Value="True">
-                        <Setter Property="Background"
-                                Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListBackground}" />
-                        <Setter Property="BorderBrush"
-                                Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListForeground}" />
-                        <Setter Property="Foreground"
-                                Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListForeground}" />
                     </Trigger>
                 </ControlTemplate.Triggers>
             </ControlTemplate>
@@ -562,21 +571,6 @@
                         Value="{StaticResource MenuItemTemplate}" />
             </Style>
 
-            <Style BasedOn="{StaticResource {x:Type MenuItem}}"
-                   TargetType="{x:Type MenuItem}"
-                   x:Key="ContextMenuItemStyle">
-                <Setter Property="Background"
-                        Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=MenuBackground}" />
-                <Setter Property="BorderBrush"
-                        Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=AccentBackground}" />
-                <Setter Property="Foreground"
-                        Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=MenuForeground}" />
-                <Setter Property="Padding"
-                        Value="3,1" />
-                <Setter Property="Template"
-                        Value="{StaticResource MenuItemTemplate}" />
-            </Style>
-
             <Style x:Key="PopoutStyle"
                    TargetType="{x:Type local:Popout}">
                 <Setter Property="Template">
@@ -612,30 +606,10 @@
                     <Setter.Value>
                         <ContextMenu Placement="Mouse">
                             <ContextMenu.Resources>
-                                <Style TargetType="{x:Type MenuItem}">
+                                <Style BasedOn="{StaticResource {x:Type MenuItem}}"
+                                       TargetType="{x:Type MenuItem}">
                                     <Setter Property="CommandTarget"
-                                            Value="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
-                                    <Setter Property="HeaderTemplate">
-                                        <Setter.Value>
-                                            <DataTemplate>
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="20" />
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-
-                                                    <TextBlock Grid.Column="1"
-                                                               Text="{Binding}" />
-
-                                                    <TextBlock Grid.Column="2"
-                                                               Margin="15,0,0,0"
-                                                               Foreground="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledForeground}"
-                                                               Text="{Binding InputGestureText, RelativeSource={RelativeSource AncestorType=MenuItem}}" />
-                                                </Grid>
-                                            </DataTemplate>
-                                        </Setter.Value>
-                                    </Setter>
+                                            Value="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType={x:Type ContextMenu}}}" />
                                 </Style>
                             </ContextMenu.Resources>
 
