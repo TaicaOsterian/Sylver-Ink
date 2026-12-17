@@ -57,6 +57,7 @@ internal static partial class CommonUtils
     internal static List<ImageView> OpenImages { get; } = [];
     internal static List<StickyNote> OpenQueries { get; } = [];
     internal static NoteRecord? RecentSelection { get; set; }
+    internal static string[] ResourceNames { get; }
     internal static ContextSettings Settings { get; } = new();
     internal static bool SettingsLoaded { get; set; }
     internal static StringComparison SystemStringComparison = OperatingSystem.IsWindows()
@@ -65,6 +66,11 @@ internal static partial class CommonUtils
     internal static bool UpdatesChecked { get; set; }
     internal static double WindowHeight { get; set; }
     internal static double WindowWidth { get; set; }
+
+    static CommonUtils()
+    {
+        ResourceNames = Assembly.GetExecutingAssembly().GetManifestResourceNames();
+    }
 
     /// <summary>
     /// Dispatch an action to the main thread for synchronous execution.
@@ -114,20 +120,35 @@ internal static partial class CommonUtils
     /// <param name="callback">The function to be executed on the main thread</param>
     internal static TResult Concurrent<T1, T2, T3, TResult>(Func<T1, T2, T3, TResult> callback, T1 arg1, T2 arg2, T3 arg3) => (TResult)Application.Current.Dispatcher.Invoke(callback, arg1, arg2, arg3);
 
-    internal static Stream? GetHelpStream(string tag) => Assembly.GetExecutingAssembly().GetManifestResourceStream(GetHelpUri(tag));
+    /// <summary>
+    /// Format: {0} indicates where the localization identifier should be inserted.
+    /// </summary>
+    internal static Stream? GetResourceStream(string path) => Assembly.GetExecutingAssembly().GetManifestResourceStream(GetResourceUri(path));
 
-    internal static string GetHelpUri(string tag)
+    /// <summary>
+    /// Format: {0} indicates where the localization identifier should be inserted.
+    /// </summary>
+    internal static string GetResourceUri(string path)
     {
-        var names = Assembly.GetExecutingAssembly().GetManifestResourceNames();
+        if (!path.Contains("{0}"))
+            return path;
 
-        if (names.Contains($"SylverInk.Docs._{CultureInfo.CurrentCulture.LCID}.{tag}.md"))
-            return $"SylverInk.Docs._{CultureInfo.CurrentCulture.LCID}.{tag}.md";
+        string[] options = [
+            string.Format(CultureInfo.InvariantCulture, path, CultureInfo.CurrentUICulture.Name),
+            string.Format(CultureInfo.InvariantCulture, path, $"_{CultureInfo.CurrentUICulture.LCID}"),
+            string.Format(CultureInfo.InvariantCulture, path, "en-US"),
+            string.Format(CultureInfo.InvariantCulture, path, "_1033"),
+         ];
 
-        if (names.Contains($"SylverInk.Docs._1033.{tag}.md"))
-            return $"SylverInk.Docs._1033.{tag}.md";
+        if (options.FirstOrDefault(s => ResourceNames.Contains(s)) is string uri)
+            return uri;
 
         return string.Empty;
     }
+
+    internal static Stream? GetHelpStream(string tag) => GetResourceStream(GetHelpUri(tag));
+
+    internal static string GetHelpUri(string tag) => GetResourceUri($"SylverInk.Docs.{{0}}.{tag}.md");
 
     internal static async void HandleCheckInit()
     {

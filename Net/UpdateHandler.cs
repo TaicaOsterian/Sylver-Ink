@@ -13,7 +13,7 @@ internal static class UpdateHandler
     private static string GitReleasesURI { get; } = "https://api.github.com/repos/TaicaOsterian/Sylver-Ink/releases?per_page=1&page=1";
     internal static bool GracefulExit { get; private set; }
     internal static string TempUri { get; } = Path.Join(AppDataFolder, "SylverInk.msi");
-    internal static string UpdateLockUri { get; } = Path.Join(AppDataFolder, "~si_update.lock");
+    internal static string UpdateLockUri { get; } = Path.Join(AppDataFolder, "si_update.lock");
     internal static CancellationTokenSource UpdateTokenSource { get; private set; } = new();
     internal static Update UpdateWindow { get; } = new();
 

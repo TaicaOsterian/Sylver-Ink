@@ -2,13 +2,22 @@
 using SylverInk.Visuals;
 using System.Globalization;
 using System.Text;
-using System.Windows.Markup;
+using System.Threading;
 using System.Windows.Threading;
 
 namespace SylverInk;
 
 public sealed partial class App : Application
 {
+    public App()
+    {
+        CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentUICulture;
+        CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentUICulture;
+
+        Thread.CurrentThread.CurrentUICulture = CultureInfo.CurrentUICulture;
+        Thread.CurrentThread.CurrentCulture = CultureInfo.CurrentUICulture;
+    }
+
     private void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)
     {
         if (e.ExceptionObject is Exception ex)
@@ -101,11 +110,6 @@ public sealed partial class App : Application
 
     protected override async void OnStartup(StartupEventArgs e)
     {
-        FrameworkElement.LanguageProperty.OverrideMetadata(
-            typeof(FrameworkElement),
-            new FrameworkPropertyMetadata(
-                XmlLanguage.GetLanguage(CultureInfo.CurrentCulture.IetfLanguageTag)));
-
         base.OnStartup(e);
 
         //AppContext.SetSwitch("Switch.System.Windows.Controls.Text.UseAdornerForTextboxSelectionRendering", false);

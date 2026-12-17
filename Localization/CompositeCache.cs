@@ -39,5 +39,6 @@ internal static class CompositeCache
     internal static readonly CompositeFormat CacheTextNoSaverRegistered = CompositeFormat.Parse(Strings.Text_NoSaverRegistered!);
     internal static readonly CompositeFormat CacheUnableToLoadDatabase = CompositeFormat.Parse(Strings.UnableToLoadDatabase!);
     internal static readonly CompositeFormat CacheUnableToUpdate = CompositeFormat.Parse(Strings.UnableToUpdate!);
+    internal static readonly CompositeFormat CacheWhatsNewFormat = CompositeFormat.Parse(Strings.Label_WhatsNewFormat!);
     internal static readonly CompositeFormat CacheWordCount = CompositeFormat.Parse(Strings.WordCount!);
 }

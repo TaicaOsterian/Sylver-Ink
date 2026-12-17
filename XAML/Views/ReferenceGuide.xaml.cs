@@ -1,5 +1,4 @@
-﻿using System.Globalization;
-using System.Reflection;
+﻿using System.Reflection;
 
 namespace SylverInk.XAML;
 
@@ -123,6 +122,15 @@ public sealed partial class ReferenceGuide : Window
 
     private void PreviewMouseLeftDown(object sender, MouseButtonEventArgs e) => ImageContainer.DetectImageDoubleClick(sender, e);
 
+    private void TrySelectIntro()
+    {
+        if (HelpTree.SelectedItem is not null)
+            return;
+
+        if (_items.TryGetValue("Intro", out var intro))
+            intro.IsSelected = true;
+    }
+
     private void Window_KeyDown(object sender, KeyEventArgs e)
     {
         switch (e.Key)
@@ -137,21 +145,66 @@ public sealed partial class ReferenceGuide : Window
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
         if (_items.Count != 0)
+        {
+            TrySelectIntro();
             return;
+        }
 
-        var names = Assembly.GetExecutingAssembly().GetManifestResourceNames().Where(s => s.EndsWith(".md", StringComparison.OrdinalIgnoreCase)).ToList();
-        names.Sort();
+        var rawNames = Assembly.GetExecutingAssembly().GetManifestResourceNames().Where(s =>
+            s.StartsWith("SylverInk.Docs", StringComparison.OrdinalIgnoreCase)
+            && s.EndsWith(".md", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        var rawSplit = rawNames[0].Split('.');
+
+        var prefix = $"{rawSplit[0]}.{rawSplit[1]}.{rawSplit[2]}.";
+        var suffix = $".{rawSplit[^1]}";
+
+        var names = rawNames.Select(s => s.Replace(prefix, string.Empty).Replace(suffix, string.Empty))
+            .ToList();
+
+        var leaves = new HashSet<string>(
+            names.Where(name => !names.Any(other => other.StartsWith(name + ".", StringComparison.Ordinal))),
+            StringComparer.Ordinal);
+
+        names.Sort((a, b) =>
+        {
+            if (ReferenceEquals(a, b))
+                return 0;
+
+            var aParts = a.Split('.');
+            var bParts = b.Split('.');
+            var minLen = Math.Min(aParts.Length, bParts.Length);
+
+            var common = 0;
+            while (common < minLen && aParts[common] == bParts[common])
+                common++;
+
+            if (common == minLen)
+                return aParts.Length - bParts.Length;
+
+            var aSibling = string.Join('.', aParts, 0, common + 1);
+            var bSibling = string.Join('.', bParts, 0, common + 1);
+
+            var aLeaf = leaves.Contains(aSibling);
+            var bLeaf = leaves.Contains(bSibling);
+            if (aLeaf != bLeaf)
+                return aLeaf ? -1 : 1;
+
+            return string.CompareOrdinal(aSibling, bSibling);
+        });
+
+        names = [.. names.Select(s => $"{prefix}{s}{suffix}")];
 
         try
         {
             for (int i = 0; i < names.Count; i++)
             {
                 var item = CreateNewItem(names[i]);
-                if (item is null)
+                if (item is null || item.Tag is not string tag)
                     continue;
 
-                using Stream? stream = Assembly.GetExecutingAssembly().GetManifestResourceStream($"SylverInk.Docs._{CultureInfo.CurrentCulture.LCID}.{item.Tag}.md")
-                    ?? Assembly.GetExecutingAssembly().GetManifestResourceStream($"SylverInk.Docs._1033.{item.Tag}.md");
+                using Stream? stream = GetHelpStream(tag);
                 if (stream is null)
                     continue;
 
@@ -171,6 +224,8 @@ public sealed partial class ReferenceGuide : Window
                 if (split.Length == 1)
                     ViewModel.HelpItems.Add(item);
             }
+
+            TrySelectIntro();
         }
         catch (Exception ex)
         {

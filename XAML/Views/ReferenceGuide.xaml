@@ -33,6 +33,7 @@
 
         <TreeView Grid.RowSpan="2"
                   ItemsSource="{Binding HelpItems}"
+                  Margin="2"
                   SelectedItemChanged="HelpTree_SelectedItemChanged"
                   x:Name="HelpTree">
             <TreeView.Resources>
@@ -52,12 +53,12 @@
 
         <RichTextBox utils:RichTextBoxUtils.AcceptFileDrop="False"
                      Focusable="True"
-                     IsInactiveSelectionHighlightEnabled="True"
                      Grid.Column="1"
+                     IsInactiveSelectionHighlightEnabled="True"
                      IsDocumentEnabled="True"
                      IsReadOnly="True"
                      IsReadOnlyCaretVisible="True"
-                     Margin="1"
+                     Margin="2"
                      utils:RichTextBoxUtils.ObserveCaret="True"
                      PreviewMouseLeftButtonDown="PreviewMouseLeftDown"
                      x:Name="HelpBox" />

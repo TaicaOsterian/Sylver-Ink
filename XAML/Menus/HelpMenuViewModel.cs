@@ -3,16 +3,19 @@
 internal sealed class HelpMenuViewModel : ViewModelBase
 {
     private About? _about;
+    private Changelog? _changelog;
     private ReferenceGuide? _referenceGuide;
 
     public ICommand AboutCommand { get; }
     public ICommand CheckForUpdatesCommand { get; }
+    public ICommand OpenChangelogCommand { get; }
     public ICommand OpenReferenceGuideCommand { get; }
 
     internal HelpMenuViewModel()
     {
         AboutCommand = new RelayCommand(MenuShowAbout);
         CheckForUpdatesCommand = new RelayCommand(CheckForUpdates);
+        OpenChangelogCommand = new RelayCommand(OpenChangelog);
         OpenReferenceGuideCommand = new RelayCommand(OpenReferenceGuide);
     }
 
@@ -31,6 +34,19 @@ internal sealed class HelpMenuViewModel : ViewModelBase
         _about?.Show();
     }
 
+    internal void OpenChangelog(object? param)
+    {
+        if (_changelog is null || _changelog.IsClosed)
+        {
+            _changelog?.Close();
+            _changelog = new();
+            _changelog?.Show();
+        }
+
+        _changelog?.Activate();
+        _changelog?.Focus();
+    }
+
     internal void OpenReferenceGuide(object? param)
     {
         if (_referenceGuide is null || _referenceGuide.IsClosed)
@@ -45,7 +61,5 @@ internal sealed class HelpMenuViewModel : ViewModelBase
 
         if (param is string uri)
             EventBus.Publish(new HelpHyperlinkNavigateEvent(uri));
-
-        return;
     }
 }

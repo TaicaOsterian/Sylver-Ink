@@ -1,6 +1,5 @@
 ﻿using System.Collections.Concurrent;
 using System.Threading;
-using System.Windows.Threading;
 
 namespace SylverInk.Mvvm;
 
@@ -31,10 +30,7 @@ internal static class EventBus
         {
             try
             {
-                if (sub.MarshalToUI)
-                    Concurrent(sub.Invoke, message);
-                else
-                    sub.Invoke(message);
+                sub.Invoke(message);
             }
             catch (Exception ex)
             {

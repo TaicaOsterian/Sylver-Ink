@@ -512,6 +512,12 @@ Remember to press Import to finalize your changes!</value>
   <data name="Label_Trim" xml:space="preserve">
     <value>Trim...</value>
   </data>
+  <data name="Label_WhatsNew" xml:space="preserve">
+    <value>What's new?</value>
+  </data>
+  <data name="Label_WhatsNewFormat" xml:space="preserve">
+    <value>What's new in v{0}</value>
+  </data>
   <data name="LastChangedDate" xml:space="preserve">
     <value>Last changed date</value>
     <comment>"Date that an item was most recently changed"</comment>
@@ -718,6 +724,9 @@ Do you want to overwrite it?</value>
   </data>
   <data name="Title_Behavior" xml:space="preserve">
     <value>Behavior</value>
+  </data>
+  <data name="Title_Changelog" xml:space="preserve">
+    <value>Sylver Ink: What's New</value>
   </data>
   <data name="Title_Error" xml:space="preserve">
     <value>Sylver Ink: Error</value>

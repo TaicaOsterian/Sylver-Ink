@@ -5,7 +5,7 @@ namespace SylverInk.XAML;
 /// <summary>
 /// Interaction logic for InputDialog.xaml
 /// </summary>
-public partial class InputDialog : UserControl
+public sealed partial class InputDialog : UserControl
 {
     private DispatcherFrame? _dispatcherFrame;
     private Window? _owner;

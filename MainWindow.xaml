@@ -144,7 +144,10 @@
                           Header="{x:Static properties:Strings.Label_ReferenceGuide}" />
 
                 <Separator />
-                
+
+                <MenuItem Command="{Binding HelpMenu.OpenChangelogCommand}"
+                          Header="{x:Static properties:Strings.Label_WhatsNew}" />
+
                 <MenuItem Command="{Binding HelpMenu.CheckForUpdatesCommand}"
                           Header="{x:Static properties:Strings.CheckForUpdates}" />
 

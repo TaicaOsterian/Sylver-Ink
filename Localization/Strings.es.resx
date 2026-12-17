@@ -490,6 +490,12 @@ Recuerda presionar Importar para finalizar tus cambios!</value>
   <data name="Label_Trim" xml:space="preserve">
     <value>Recortar...</value>
   </data>
+  <data name="Label_WhatsNew" xml:space="preserve">
+    <value>¿Qué hay de nuevo?</value>
+  </data>
+  <data name="Label_WhatsNewFormat" xml:space="preserve">
+    <value>Novedades en la v{0}</value>
+  </data>
   <data name="LastChangedDate" xml:space="preserve">
     <value>Fecha del último cambio</value>
   </data>
@@ -683,6 +689,9 @@ Recuerda presionar Importar para finalizar tus cambios!</value>
   </data>
   <data name="Title_Behavior" xml:space="preserve">
     <value>Funcionamiento</value>
+  </data>
+  <data name="Title_Changelog" xml:space="preserve">
+    <value>Sylver Ink: Novedades</value>
   </data>
   <data name="Title_Error" xml:space="preserve">
     <value>Sylver Ink: Error</value>

@@ -1,5 +1,7 @@
 ﻿using SylverInk.XAML.Controls;
 using System.ComponentModel;
+using System.Globalization;
+using System.Windows.Markup;
 
 namespace SylverInk;
 
@@ -12,6 +14,8 @@ public sealed partial class MainWindow : Window
 
     internal MainWindow()
     {
+        Language = XmlLanguage.GetLanguage(CultureInfo.CurrentCulture.Name);
+
         DataContext = new MainWindowViewModel();
         ViewModel.FileMenu.RequestSelectDatabase += SelectDatabaseTab;
         InitializeComponent();
@@ -137,9 +141,16 @@ public sealed partial class MainWindow : Window
         PushViewportMetrics();
         EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
 
+        // Check if we've just updated. If so, display the changelog and forego checking for another update.
+        if (File.Exists(UpdateHandler.UpdateLockUri))
+        {
+            Erase(UpdateHandler.UpdateLockUri);
+            ViewModel.HelpMenu.OpenChangelog(null);
+            return;
+        }
+
         // Check for updates. This is a blocking call, so it has to be the very last thing that we do on startup.
         Erase(SessionFile);
-        Erase(UpdateHandler.UpdateLockUri);
         Erase(UpdateHandler.TempUri);
         await UpdateHandler.CheckForUpdates();
     }

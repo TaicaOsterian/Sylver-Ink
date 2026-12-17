@@ -1,18 +1,14 @@
 ﻿## Settings
 
--
 
 
 ### Behavior
 
--
 
 
 ### Appearance
 
--
 
 
 ### Hotkeys
 
--
