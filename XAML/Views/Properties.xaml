@@ -8,6 +8,7 @@
         xmlns:vm="clr-namespace:SylverInk.XAML.ViewModels"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:PropertiesViewModel}"
+        Background="{Binding AppSettings.AccentBackground}"
         KeyDown="Window_KeyDown"
         MinHeight="450"
         MinWidth="300"
@@ -21,11 +22,10 @@
                     CommandParameter="#Windows.Properties" />
     </Window.InputBindings>
 
-    <Grid Background="{Binding AppSettings.MenuBackground}">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
@@ -91,7 +91,7 @@
                                           MaxDropDownHeight="160"
                                           ScrollViewer.VerticalScrollBarVisibility="Auto"
                                           SelectedItem="{Binding Hour, Mode=TwoWay}"
-                                          x:Name="HourBox"/>
+                                          x:Name="HourBox" />
 
                                 <ComboBox AutomationProperties.Name="{x:Static properties:Strings.Label_Minutes}"
                                           Grid.Column="1"
@@ -268,14 +268,12 @@
             </TabItem>
         </TabControl>
 
-        <Separator Grid.ColumnSpan="2"
-                   Grid.Row="2"
-                   Margin="0,3" />
-
-        <Button Command="{Binding CloseCommand}"
-                Content="{x:Static properties:Strings.Word_Close}"
-                Grid.ColumnSpan="2"
-                Grid.Row="3"
-                Margin="0,20" />
+        <Grid Background="{Binding AppSettings.MenuBackground}"
+              Grid.Row="2">
+            <Button Command="{Binding CloseCommand}"
+                    Content="{x:Static properties:Strings.Word_Close}"
+                    Grid.ColumnSpan="2"
+                    Margin="0,20" />
+        </Grid>
     </Grid>
 </Window>
