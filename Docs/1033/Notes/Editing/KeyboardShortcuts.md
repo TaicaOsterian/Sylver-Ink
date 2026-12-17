@@ -2,13 +2,7 @@
 
 Sylver Ink has an array of keyboard shortcuts, or 'hotkeys,' to ease keyboard navigation.
 
-Some hotkeys can be used at any time, even when the program isn't focused. These are called *global hotkeys*, and can be customized in the [settings menu](#Windows.Settings##Hotkeys). Others, called *focus hotkeys*, take effect only inside one of Sylver Ink's windows.
-
-### Global Hotkeys
-
-- **Create a new sticky note**: *Ctrl+N*
-- **Open the most recently closed sticky note**: *Ctrl+Shift+T*
-- **Cycle through open sticky notes**: *Ctrl+Alt+S* -- Alt+Tab is also used for cycling open windows, but only works for windows that are shown in the taskbar. This hotkey is specific to Sylver Ink's sticky notes, and works even if they're hidden from the taskbar view.
+Some hotkeys can be used at any time, even when the program isn't focused. These are called *global hotkeys*, and can be customized in the [settings menu](#Windows.Settings##Hotkeys). Others, called *focus hotkeys*, take effect only inside one of Sylver Ink's editing windows.
 
 ### Focus Hotkeys
 

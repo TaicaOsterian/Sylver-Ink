@@ -84,7 +84,7 @@ public sealed partial class ReferenceGuide : Window
         var target = e.Target;
         var header = string.Empty;
 
-        if (target.StartsWith('#'))
+        if (target.StartsWith('#') && !target.StartsWith("##", StringComparison.OrdinalIgnoreCase))
             target = target[1..];
 
         var headerIndex = target.IndexOf("##", StringComparison.OrdinalIgnoreCase);
