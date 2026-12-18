@@ -31,8 +31,8 @@
             <TextBlock TextWrapping="WrapWithOverflow"
                        x:Name="TitleLabelBlock" />
         </Label>
-        
-        <RichTextBox AutomationProperties.LabeledBy="TitleLabel"
+
+        <RichTextBox AutomationProperties.LabeledBy="{Binding ElementName=TitleLabel}"
                      utils:RichTextBoxUtils.AcceptFileDrop="False"
                      Focusable="True"
                      Grid.Row="1"

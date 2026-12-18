@@ -4,14 +4,15 @@ namespace SylverInk.XAML.ViewModels;
 
 internal sealed partial class PropertiesViewModel : ViewModelBase
 {
-    private string? _dbName;
+    private string? _dbAvg;
     private string? _dbCreated;
     private string? _dbFormat;
-    private string? _dbPath;
-    private string? _dbNotes;
-    private string? _dbAvg;
-    private string? _dbTotal;
     private string? _dbLongest;
+    private string? _dbName;
+    private string? _dbNotes;
+    private string? _dbPath;
+    private string? _dbSize;
+    private string? _dbTotal;
     private string _hour = "12";
     private readonly List<string> _hours = ["12", .. Enumerable.Range(1, 11).Select(n => $"{n:0,0}")];
     private string _meridian = "AM";
@@ -20,6 +21,46 @@ internal sealed partial class PropertiesViewModel : ViewModelBase
     private readonly List<string> _minutes = [.. Enumerable.Range(0, 60).Select(n => $"{n:0,0}")];
     private DateTime? _restoreDate;
     private string? _timeString = "12:00 AM";
+
+    public string? DBAvg
+    {
+        get => _dbAvg;
+        set
+        {
+            _dbAvg = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string? DBCreated
+    {
+        get => _dbCreated;
+        set
+        {
+            _dbCreated = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string? DBFormat
+    {
+        get => _dbFormat;
+        set
+        {
+            _dbFormat = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string? DBLongest
+    {
+        get => _dbLongest;
+        set
+        {
+            _dbLongest = value;
+            OnPropertyChanged();
+        }
+    }
 
     public string? DBName
     {
@@ -30,33 +71,7 @@ internal sealed partial class PropertiesViewModel : ViewModelBase
             OnPropertyChanged();
         }
     }
-    public string? DBCreated
-    {
-        get => _dbCreated;
-        set
-        {
-            _dbCreated = value;
-            OnPropertyChanged();
-        }
-    }
-    public string? DBFormat
-    {
-        get => _dbFormat;
-        set
-        {
-            _dbFormat = value;
-            OnPropertyChanged();
-        }
-    }
-    public string? DBPath
-    {
-        get => _dbPath;
-        set
-        {
-            _dbPath = value;
-            OnPropertyChanged();
-        }
-    }
+
     public string? DBNotes
     {
         get => _dbNotes;
@@ -66,15 +81,27 @@ internal sealed partial class PropertiesViewModel : ViewModelBase
             OnPropertyChanged();
         }
     }
-    public string? DBAvg
+
+    public string? DBPath
     {
-        get => _dbAvg;
+        get => _dbPath;
         set
         {
-            _dbAvg = value;
+            _dbPath = value;
             OnPropertyChanged();
         }
     }
+
+    public string? DBSize
+    {
+        get => _dbSize;
+        set
+        {
+            _dbSize = value;
+            OnPropertyChanged();
+        }
+    }
+
     public string? DBTotal
     {
         get => _dbTotal;
@@ -84,15 +111,7 @@ internal sealed partial class PropertiesViewModel : ViewModelBase
             OnPropertyChanged();
         }
     }
-    public string? DBLongest
-    {
-        get => _dbLongest;
-        set
-        {
-            _dbLongest = value;
-            OnPropertyChanged();
-        }
-    }
+
     public string Hour
     {
         get => _hour;
@@ -161,13 +180,23 @@ internal sealed partial class PropertiesViewModel : ViewModelBase
     private async void InitializeProperties(object? param)
     {
         DBAvg = "...";
-        DBCreated = CurrentDatabase.GetCreated();
+        DBCreated = CurrentDatabase.GetCreated("F");
         DBFormat = $"SIDB v.{CurrentDatabase.Format}";
         DBLongest = "...";
         DBName = CurrentDatabase.Name;
         DBNotes = string.Format(CultureInfo.CurrentCulture, CacheLabelNoteNumber, CurrentDatabase.RecordCount);
         DBPath = $"{CurrentDatabase.DBFile}";
         DBTotal = "...";
+
+        var fileLength = (double)(new FileInfo($"{CurrentDatabase.DBFile}").Length);
+        string[] fileSizePrefixes = ["", "k", "M", "G", "T", "P", "E", "Z", "Y", "R", "Q"]; // Always futureproof...
+        int prefix = 0;
+        while (fileLength > 1000)
+        {
+            fileLength /= 1000;
+            prefix++;
+        }
+        DBSize = string.Format(CultureInfo.CurrentCulture, "{0:0.##} {1}B", fileLength, fileSizePrefixes[prefix]);
 
         double noteAvgC = 0.0;
         double noteAvgW = 0.0;

@@ -587,7 +587,7 @@ Recuerda presionar Importar para finalizar tus cambios!</value>
     <value>Nota cerrada por otro usuario</value>
   </data>
   <data name="NotePromptOnUnsaved" xml:space="preserve">
-    <value>Confirmar guardar una nota adhesiva cuando esté cerrado</value>
+    <value>Confirmar guardar una nota cuando esté cerrado</value>
   </data>
   <data name="NoteTransparency" xml:space="preserve">
     <value>Transparencia de nota</value>
@@ -894,6 +894,9 @@ Recuerda presionar Importar para finalizar tus cambios!</value>
   </data>
   <data name="Word_Settings" xml:space="preserve">
     <value>Opciones</value>
+  </data>
+  <data name="Word_Size" xml:space="preserve">
+    <value>Tamaño</value>
   </data>
   <data name="Word_Text" xml:space="preserve">
     <value>Texto</value>

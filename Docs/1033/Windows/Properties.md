@@ -19,13 +19,13 @@ Below these properties, you will find the option to restore the database to a pr
 
 Simply select a date using the calendar tool, and a time using the dropdown button, then press **Restore**.
 
-Bear in mind that if the database has been [trimmed](#Windows.Trim), you can no longer roll it back to how it was before the trim.
+Bear in mind that if the database has had old revisions [trimmed](#Windows.Trim), you can no longer roll it back to how it was before the trim.
 
 ## Content
 
-The **Content** tab shows stats regarding your notes. From top to bottom, it shows:
+The **Content** tab shows stats regarding your notes. From top to bottom, it displays:
 
 - The number of notes in the database.
 - The average length of a note.
 - The *total* length of all notes combined.
-- And the length of the longest note in the database.
+- The length of the longest note in the database.

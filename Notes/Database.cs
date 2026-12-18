@@ -219,10 +219,10 @@ internal sealed class Database : IDisposable
             Name = $"{Name} ({index})";
     }
 
-    internal string GetCreated()
+    internal string GetCreated(string? format = null)
     {
         if (Created is not null)
-            return DateTime.FromBinary((long)Created).ToLocalTime().ToString(DateFormat, CultureInfo.InvariantCulture);
+            return DateTime.FromBinary((long)Created).ToLocalTime().ToString(format ?? DateFormat, CultureInfo.InvariantCulture);
 
         var CreatedObject = DateTime.UtcNow;
         foreach (NoteRecord otherRecord in Controller.Records.Values)
@@ -234,7 +234,7 @@ internal sealed class Database : IDisposable
         }
 
         Created = CreatedObject.ToBinary();
-        return CreatedObject.ToLocalTime().ToString(DateFormat, CultureInfo.InvariantCulture);
+        return CreatedObject.ToLocalTime().ToString(format ?? DateFormat, CultureInfo.InvariantCulture);
     }
 
     public override int GetHashCode() => Controller.GetHashCode();

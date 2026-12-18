@@ -614,7 +614,7 @@ Would you like to download and install it now?</value>
     <value>Note locked by another user</value>
   </data>
   <data name="NotePromptOnUnsaved" xml:space="preserve">
-    <value>Prompt to save a sticky note when closed</value>
+    <value>Prompt to save a note when closed</value>
   </data>
   <data name="NoteTransparency" xml:space="preserve">
     <value>Note transparency</value>
@@ -943,6 +943,9 @@ Do you want to overwrite it?</value>
   </data>
   <data name="Word_Settings" xml:space="preserve">
     <value>Settings</value>
+  </data>
+  <data name="Word_Size" xml:space="preserve">
+    <value>Size</value>
   </data>
   <data name="Word_Text" xml:space="preserve">
     <value>Text</value>

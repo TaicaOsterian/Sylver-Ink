@@ -29,7 +29,11 @@ public sealed partial class ReferenceGuide : Window
         for (int i = 3; i < split.Length - 1; i++)
         {
             if (!_items.TryGetValue(tag, out var newItem))
-                newItem = new TreeViewItem() { Tag = tag };
+                newItem = new TreeViewItem()
+                {
+                    Header = split[i],
+                    Tag = tag,
+                };
 
             if (newItem.Parent is null && _items.TryGetValue(oldTag, out var oldItem))
                 oldItem?.Items.Add(newItem);
@@ -61,7 +65,7 @@ public sealed partial class ReferenceGuide : Window
 
         try
         {
-            HelpBox.Document = ViewModel.GetHelpDocument(tag);
+            HelpBox.Document = ViewModel.GetHelpDocument(tag) ?? new();
             HelpBox.IsReadOnly = true;
         }
         catch (Exception ex)
