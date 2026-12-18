@@ -208,6 +208,18 @@ length</value>
   <data name="EmptyNote" xml:space="preserve">
     <value>(empty note)</value>
   </data>
+  <data name="Error_ImageFailedToPaste" xml:space="preserve">
+    <value>Failed to paste image</value>
+  </data>
+  <data name="Error_ImageForbidden" xml:space="preserve">
+    <value>Linked image is forbidden</value>
+  </data>
+  <data name="Error_ImageNotFound" xml:space="preserve">
+    <value>Linked image could not be found</value>
+  </data>
+  <data name="Error_ImageServerError" xml:space="preserve">
+    <value>Server error fetching image</value>
+  </data>
   <data name="Error_InstanceRunning" xml:space="preserve">
     <value>Another instance of Sylver Ink is already running.</value>
   </data>

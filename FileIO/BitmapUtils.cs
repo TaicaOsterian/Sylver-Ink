@@ -78,9 +78,36 @@ internal static class BitmapUtils
             case "ftps":
             case "http":
             case "https":
+                try
                 {
                     await using var stream = await fileClient.GetStreamAsync(uri);
                     return ImageContainer.FromStream(stream);
+                }
+                catch (HttpRequestException ex)
+                {
+                    switch (ex.StatusCode)
+                    {
+                        case System.Net.HttpStatusCode.BadGateway:
+                        case System.Net.HttpStatusCode.GatewayTimeout:
+                        case System.Net.HttpStatusCode.InternalServerError:
+                        case System.Net.HttpStatusCode.ServiceUnavailable:
+                            EventBus.Publish(new NotificationRequestedEvent(Strings.Error_ImageServerError!));
+                            break;
+                        case System.Net.HttpStatusCode.Forbidden:
+                        case System.Net.HttpStatusCode.Locked:
+                        case System.Net.HttpStatusCode.TooManyRequests:
+                        case System.Net.HttpStatusCode.Unauthorized:
+                            EventBus.Publish(new NotificationRequestedEvent(Strings.Error_ImageForbidden!));
+                            break;
+                        case System.Net.HttpStatusCode.Gone:
+                        case System.Net.HttpStatusCode.NotFound:
+                            EventBus.Publish(new NotificationRequestedEvent(Strings.Error_ImageNotFound!));
+                            break;
+                        default:
+                            EventBus.Publish(new NotificationRequestedEvent(Strings.Error_ImageFailedToPaste!));
+                            break;
+                    }
+                    return null;
                 }
             default:
                 return null;

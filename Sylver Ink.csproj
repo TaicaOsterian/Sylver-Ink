@@ -123,6 +123,6 @@
   </ItemGroup>
   
   <ItemGroup>
-    <Folder Include="Docs\3082\" />
+    <Folder Include="Docs\es-ES\" />
   </ItemGroup>
 </Project>

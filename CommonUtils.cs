@@ -136,8 +136,10 @@ internal static partial class CommonUtils
         string[] options = [
             string.Format(CultureInfo.InvariantCulture, path, CultureInfo.CurrentUICulture.Name),
             string.Format(CultureInfo.InvariantCulture, path, $"_{CultureInfo.CurrentUICulture.LCID}"),
+            string.Format(CultureInfo.InvariantCulture, path, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName),
             string.Format(CultureInfo.InvariantCulture, path, "en-US"),
             string.Format(CultureInfo.InvariantCulture, path, "_1033"),
+            string.Format(CultureInfo.InvariantCulture, path, "en"),
          ];
 
         if (options.FirstOrDefault(s => ResourceNames.Contains(s)) is string uri)

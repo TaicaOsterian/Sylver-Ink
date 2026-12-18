@@ -202,6 +202,18 @@ de las notas</value>
   <data name="EmptyNote" xml:space="preserve">
     <value>(nota vacía)</value>
   </data>
+  <data name="Error_ImageFailedToPaste" xml:space="preserve">
+    <value>No se pudo pegar la imagen</value>
+  </data>
+  <data name="Error_ImageForbidden" xml:space="preserve">
+    <value>La imagen enlazada no está permitida</value>
+  </data>
+  <data name="Error_ImageNotFound" xml:space="preserve">
+    <value>No se ha podido encontrar la imagen enlazada</value>
+  </data>
+  <data name="Error_ImageServerError" xml:space="preserve">
+    <value>Error del servidor al recuperar la imagen</value>
+  </data>
   <data name="Error_InstanceRunning" xml:space="preserve">
     <value>Otra instancia de Sylver Ink está corriendo.</value>
   </data>

@@ -415,7 +415,15 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         {
             using var stream = new FileStream(fileName, FileMode.Create, FileAccess.Write, FileShare.None);
             using var writer = new StreamWriter(stream);
-            await writer.WriteAsync(TextConverter.Save(document, TextFormat.Markdown));
+
+            TextFormat format = fileName switch
+            {
+                _ when fileName.EndsWith(".md", StringComparison.OrdinalIgnoreCase) => TextFormat.Markdown,
+                _ when fileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase) => TextFormat.Plaintext,
+                _ => TextFormat.Markdown,
+            };
+
+            await writer.WriteAsync(TextConverter.Save(document, format));
         }
         catch (Exception ex)
         {
