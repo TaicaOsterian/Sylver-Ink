@@ -20,7 +20,6 @@ public sealed partial class DatabaseControl : UserControl
     {
         DataContext = new DatabaseControlViewModel();
         InitializeComponent();
-        CreateContextMenu();
     }
 
     internal void ChangeView() => ViewModel.ChangeView();
@@ -79,34 +78,6 @@ public sealed partial class DatabaseControl : UserControl
     }
 
     private void Controller_SelectionChanged(object sender, SelectionChangedEventArgs e) => ResetViewport();
-
-    private void CreateContextMenu()
-    {
-        ContextMenu menu = new()
-        {
-            DataContext = CommonUtils.Settings,
-        };
-
-        MenuItem itemOpen = new()
-        {
-            Header = Strings.Word_Open,
-            InputGestureText = $"{Strings.Key_Enter}/{Strings.Key_Space}",
-        };
-
-        MenuItem itemDelete = new()
-        {
-            Header = Strings.Word_Delete,
-            InputGestureText = $"{Strings.Key_Ctrl}+{HotKey.GetLocalizedKeyName(Key.D)}",
-        };
-
-        itemOpen.Click += ContextOpen;
-        itemDelete.Click += ContextDelete;
-
-        menu.Items.Add(itemOpen);
-        menu.Items.Add(itemDelete);
-
-        PlusTab.ContextMenu = menu;
-    }
 
     internal static Database GetDatabase(DependencyObject source) => (Database)source.GetValue(DatabaseProperty);
 

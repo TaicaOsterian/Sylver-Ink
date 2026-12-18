@@ -2,7 +2,7 @@
 
 namespace SylverInk.Mvvm;
 
-public class DialogService : IDialogService
+internal class DialogService : IDialogService
 {
     public string? ShowDialog<TViewModel>(TViewModel viewModel, Window? owner = null) where TViewModel : IDialogViewModel
     {

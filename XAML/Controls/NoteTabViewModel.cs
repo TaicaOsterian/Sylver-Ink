@@ -13,7 +13,6 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
 
     private int BackstepIndex => Record.GetNumRevisions() - RevisionIndex;
     private bool Saving;
-    public Label TabHeader => Record.GetRibbonHeader();
 
     public bool CanSave
     {

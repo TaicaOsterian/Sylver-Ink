@@ -2,7 +2,7 @@
 
 namespace SylverInk.Interop;
 
-public sealed class ImageContainerValueSerializer : ValueSerializer
+internal sealed class ImageContainerValueSerializer : ValueSerializer
 {
     public override bool CanConvertToString(object value, IValueSerializerContext context) => value is ImageContainer;
 

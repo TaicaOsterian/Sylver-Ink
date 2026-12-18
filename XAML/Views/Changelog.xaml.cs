@@ -11,7 +11,7 @@ public sealed partial class Changelog : Window
     internal bool IsClosed { get; private set; }
     internal ChangelogViewModel ViewModel => (ChangelogViewModel)DataContext;
 
-    public Changelog()
+    internal Changelog()
     {
         DataContext = new ChangelogViewModel();
         ViewModel.RequestClose += (_, _) => Close();

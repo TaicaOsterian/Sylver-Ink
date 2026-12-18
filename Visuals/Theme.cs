@@ -3,7 +3,11 @@
 /// <summary>
 /// A predefined set of Brush objects that may be selected by the user in the Settings menu.
 /// </summary>
-public sealed class Theme(string name, Brush accentBg, Brush accentFg, Brush listBg, Brush listFg, Brush menuBg, Brush menuFg, Brush selectBg, Brush selectFg)
+public sealed class Theme(string name,
+    Brush accentBg, Brush accentFg,
+    Brush listBg, Brush listFg,
+    Brush menuBg, Brush menuFg,
+    Brush selectBg, Brush selectFg)
 {
     private readonly Brush _accentBackground = accentBg;
     private readonly Brush _accentForeground = accentFg;

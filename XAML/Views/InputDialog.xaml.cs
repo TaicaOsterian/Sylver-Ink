@@ -18,7 +18,7 @@ public sealed partial class InputDialog : UserControl
 
     internal InputDialogViewModel ViewModel => (InputDialogViewModel)DataContext;
 
-    public InputDialog()
+    internal InputDialog()
     {
         InitializeComponent();
     }

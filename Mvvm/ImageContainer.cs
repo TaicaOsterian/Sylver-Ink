@@ -816,8 +816,8 @@ public sealed class ImageContainer : Image, IDisposable
 
         var dialog = new InputDialogViewModel()
         {
-            AutomationName = Strings.Label_AssignAltText,
-            AutomationHelpText = Strings.HelpText_AssignAltTextToImage,
+            AutomationName = Strings.Label_AssignAltText!,
+            AutomationHelpText = Strings.HelpText_AssignAltTextToImage!,
         };
 
         string? newName = ViewModelBase.DialogService.ShowDialog(dialog, ParentWindow);

@@ -91,6 +91,17 @@
         <TabItem AutomationProperties.Name="{x:Static properties:Strings.Word_Home}"
                  Margin="0,2,0,0"
                  x:Name="PlusTab">
+            <TabItem.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Click="ContextOpen"
+                              Header="{x:Static properties:Strings.Word_Open}"
+                              InputGestureText="{Binding ContextOpenGesture}" />
+
+                    <MenuItem Click="ContextDelete"
+                              Header="{x:Static properties:Strings.Word_Delete}"
+                              InputGestureText="{Binding ContextDeleteGesture}" />
+                </ContextMenu>
+            </TabItem.ContextMenu>
             <TabItem.Header>
                 <Grid Margin="0,-4,0,0">
                     <Label Content="+" />

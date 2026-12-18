@@ -16,7 +16,7 @@ internal static class HotKeyUtils
     [DllImport("User32.dll")]
     private static extern bool UnregisterHotKey(nint hWnd, int id);
 
-    public const int CycleOpenNotesHotKeyID = 106025119;
+    internal const int CycleOpenNotesHotKeyID = 106025119;
     internal static readonly DependencyProperty HotKeyCommandProperty =
         DependencyProperty.RegisterAttached(
             "HotKeyCommand",
@@ -24,8 +24,8 @@ internal static class HotKeyUtils
             typeof(HotKeyUtils),
             new PropertyMetadata(null, OnCommandChanged));
     private static WindowInteropHelper? hWndHelper;
-    public const int NewNoteHotKeyID = 114455722;
-    public const int PreviousNoteHotKeyID = 180604626;
+    internal const int NewNoteHotKeyID = 114455722;
+    internal const int PreviousNoteHotKeyID = 180604626;
     private static readonly Dictionary<int, bool> RegistrationStatus = new([
         new(CycleOpenNotesHotKeyID, false),
         new(NewNoteHotKeyID, false),

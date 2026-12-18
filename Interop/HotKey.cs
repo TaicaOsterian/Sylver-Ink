@@ -2,7 +2,7 @@
 
 namespace SylverInk.Interop;
 
-public sealed class HotKey
+internal sealed class HotKey
 {
     [DllImport("user32.dll", CharSet = CharSet.Auto)]
     private static extern uint MapVirtualKey(uint uCode, uint uMapType);

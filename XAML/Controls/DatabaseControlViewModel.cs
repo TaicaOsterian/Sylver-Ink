@@ -7,6 +7,8 @@ internal sealed class DatabaseControlViewModel : ViewModelBase
     private Search? _search;
     private Settings? _settings;
 
+    public static string ContextDeleteGesture => $"{Strings.Key_Ctrl}+{HotKey.GetLocalizedKeyName(Key.D)}";
+    public static string ContextOpenGesture => $"{Strings.Key_Space}";
     public static string NewNoteButtonTooltip => string.Format(CultureInfo.CurrentCulture, CacheNewNoteButtonTooltip.Format, AppSettings.NewNoteHotKey);
     public static string RecentNotesTooltip => string.Format(CultureInfo.CurrentCulture, CacheRecentNotesTooltip.Format, AppSettings.PreviousNoteHotKey);
     public static string ReopenNoteButtonTooltip => string.Format(CultureInfo.CurrentCulture, CacheRecentNotesButtonTooltip.Format, AppSettings.PreviousNoteHotKey);
