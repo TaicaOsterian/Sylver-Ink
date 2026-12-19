@@ -261,8 +261,6 @@ internal sealed partial class MarkdownConverter : ITextConverter
             document.Blocks.Add(plain);
         }
 
-        RunUtils.MergeAdjacentRuns(document);
-
         return document;
     }
 

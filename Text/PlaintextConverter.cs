@@ -38,8 +38,6 @@ internal sealed class PlaintextConverter : ITextConverter
                 pointer = pointer.InsertLineBreak();
         }
 
-        RunUtils.MergeAdjacentRuns(document);
-
         return document;
     }
 
