@@ -201,7 +201,7 @@ internal static partial class CommonUtils
             await Database.Create(Path.Join(Subfolders[Subfolder.Databases], DefaultDatabase, $"{DefaultDatabase}.sidb"));
 
         // Answer incoming shell verbs, if any were given.
-        await MutexUtils.HandleShellVerbs();
+        await Concurrent(MutexUtils.HandleShellVerbs, Environment.GetCommandLineArgs());
 
         // Swap to the user's last active database, if one was set.
         if (string.IsNullOrEmpty(ShellDB))
