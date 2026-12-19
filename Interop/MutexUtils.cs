@@ -28,19 +28,16 @@ internal static class MutexUtils
                 using StreamReader reader = new(server);
                 string[] args = [.. reader.ReadToEnd().Split("\t", StringSplitOptions.RemoveEmptyEntries)];
 
-                var window = Application.Current?.MainWindow;
+                var window = Concurrent(() => Application.Current?.MainWindow);
                 if (window is not null)
                 {
-                    Concurrent(() =>
+                    var now = DateTime.UtcNow;
+                    bool activated;
+                    do
                     {
-                        var now = DateTime.UtcNow;
-                        bool activated;
-                        do
-                        {
-                            activated = window.Activate();
-                            window.Focus();
-                        } while (!activated && !window.IsFocused && (DateTime.UtcNow - now).Seconds < 1);
-                    });
+                        activated = Concurrent(window.Activate);
+                        Concurrent(window.Focus);
+                    } while (!activated && !Concurrent(() => window.IsFocused) && (DateTime.UtcNow - now).Seconds < 2);
                 }
 
                 await Concurrent(HandleShellVerbs, args);
@@ -137,10 +134,7 @@ internal static class MutexUtils
         if (!isFirstInstance)
             return;
 
-        Thread t = new(() => HandleMutexPipe(mutexTokenSource.Token))
-        {
-            IsBackground = true
-        };
+        Thread t = new(() => HandleMutexPipe(mutexTokenSource.Token)) { IsBackground = true };
         t.Start();
     }
 }

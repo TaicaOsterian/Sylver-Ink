@@ -6,7 +6,7 @@ There's a lot to talk about, and I won't keep you waiting. We hope you enjoy the
 
 - **There is now a reference guide**, accessible from the Help menu. This collection of Markdown documents (and their parser, for that matter) were all hand-written to explain the ins and outs of each feature of Sylver Ink. It may not be completely comprehensive yet, and is **currently only available in English**. Please let us know if you think anything should be added to it!
 - **All of Sylver Ink's windows are now completely navigable by keyboard.** A slew of hotkeys have been added in nearly every context to enable clean routing.
-- **Most controls now have automated screen reader support**. This includes images embedded in your notes: you can **assign alt text to images** by pressing *Ctrl+Shift+R*.
+- **Most controls now have automated screen reader support**. This includes images embedded in your notes: you can **assign alt text to images** by right-clicking on them and choosing "Rename...", or by highlighting them and pressing *Ctrl+Shift+R*.
 
 ## Data
 

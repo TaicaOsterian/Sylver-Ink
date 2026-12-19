@@ -94,10 +94,13 @@ internal sealed partial class MarkdownConverter : ITextConverter
         bool bold = fontWeight.ToOpenTypeWeight() > FontWeights.Normal.ToOpenTypeWeight();
         bool strike = HasDecoration(run, paragraph, TextDecorationLocation.Strikethrough);
         bool underline = HasDecoration(run, paragraph, TextDecorationLocation.Underline);
-        bool hasBackground = run.Background != paragraph.Background;
-        bool hasForeground = run.Foreground != paragraph.Foreground;
+        bool hasBackground = !RunUtils.BrushesEqual(run.Background, paragraph.Foreground);
+        bool hasForeground = !RunUtils.BrushesEqual(run.Foreground, paragraph.Foreground);
         bool hasFontFamily = run.FontFamily != paragraph.FontFamily;
         bool hasFontSize = run.FontSize != paragraph.FontSize;
+
+        if (string.IsNullOrWhiteSpace(text) && !strike && !underline && !hasBackground)
+            return text;
 
         var headerLevel = (int)Math.Ceiling(4.0 - (paragraph.FontSize - Settings.MainFontSize) / 2.0);
         switch (headerLevel)
@@ -257,6 +260,8 @@ internal sealed partial class MarkdownConverter : ITextConverter
             ParseInlines(plain, paraSb.ToString(), imageDefs);
             document.Blocks.Add(plain);
         }
+
+        RunUtils.MergeAdjacentRuns(document);
 
         return document;
     }
@@ -609,8 +614,8 @@ internal sealed partial class MarkdownConverter : ITextConverter
                             break;
                         case Run run:
                             content.Append(GetRunConversion(run));
-                            pointer = pointer.GetPositionAtOffset(
-                                pointer.GetTextRunLength(LogicalDirection.Forward));
+                            pointer = pointer.GetPositionAtOffset(pointer.GetTextRunLength(LogicalDirection.Forward));
+                            pointer = pointer.GetNextContextPosition(LogicalDirection.Forward);
                             break;
                         case Underline:
                             content.Append("<u>");
@@ -659,8 +664,7 @@ internal sealed partial class MarkdownConverter : ITextConverter
 
                 case TextPointerContext.Text:
                     content.Append(pointer.GetTextInRun(LogicalDirection.Forward));
-                    pointer = pointer.GetPositionAtOffset(
-                        pointer.GetTextRunLength(LogicalDirection.Forward));
+                    pointer = pointer.GetPositionAtOffset(pointer.GetTextRunLength(LogicalDirection.Forward));
                     break;
 
                 default:

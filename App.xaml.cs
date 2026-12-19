@@ -175,7 +175,6 @@ public sealed partial class App : Application
         await OnFirstRun();
 
         // Handle incoming command-line verbs.
-        await MutexUtils.HandleShellVerbs();
         MutexUtils.StartPipeServer();
 
         // Finally, create and display the main window.

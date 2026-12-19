@@ -352,12 +352,12 @@ internal static class RichTextBoxUtils
         if (sender is not RichTextBox rtb || !rtb.Selection.IsEmpty || rtb.IsReadOnly)
             return;
 
-        var brush = GetInsertionColor(rtb);
-
-        if (rtb.CaretPosition.Parent is Run run && run.Foreground == brush)
+        if (string.IsNullOrEmpty(e.Text) || e.Text.IndexOfAny(['\r', '\n']) >= 0)
             return;
 
-        if (string.IsNullOrEmpty(e.Text) || e.Text.IndexOfAny(['\r', '\n']) >= 0)
+        var brush = GetInsertionColor(rtb) ?? Settings.ListForeground;
+
+        if (rtb.CaretPosition.Parent is not Run run || run.Foreground == brush)
             return;
 
         var previousCaret = rtb.CaretPosition.GetInsertionPosition(LogicalDirection.Backward);
@@ -368,7 +368,7 @@ internal static class RichTextBoxUtils
         }
 
         var nextCaret = rtb.CaretPosition.GetInsertionPosition(LogicalDirection.Forward);
-        if (nextCaret is null || nextCaret.Paragraph is null)
+        if (nextCaret is null || nextCaret.Paragraph is null || (nextCaret.Parent is Run nextRun && nextRun.Foreground == brush))
             return;
 
         rtb.BeginChange();

@@ -22,7 +22,7 @@ public sealed partial class InputDialog : UserControl
     internal InputDialog()
     {
         InitializeComponent();
-        ViewModel.RequestClose += Close;
+        DataContext ??= new InputDialogViewModel();
     }
 
     internal void Close(bool? param)
@@ -35,6 +35,8 @@ public sealed partial class InputDialog : UserControl
     {
         if (sender is not TextBox box)
             return;
+
+        ViewModel.RequestClose += Close;
 
         box.Focus();
         box.SelectAll();
