@@ -88,6 +88,7 @@ internal sealed class MainWindowViewModel : ViewModelBase
 
         try
         {
+            Concurrent(UpdateRibbonTabs);
             snapshot = BuildRecentNotesSnapshot(height, dpiY);
 
             var previous = CommonUtils.Settings.RecentNotes;
@@ -104,7 +105,5 @@ internal sealed class MainWindowViewModel : ViewModelBase
             return; // Superseded by a newer request
 
         CommonUtils.Settings.RecentNotes = snapshot;
-
-        Concurrent(UpdateRibbonTabs);
     }
 }

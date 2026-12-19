@@ -9,7 +9,6 @@
         d:DataContext="{d:DesignInstance Type=vm:TrimViewModel}"
         Background="{Binding AppSettings.AccentBackground}"
         Height="300"
-        KeyDown="Window_KeyDown"
         Loaded="Trim_Loaded"
         MinHeight="225"
         MinWidth="225"
@@ -21,6 +20,9 @@
         <KeyBinding Key="F1"
                     Command="{Binding AppSettings.HelpCommand}"
                     CommandParameter="#Windows.Trim" />
+
+        <KeyBinding Command="{Binding CloseCommand}"
+                    Key="Esc" />
     </Window.InputBindings>
 
     <Grid Background="{Binding AppSettings.MenuBackground}">

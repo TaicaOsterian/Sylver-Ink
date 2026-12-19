@@ -1,6 +1,4 @@
 ﻿using System.Collections.ObjectModel;
-using System.Globalization;
-using System.Reflection;
 
 namespace SylverInk.XAML.ViewModels;
 
@@ -22,11 +20,13 @@ internal sealed class ReferenceGuideViewModel : ViewModelBase
 
     internal FlowDocument? GetHelpDocument(string tag)
     {
+        if (string.IsNullOrWhiteSpace(tag))
+            return null;
+
         if (HelpDocuments.TryGetValue(tag, out var document))
             return document;
 
-        using Stream? stream = Assembly.GetExecutingAssembly().GetManifestResourceStream($"SylverInk.Docs._{CultureInfo.CurrentCulture.LCID}.{tag}.md")
-            ?? Assembly.GetExecutingAssembly().GetManifestResourceStream($"SylverInk.Docs._1033.{tag}.md");
+        using Stream? stream = GetHelpStream(tag);
         if (stream is null)
             return null;
 

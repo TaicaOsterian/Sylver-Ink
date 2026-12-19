@@ -1,5 +1,7 @@
 ﻿## Search
 
+*Note: This tool is for searching throughout an entire database. For searching within a single note, see: [Text Searching](#Notes.Editing.TextSearching)*
+
 The **Search** tool serves two purposes: It provides a quick overview of all notes in your database, and a means of navigating through them.
 
 The tool accepts a search query in the textbox at the top of the window, and will display a list of all notes that contain that query.

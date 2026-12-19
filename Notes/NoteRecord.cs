@@ -413,8 +413,6 @@ public sealed partial class NoteRecord : ViewModelBase
         return parse;
     }
 
-    internal string GetLastChange() => GetLastChangeObject().ToLocalTime().ToString(DateFormat, CultureInfo.CurrentCulture);
-
     internal DateTime GetLastChangeObject() => DateTime.FromBinary(LastChange);
 
     internal int GetNumRevisions() => Revisions.Count();

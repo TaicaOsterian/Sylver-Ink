@@ -11,7 +11,6 @@
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:SettingsViewModel}"
         Background="{Binding AppSettings.AccentBackground}"
-        KeyDown="Window_KeyDown"
         Loaded="Settings_Loaded"
         MinHeight="400"
         MinWidth="300"
@@ -23,6 +22,9 @@
         <KeyBinding Key="F1"
                     Command="{Binding AppSettings.HelpCommand}"
                     CommandParameter="#Windows.Settings" />
+
+        <KeyBinding Command="{Binding CloseCommand}"
+                    Key="Esc" />
     </Window.InputBindings>
 
     <Grid Background="{Binding AppSettings.AccentBackground}"

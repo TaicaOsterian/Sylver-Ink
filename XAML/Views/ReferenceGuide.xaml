@@ -12,7 +12,6 @@
         Background="{Binding AppSettings.MenuBackground}"
         Foreground="{Binding AppSettings.MenuForeground}"
         Height="450"
-        KeyDown="Window_KeyDown"
         Loaded="Window_Loaded"
         MinHeight="250"
         MinWidth="200"
@@ -20,6 +19,14 @@
         ResizeMode="CanResize"
         Title="{x:Static properties:Strings.Title_ReferenceGuide}"
         Width="600">
+    <Window.InputBindings>
+        <KeyBinding Key="F1"
+                    Command="{Binding AppSettings.HelpCommand}" />
+
+        <KeyBinding Command="{Binding CloseCommand}"
+                    Key="Esc" />
+    </Window.InputBindings>
+    
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="2*" />

@@ -29,3 +29,4 @@ The **Content** tab shows stats regarding your notes. From top to bottom, it dis
 - The average length of a note.
 - The *total* length of all notes combined.
 - The length of the longest note in the database.
+

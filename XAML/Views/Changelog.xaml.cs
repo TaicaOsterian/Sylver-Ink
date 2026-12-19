@@ -28,17 +28,6 @@ public sealed partial class Changelog : Window
 
     private void PreviewMouseLeftDown(object sender, MouseButtonEventArgs e) => ImageContainer.DetectImageDoubleClick(sender, e);
 
-    private void Window_KeyDown(object sender, KeyEventArgs e)
-    {
-        switch (e.Key)
-        {
-            case Key.Escape:
-                Close();
-                e.Handled = true;
-                break;
-        }
-    }
-
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
         using Stream? stream = GetResourceStream("SylverInk.CHANGELOG");

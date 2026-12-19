@@ -135,17 +135,6 @@ public sealed partial class ReferenceGuide : Window
             intro.IsSelected = true;
     }
 
-    private void Window_KeyDown(object sender, KeyEventArgs e)
-    {
-        switch (e.Key)
-        {
-            case Key.Escape:
-                Close();
-                e.Handled = true;
-                break;
-        }
-    }
-
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
         if (_items.Count != 0)
@@ -205,7 +194,7 @@ public sealed partial class ReferenceGuide : Window
             for (int i = 0; i < names.Count; i++)
             {
                 var item = CreateNewItem(names[i]);
-                if (item is null || item.Tag is not string tag)
+                if (item is null || item.Tag is not string tag || string.IsNullOrWhiteSpace(tag))
                     continue;
 
                 using Stream? stream = GetHelpStream(tag);

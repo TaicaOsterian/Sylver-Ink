@@ -670,7 +670,8 @@ public sealed class ImageContainer : Image, IDisposable
         Format = format ?? "image/png";
         Margin = new Thickness(5, 0, 5, 0);
         Source = CompositedFrames[0];
-        Stretch = Stretch.UniformToFill;
+        Stretch = Stretch.Uniform;
+        StretchDirection = StretchDirection.DownOnly;
         if (FrameTiming.Count == 0)
             FrameTiming.Add(1_000_000L); // For a static image, apply the software-default delay of 100 milliseconds (here written as 10^6 ticks) to keep other routines happy.
         Loaded += OnLoaded;

@@ -10,7 +10,6 @@
         d:DataContext="{d:DesignInstance Type=vm:AboutViewModel}"
         Background="{Binding AppSettings.MenuBackground}"
         Foreground="{Binding AppSettings.MenuForeground}"
-        KeyDown="Window_KeyDown"
         MinHeight="325"
         MouseLeftButtonDown="Drag"
         SizeToContent="Height"
@@ -19,6 +18,9 @@
     <Window.InputBindings>
         <KeyBinding Key="F1"
                     Command="{Binding AppSettings.HelpCommand}" />
+
+        <KeyBinding Command="{Binding CloseCommand}"
+                    Key="Esc" />
     </Window.InputBindings>
 
     <Grid>

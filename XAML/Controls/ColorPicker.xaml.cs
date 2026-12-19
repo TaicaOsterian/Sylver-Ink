@@ -14,7 +14,7 @@ public sealed partial class ColorPicker : UserControl
     private RichTextBox? TextTarget { get; set; }
     internal ColorPickerViewModel ViewModel => (ColorPickerViewModel)DataContext;
 
-    internal ColorPicker()
+    public ColorPicker()
     {
         DataContext = new ColorPickerViewModel();
         ViewModel.RequestSave += Save;

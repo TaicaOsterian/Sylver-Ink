@@ -504,13 +504,12 @@ internal sealed class Database : IDisposable
     /// <summary>
     /// Write the database object to a file using a provided filename.
     /// </summary>
-    internal void Save(string? targetFile = null)
+    internal void Save(string? targetFile = null, bool force = false)
     {
-        if (!Changed)
+        if (!Changed && !force)
             return;
 
-        if (string.IsNullOrWhiteSpace(DBFile))
-            DBFile = GetDatabasePath(this);
+        DBFile = targetFile ?? GetDatabasePath(this);
 
         if (string.IsNullOrWhiteSpace(targetFile))
             targetFile = DBFile;

@@ -26,6 +26,22 @@
     <Window.InputBindings>
         <KeyBinding Key="F1"
                     Command="{Binding AppSettings.HelpCommand}" />
+
+        <KeyBinding Command="{Binding FileMenu.ImportCommand}"
+                    Key="I"
+                    Modifiers="Ctrl" />
+
+        <KeyBinding Command="{Binding DatabaseMenu.PropertiesCommand}"
+                    Key="P"
+                    Modifiers="Ctrl" />
+
+        <KeyBinding Command="{Binding DatabaseMenu.RenameDatabaseCommand}"
+                    Key="R"
+                    Modifiers="Ctrl" />
+
+        <KeyBinding Command="{Binding DatabaseMenu.CloseDatabaseCommand}"
+                    Key="W"
+                    Modifiers="Ctrl" />
     </Window.InputBindings>
     
     <Grid Background="{Binding AppSettings.AccentBackground}"
@@ -128,11 +144,11 @@
 
                 <Separator />
 
-                <MenuItem Command="{Binding NetworkMenu.UnserveCommand}"
-                          Header="{x:Static properties:Strings.CloseToNetwork}" />
-
                 <MenuItem Command="{Binding NetworkMenu.ServeCommand}"
                           Header="{x:Static properties:Strings.OpenToNetwork}" />
+
+                <MenuItem Command="{Binding NetworkMenu.UnserveCommand}"
+                          Header="{x:Static properties:Strings.CloseToNetwork}" />
 
                 <MenuItem Command="{Binding NetworkMenu.CopyCodeCommand}"
                           Header="{x:Static properties:Strings.CopyAddressCode}" />

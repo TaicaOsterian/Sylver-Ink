@@ -265,7 +265,7 @@ internal sealed partial class MarkdownConverter : ITextConverter
     {
         int i = 0;
         var buffer = new StringBuilder();
-        bool bold = false, italic = false, strike = false, underline = false;
+        bool bold = false, italic = false, strike = false, superscript = false, subscript = false, underline = false;
         var spanStack = new Stack<Dictionary<string, string>>();
 
         void Flush()
@@ -292,6 +292,16 @@ internal sealed partial class MarkdownConverter : ITextConverter
             foreach (var style in spanStack.Reverse())
                 foreach (var kv in style)
                     ApplyStyle(run, kv.Key, kv.Value);
+
+            if (superscript || subscript)
+            {
+                run.FontSize = Math.Round(run.FontSize * 1.35, MidpointRounding.AwayFromZero) * 0.5;
+
+                if (superscript)
+                    run.BaselineAlignment = BaselineAlignment.Superscript;
+                if (subscript)
+                    run.BaselineAlignment = BaselineAlignment.Subscript;
+            }
 
             para.Inlines.Add(run);
             buffer.Clear();
@@ -334,8 +344,7 @@ internal sealed partial class MarkdownConverter : ITextConverter
                     if (closeRef != -1)
                     {
                         var key = text.Substring(closeAlt + 2, closeRef - closeAlt - 2);
-                        if (key.StartsWith("img", StringComparison.OrdinalIgnoreCase)
-                            && imageDefs.TryGetValue(key[3..], out var data))
+                        if (imageDefs.TryGetValue(key, out var data))
                         {
                             Flush();
                             var (bytes, format) = DecodeBase64(data);
@@ -386,6 +395,38 @@ internal sealed partial class MarkdownConverter : ITextConverter
                     {
                         Flush();
                         underline = false;
+                        i = closeIdx + 1;
+                        continue;
+                    }
+
+                    if (tag.Equals("<sup>", StringComparison.OrdinalIgnoreCase))
+                    {
+                        Flush();
+                        superscript = true;
+                        i = closeIdx + 1;
+                        continue;
+                    }
+
+                    if (tag.Equals("</sup>", StringComparison.OrdinalIgnoreCase))
+                    {
+                        Flush();
+                        superscript = false;
+                        i = closeIdx + 1;
+                        continue;
+                    }
+
+                    if (tag.Equals("<sub>", StringComparison.OrdinalIgnoreCase))
+                    {
+                        Flush();
+                        subscript = true;
+                        i = closeIdx + 1;
+                        continue;
+                    }
+
+                    if (tag.Equals("</sub>", StringComparison.OrdinalIgnoreCase))
+                    {
+                        Flush();
+                        subscript = false;
                         i = closeIdx + 1;
                         continue;
                     }
@@ -682,7 +723,7 @@ internal sealed partial class MarkdownConverter : ITextConverter
     [GeneratedRegex(@"^\s*[-*+]\s+(.*)$")]
     private static partial Regex BulletListRegex();
 
-    [GeneratedRegex(@"^\s*\[img(\d+)\]:\s*(.+?)\s*$")]
+    [GeneratedRegex(@"^\s*\[(.+?)\]:\s*(.+?)\s*$")]
     private static partial Regex ImageDefinitionRegex();
 
     [GeneratedRegex(@"^\s*\d+\.\s+(.*)$")]

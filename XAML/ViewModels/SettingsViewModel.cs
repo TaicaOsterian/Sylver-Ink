@@ -1,5 +1,4 @@
 ﻿using SylverInk.Visuals;
-using System.Globalization;
 
 namespace SylverInk.XAML.ViewModels;
 
@@ -50,25 +49,7 @@ internal sealed class SettingsViewModel : ViewModelBase
         if (param is not HotKey hotKey)
             return;
 
-        switch (hotKey.KeyID)
-        {
-            case HotKeyUtils.NewNoteHotKeyID:
-                if (AppSettings.PreviousNoteHotKey.CombinationEquals(hotKey))
-                {
-                    EventBus.Publish(new NotificationRequestedEvent(string.Format(CultureInfo.CurrentCulture, CacheKeyInUse, hotKey)));
-                    return;
-                }
-                AppSettings.NewNoteHotKey = hotKey;
-                break;
-            case HotKeyUtils.PreviousNoteHotKeyID:
-                if (AppSettings.NewNoteHotKey.CombinationEquals(hotKey))
-                {
-                    EventBus.Publish(new NotificationRequestedEvent(string.Format(CultureInfo.CurrentCulture, CacheKeyInUse, hotKey)));
-                    return;
-                }
-                AppSettings.PreviousNoteHotKey = hotKey;
-                break;
-        }
+        HotKeyUtils.TryBind(hotKey);
     }
 
     private void FontSizeChanged(object? param = null)

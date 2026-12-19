@@ -141,8 +141,11 @@ internal sealed partial class XamlConverter : ITextConverter
                             .Append(imgName)
                             .Append('"');
                     }
+
+                    var base64 = inlineImg.ToBase64();
+
                     sb.Append('>')
-                        .Append(inlineImg.ToBase64())
+                        .Append(base64)
                         .Append("</Run>");
                 }
                 sb.Append("</Paragraph>");

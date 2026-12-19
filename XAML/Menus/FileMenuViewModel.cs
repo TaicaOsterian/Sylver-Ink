@@ -128,17 +128,22 @@ internal sealed class FileMenuViewModel : ViewModelBase
     private static void MenuSaveAs(object? param)
     {
         var newPath = DialogDatabaseFileSelect(true, 2, CurrentDatabase.Name);
-        if (!string.IsNullOrWhiteSpace(newPath))
-            CurrentDatabase.DBFile = newPath;
+        if (string.IsNullOrWhiteSpace(newPath))
+            return;
+
         CurrentDatabase.Format = HighestSIDBFormat;
-        CurrentDatabase.Save();
+        CurrentDatabase.Save(newPath, force: true);
     }
 
     private static void MenuSaveLocal(object? param)
     {
-        CurrentDatabase.Changed = true;
-        CurrentDatabase.DBFile = Path.Join(Subfolders[Subfolder.Databases], Path.GetFileNameWithoutExtension(CurrentDatabase.DBFile), Path.GetFileName(CurrentDatabase.DBFile));
+        CurrentDatabase.DBFile ??= GetDatabasePath(CurrentDatabase);
         CurrentDatabase.Format = HighestSIDBFormat;
-        CurrentDatabase.Save();
+        CurrentDatabase.Save(
+            Path.Join(
+                Subfolders[Subfolder.Databases],
+                Path.GetFileNameWithoutExtension(CurrentDatabase.DBFile),
+                Path.GetFileName(CurrentDatabase.DBFile)),
+            force: true);
     }
 }

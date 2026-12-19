@@ -44,6 +44,16 @@ public sealed partial class DatabaseControl : UserControl
         OpenQuery(RecentSelection);
     }
 
+    private void Controller_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        // When a tab is switched via keyboard, the controller defaults to inner-focusing the toolbar buttons.
+        // This isn't very useful, and can cause visual disorientation, so substitute it for focusing the recent notes pane.
+        if (e.OriginalSource is not TabItem)
+            return;
+
+        RecentNotesBox.Focus();
+    }
+
     private void Controller_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (sender is not TabControl control)

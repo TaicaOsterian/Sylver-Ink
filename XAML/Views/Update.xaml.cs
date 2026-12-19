@@ -10,6 +10,7 @@ public sealed partial class Update : Window
     internal Update()
     {
         DataContext = new UpdateViewModel();
+        ViewModel.RequestClose += (_, _) => Close();
         InitializeComponent();
     }
 
@@ -18,17 +19,5 @@ public sealed partial class Update : Window
     private void Update_Loaded(object sender, RoutedEventArgs e)
     {
         CancelButton.Focus();
-    }
-
-    private void Window_KeyDown(object sender, KeyEventArgs e)
-    {
-        switch (e.Key)
-        {
-            case Key.Escape when ViewModel.CancelCommand.CanExecute(null):
-                ViewModel.CancelCommand.Execute(null);
-                Close();
-                e.Handled = true;
-                break;
-        }
     }
 }

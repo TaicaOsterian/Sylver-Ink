@@ -2,9 +2,11 @@
 
 Sylver Ink has an array of keyboard shortcuts, or 'hotkeys,' to ease keyboard navigation.
 
-Some hotkeys can be used at any time, even when the program isn't focused. These are called *global hotkeys*, and can be customized in the [settings menu](#Windows.Settings##Hotkeys). Others, called *focus hotkeys*, take effect only inside one of Sylver Ink's editing windows.
+Some hotkeys can be used at any time, even when the program isn't focused. These are called *global hotkeys*, and can be customized in the [settings menu](#Windows.Settings##Hotkeys).
 
-### Focus Hotkeys
+Others, called *focus hotkeys*, take effect only inside one of Sylver Ink's windows. Some focus hotkeys are used in editing notes, while others function on the app's windows and menus. Those hotkeys are listed under the help guides for their specific targets.
+
+### Editing Hotkeys
 
 - **Bold**: *Ctrl+B*<br>
 **Italic**: *Ctrl+I*<br>

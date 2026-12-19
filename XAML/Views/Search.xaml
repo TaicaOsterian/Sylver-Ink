@@ -12,7 +12,6 @@
         Closed="OnClose"
         Foreground="{Binding AppSettings.MenuForeground}"
         Height="550"
-        KeyDown="Window_KeyDown"
         Loaded="Window_Loaded"
         MouseLeftButtonDown="Drag"
         ResizeMode="NoResize"
@@ -22,6 +21,12 @@
         <KeyBinding Key="F1"
                     Command="{Binding AppSettings.HelpCommand}"
                     CommandParameter="#Windows.Search" />
+
+        <KeyBinding Command="{Binding QueryCommand}"
+                    Key="Return" />
+
+        <KeyBinding Command="{Binding CloseCommand}"
+                    Key="Esc" />
     </Window.InputBindings>
 
     <Grid>

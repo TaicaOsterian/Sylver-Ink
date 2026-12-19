@@ -11,7 +11,6 @@
         Background="{Binding AppSettings.MenuBackground}"
         Foreground="{Binding AppSettings.MenuForeground}"
         Height="125"
-        KeyDown="Window_KeyDown"
         Loaded="Update_Loaded"
         MouseLeftButtonDown="Drag"
         Title="{x:Static properties:Strings.Title_Update}"
@@ -20,7 +19,10 @@
     <Window.InputBindings>
         <KeyBinding Key="F1"
                     Command="{Binding AppSettings.HelpCommand}"
-                    CommandParameter="#Behaviors.Updating"/>
+                    CommandParameter="#Behaviors.Updating" />
+
+        <KeyBinding Command="{Binding CancelCommand}"
+                    Key="Esc" />
     </Window.InputBindings>
 
     <Grid>

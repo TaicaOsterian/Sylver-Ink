@@ -1,4 +1,5 @@
 ﻿using SylverInk.XAML;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
@@ -16,22 +17,39 @@ internal static class HotKeyUtils
     [DllImport("User32.dll")]
     private static extern bool UnregisterHotKey(nint hWnd, int id);
 
-    internal const int CycleOpenNotesHotKeyID = 106025119;
+    public const int CycleOpenNotesHotKeyID = 106025119;
     internal static readonly DependencyProperty HotKeyCommandProperty =
         DependencyProperty.RegisterAttached(
             "HotKeyCommand",
             typeof(ICommand),
             typeof(HotKeyUtils),
             new PropertyMetadata(null, OnCommandChanged));
+    private static readonly (int Id, Func<HotKey> Get, Action<HotKey> Set)[] HotKeyEntries;
     private static WindowInteropHelper? hWndHelper;
-    internal const int NewNoteHotKeyID = 114455722;
-    internal const int PreviousNoteHotKeyID = 180604626;
+    public const int NewNoteHotKeyID = 114455722;
+    public const int PreviousNoteHotKeyID = 180604626;
     private static readonly Dictionary<int, bool> RegistrationStatus = new([
         new(CycleOpenNotesHotKeyID, false),
         new(NewNoteHotKeyID, false),
         new(PreviousNoteHotKeyID, false),
     ]);
     private static HwndSource? WindowSource;
+
+    static HotKeyUtils()
+    {
+        HotKeyEntries =
+        [
+            (CycleOpenNotesHotKeyID,
+                static () => CommonUtils.Settings.CycleOpenNotesHotKey,
+                static v => CommonUtils.Settings.CycleOpenNotesHotKey = v),
+            (NewNoteHotKeyID,
+                static () => CommonUtils.Settings.NewNoteHotKey,
+                static v => CommonUtils.Settings.NewNoteHotKey = v),
+            (PreviousNoteHotKeyID,
+                static () => CommonUtils.Settings.PreviousNoteHotKey,
+                static v => CommonUtils.Settings.PreviousNoteHotKey = v),
+        ];
+    }
 
     private static void Button_LostFocus(object sender, RoutedEventArgs e)
     {
@@ -236,6 +254,23 @@ internal static class HotKeyUtils
         }
 
         return false;
+    }
+
+    internal static void TryBind(HotKey key)
+    {
+        var (Id, Get, Set) = HotKeyEntries.FirstOrDefault(e => e.Id == key.KeyID);
+        if (Id == default)
+            return;
+
+        if (HotKeyEntries.Any(e => e.Id != key.KeyID && e.Get().CombinationEquals(key)))
+        {
+            // Conflict: the combination is already bound to some other hotkey.
+            EventBus.Publish(new NotificationRequestedEvent(string.Format(CultureInfo.CurrentCulture, CacheKeyInUse, key)));
+            return;
+        }
+
+        Set(key);
+        return;
     }
 
     private static void UnregisterHotKeys()

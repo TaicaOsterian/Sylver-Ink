@@ -14,12 +14,20 @@ internal sealed class UpdateViewModel : ViewModelBase
         }
     }
 
+    internal event EventHandler? RequestClose;
+
     public ICommand CancelCommand { get; }
+    public ICommand CloseCommand { get; }
 
     internal UpdateViewModel()
     {
         CancelCommand = new RelayCommand(Cancel);
+        CloseCommand = new RelayCommand(_ => RequestClose?.Invoke(null, EventArgs.Empty));
     }
 
-    private static void Cancel(object? param = null) => UpdateHandler.CancelUpdate();
+    private void Cancel(object? param = null)
+    {
+        UpdateHandler.CancelUpdate();
+        CloseCommand.Execute(null);
+    }
 }

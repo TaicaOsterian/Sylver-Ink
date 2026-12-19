@@ -8,7 +8,17 @@
              xmlns:properties="clr-namespace:SylverInk.Localization"
              xmlns:sylverink="clr-namespace:SylverInk"
              mc:Ignorable="d"
-             d:DataContext="{d:DesignInstance Type=local:DatabaseControlViewModel}">
+             d:DataContext="{d:DesignInstance Type=local:DatabaseControlViewModel}"
+             GotKeyboardFocus="Controller_GotKeyboardFocus">
+    <UserControl.InputBindings>
+        <KeyBinding Command="{Binding SearchCommand}"
+                    Key="F"
+                    Modifiers="Ctrl" />
+
+        <KeyBinding Command="{Binding SettingsCommand}"
+                    Key="S"
+                    Modifiers="Ctrl" />
+    </UserControl.InputBindings>
     <UserControl.Resources>
         <Style TargetType="{x:Type Button}"
                x:Key="NoteToolbarButtonStyle">

@@ -336,7 +336,7 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         }
         else
         {
-            LastChange = Record.GetLastChange();
+            LastChange = Record.FullDateChange;
             Record.DB?.Transmit(MessageType.RecordUnlock, Record.UUID.ToString());
         }
 
@@ -476,7 +476,7 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         if (!Record.Equals(source))
             return;
 
-        LastChange = source.GetLastChange();
+        LastChange = source.FullDateChange;
         IsEnabled = true;
     }
 
@@ -489,7 +489,7 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         var newText = TextConverter.Save(Document, TextFormat.Xaml);
         Record?.DB?.CreateRevision(Record, newText);
         Edited = false;
-        LastChange = Record?.GetLastChange();
+        LastChange = Record?.FullDateChange;
         EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
 
         return newText;

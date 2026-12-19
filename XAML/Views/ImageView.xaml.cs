@@ -48,10 +48,7 @@ public sealed partial class ImageView : Popout
         if (sender is not Button button)
             return;
 
-        if (parentControl is null)
-            return;
-
-        double scaleDelta;
+        double scaleDelta = 1.0;
         switch (button.Content)
         {
             case "+":
@@ -60,20 +57,9 @@ public sealed partial class ImageView : Popout
             case "-":
                 scaleDelta = 0.85;
                 break;
-            default:
-                UpdateHome();
-                return;
         }
 
-        MatrixTransform mt = GetMatrixTransform();
-        Matrix matrix = mt.Matrix;
-
-        double centerX = parentControl.ActualWidth * 0.5;
-        double centerY = parentControl.ActualHeight * 0.5;
-
-        matrix.ScaleAt(scaleDelta, scaleDelta, centerX, centerY);
-        mt.Matrix = matrix;
-        ViewModel.ZoomLevel *= scaleDelta;
+        Zoom(scaleDelta);
 
         e.Handled = true;
     }
@@ -134,14 +120,10 @@ public sealed partial class ImageView : Popout
         if (sender is not Control c)
             return;
 
-        MatrixTransform mt = GetMatrixTransform();
-        var matrix = dragMatrix;
-
         var p2 = e.GetPosition(c);
         var x = p2.X - dragStartPoint.X;
         var y = p2.Y - dragStartPoint.Y;
-        matrix.Translate(x, y);
-        mt.Matrix = matrix;
+        Pan(x, y);
 
         e.Handled = true;
     }
@@ -193,15 +175,59 @@ public sealed partial class ImageView : Popout
         Close();
     }
 
-    private void Popout_KeyDown(object sender, KeyEventArgs e)
+    private void ImageView_KeyDown(object sender, KeyEventArgs e)
     {
         switch (e.Key)
         {
-            case Key.Escape:
-                Close();
+            case Key.OemComma:
+                Zoom(0.85);
+                e.Handled = true;
+                break;
+            case Key.OemPeriod:
+                Zoom(1.15);
+                e.Handled = true;
+                break;
+            case Key.OemQuestion:
+                UpdateHome();
+                e.Handled = true;
+                break;
+            case Key.Left:
+            case Key.A:
+                PanRelative(5.0, 0.0);
+                e.Handled = true;
+                break;
+            case Key.Right:
+            case Key.D:
+                PanRelative(-5.0, 0.0);
+                e.Handled = true;
+                break;
+            case Key.Up:
+            case Key.W:
+                PanRelative(0.0, 5.0);
+                e.Handled = true;
+                break;
+            case Key.Down:
+            case Key.S:
+                PanRelative(0.0, -5.0);
                 e.Handled = true;
                 break;
         }
+    }
+
+    private void Pan(double x, double y)
+    {
+        MatrixTransform mt = GetMatrixTransform();
+        var matrix = dragMatrix;
+        matrix.Translate(x, y);
+        mt.Matrix = matrix;
+    }
+
+    private void PanRelative(double x, double y)
+    {
+        MatrixTransform mt = GetMatrixTransform();
+        var matrix = mt.Matrix;
+        matrix.Translate(x, y);
+        mt.Matrix = matrix;
     }
 
     private void UpdateHome()
@@ -219,5 +245,27 @@ public sealed partial class ImageView : Popout
         ViewModel.ZoomLevel = 1.0;
 
         return;
+    }
+
+    private void Zoom(double factor)
+    {
+        if (factor == 1.0)
+        {
+            UpdateHome();
+            return;
+        }
+
+        if (parentControl is null)
+            return;
+
+        MatrixTransform mt = GetMatrixTransform();
+        Matrix matrix = mt.Matrix;
+
+        double centerX = parentControl.ActualWidth * 0.5;
+        double centerY = parentControl.ActualHeight * 0.5;
+
+        matrix.ScaleAt(factor, factor, centerX, centerY);
+        mt.Matrix = matrix;
+        ViewModel.ZoomLevel *= factor;
     }
 }

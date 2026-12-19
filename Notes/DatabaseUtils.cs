@@ -278,14 +278,14 @@ internal static class DatabaseUtils
 
         if (delete)
         {
-            var dbFolder = Path.GetDirectoryName(db.DBFile);
+            var dbFolder = Path.GetDirectoryName(file);
             if (dbFolder is not null && dbFolder.Contains(Subfolders[Subfolder.Databases]))
             {
                 Directory.Delete(dbFolder, true);
                 return;
             }
 
-            Erase(db.DBFile);
+            Erase(file);
             return;
         }
 

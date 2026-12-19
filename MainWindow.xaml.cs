@@ -141,6 +141,8 @@ public sealed partial class MainWindow : Window
         PushViewportMetrics();
         EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
 
+        File.Create(UpdateHandler.UpdateLockUri, 0).Close();
+
         // Check if we've just updated. If so, display the changelog and forego checking for another update.
         if (File.Exists(UpdateHandler.UpdateLockUri))
         {
@@ -192,6 +194,7 @@ public sealed partial class MainWindow : Window
         {
             case Key.Escape:
                 Close();
+                e.Handled = true;
                 break;
         }
     }

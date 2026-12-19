@@ -9,6 +9,7 @@ public sealed partial class InputDialog : UserControl
 {
     private DispatcherFrame? _dispatcherFrame;
     private Window? _owner;
+    private bool? _result;
 
     public Window? Owner
     {
@@ -21,10 +22,12 @@ public sealed partial class InputDialog : UserControl
     internal InputDialog()
     {
         InitializeComponent();
+        ViewModel.RequestClose += Close;
     }
 
-    internal void Close()
+    internal void Close(bool? param)
     {
+        _result = param;
         PART_Popup.IsOpen = false;
     }
 
@@ -40,23 +43,22 @@ public sealed partial class InputDialog : UserControl
     private void Popup_Closed(object sender, EventArgs e)
     {
         _dispatcherFrame?.Continue = false;
-        ViewModel.CancelCommand.Execute(false);
     }
 
     internal bool? ShowDialog()
     {
-        bool? result = null;
         _dispatcherFrame = new DispatcherFrame();
         PART_Popup.DataContext = DataContext;
 
         void PreviewMouseDown(object? sender, EventArgs e)
         {
-            _dispatcherFrame?.Continue = false;
             foreach (Window window in Application.Current.Windows)
             {
                 window.PreviewMouseDown -= PreviewMouseDown;
                 window.IsEnabled = true;
             }
+
+            PART_Popup.IsOpen = false;
         }
 
         if (Owner != null)
@@ -76,11 +78,9 @@ public sealed partial class InputDialog : UserControl
         finally
         {
             PreviewMouseDown(this, EventArgs.Empty);
-
-            if (Owner != null)
-                Owner.Activate();
+            Owner?.Activate();
         }
 
-        return result;
+        return _result;
     }
 }

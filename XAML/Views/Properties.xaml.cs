@@ -45,15 +45,4 @@ public sealed partial class Properties : Window
     {
         HourBox.Focus();
     }
-
-    private void Window_KeyDown(object sender, KeyEventArgs e)
-    {
-        switch (e.Key)
-        {
-            case Key.Escape:
-                Close();
-                e.Handled = true;
-                break;
-        }
-    }
 }

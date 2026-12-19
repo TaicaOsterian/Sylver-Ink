@@ -138,21 +138,6 @@ public sealed partial class Search : Window
         }
     }
 
-    private void Window_KeyDown(object sender, KeyEventArgs e)
-    {
-        switch (e.Key)
-        {
-            case Key.Enter:
-                ViewModel.QueryCommand.Execute(null);
-                e.Handled = true;
-                break;
-            case Key.Escape:
-                Close();
-                e.Handled = true;
-                break;
-        }
-    }
-
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
         SearchText.Focus();

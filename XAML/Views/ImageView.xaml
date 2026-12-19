@@ -14,7 +14,7 @@
               Deactivated="WindowDeactivated"
               Height="350"
               IsKeyboardFocusWithinChanged="Popout_IsKeyboardFocusWithinChanged"
-              KeyDown="Popout_KeyDown"
+              KeyDown="ImageView_KeyDown"
               Loaded="WindowLoaded"
               MinHeight="125"
               MinWidth="175"
@@ -33,6 +33,13 @@
         <KeyBinding Key="F1"
                     Command="{Binding AppSettings.HelpCommand}"
                     CommandParameter="#Windows.ImageViews" />
+
+        <KeyBinding Command="{Binding CloseCommand}"
+                    Key="Esc" />
+
+        <KeyBinding Command="{Binding ExportCommand}"
+                    Key="E" 
+                    Modifiers="Ctrl" />
     </Window.InputBindings>
 
     <Grid>

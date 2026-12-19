@@ -2,7 +2,7 @@
 
 namespace SylverInk.Mvvm;
 
-internal class DialogService : IDialogService
+internal sealed class DialogService : IDialogService
 {
     public string? ShowDialog<TViewModel>(TViewModel viewModel, Window? owner = null) where TViewModel : IDialogViewModel
     {
@@ -17,7 +17,7 @@ internal class DialogService : IDialogService
             viewModel.RequestClose -= OnRequestClose;
             if (dialogResult is not true)
                 viewModel.DialogResult = string.Empty;
-            dialogWindow.Close();
+            dialogWindow.Close(dialogResult);
         }
 
         viewModel.RequestClose += OnRequestClose;

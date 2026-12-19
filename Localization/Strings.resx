@@ -684,7 +684,7 @@ Do you want to overwrite it?</value>
     <value>Ribbon tabs display...</value>
   </data>
   <data name="SaveToDocuments" xml:space="preserve">
-    <value>Save to Documents</value>
+    <value>Save to workspace</value>
   </data>
   <data name="SearchText" xml:space="preserve">
     <value>Search text</value>

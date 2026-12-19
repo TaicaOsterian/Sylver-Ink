@@ -100,13 +100,6 @@ public sealed partial class StickyNote : Popout
             || ViewModel.SearchOpen)
             return;
 
-        if (e.Key == Key.Escape)
-        {
-            RequestClose();
-            e.Handled = true;
-            return;
-        }
-
         // Expand nearby ImageContainer.
         if (e.Key == Key.Enter && (Keyboard.Modifiers & ModifierKeys.Shift) != 0)
         {

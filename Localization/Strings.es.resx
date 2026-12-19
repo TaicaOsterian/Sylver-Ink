@@ -652,7 +652,7 @@ Recuerda presionar Importar para finalizar tus cambios!</value>
     <value>Mostrar pestañas de la cinta...</value>
   </data>
   <data name="SaveToDocuments" xml:space="preserve">
-    <value>Guardar en Documentos</value>
+    <value>Guardar en espacio</value>
   </data>
   <data name="SearchText" xml:space="preserve">
     <value>Buscar texto</value>

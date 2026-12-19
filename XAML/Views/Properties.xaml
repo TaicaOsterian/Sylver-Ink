@@ -9,7 +9,6 @@
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:PropertiesViewModel}"
         Background="{Binding AppSettings.AccentBackground}"
-        KeyDown="Window_KeyDown"
         MinHeight="450"
         MinWidth="300"
         MouseLeftButtonDown="Drag"
@@ -20,6 +19,9 @@
         <KeyBinding Key="F1"
                     Command="{Binding AppSettings.HelpCommand}"
                     CommandParameter="#Windows.Properties" />
+
+        <KeyBinding Command="{Binding CloseCommand}"
+                    Key="Esc" />
     </Window.InputBindings>
 
     <Grid>

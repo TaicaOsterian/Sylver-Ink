@@ -137,7 +137,7 @@ internal static partial class CommonUtils
             string.Format(CultureInfo.InvariantCulture, path, CultureInfo.CurrentUICulture.Name),
             string.Format(CultureInfo.InvariantCulture, path, $"_{CultureInfo.CurrentUICulture.LCID}"),
             string.Format(CultureInfo.InvariantCulture, path, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName),
-            string.Format(CultureInfo.InvariantCulture, path, "en-US"),
+            string.Format(CultureInfo.InvariantCulture, path, "en_US"),
             string.Format(CultureInfo.InvariantCulture, path, "_1033"),
             string.Format(CultureInfo.InvariantCulture, path, "en"),
          ];
@@ -145,7 +145,7 @@ internal static partial class CommonUtils
         if (options.FirstOrDefault(s => ResourceNames.Contains(s)) is string uri)
             return uri;
 
-        return string.Empty;
+        return path;
     }
 
     internal static Stream? GetHelpStream(string tag) => GetResourceStream(GetHelpUri(tag));

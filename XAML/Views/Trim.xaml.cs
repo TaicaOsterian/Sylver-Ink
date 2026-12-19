@@ -20,15 +20,4 @@ public sealed partial class Trim : Window
     {
         RemoveEmptyNotesCheckbox.Focus();
     }
-
-    private void Window_KeyDown(object sender, KeyEventArgs e)
-    {
-        switch (e.Key)
-        {
-            case Key.Escape:
-                Close();
-                e.Handled = true;
-                break;
-        }
-    }
 }

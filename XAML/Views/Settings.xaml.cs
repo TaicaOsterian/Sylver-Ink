@@ -72,15 +72,4 @@ public sealed partial class Settings : Window
 
         UpdateRibbonTabs();
     }
-
-    private void Window_KeyDown(object sender, KeyEventArgs e)
-    {
-        switch (e.Key)
-        {
-            case Key.Escape:
-                Close();
-                e.Handled = true;
-                break;
-        }
-    }
 }

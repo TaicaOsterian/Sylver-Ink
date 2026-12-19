@@ -138,7 +138,7 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
             ? Strings.NoteLocked
             : Record.GetNumRevisions() == 0
                 ? string.Format(CultureInfo.CurrentCulture, CacheNoteEntryCreated, Record.GetCreated())
-                : string.Format(CultureInfo.CurrentCulture, CacheNoteEntryModified, Record.GetLastChange());
+                : string.Format(CultureInfo.CurrentCulture, CacheNoteEntryModified, Record.FullDateChange);
 
         EventBus.Publish(new NotesChangedEvent(Record.DB));
     }
@@ -213,7 +213,7 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
             RevisionIndex--;
         } while (RevisionIndex > 0 && Record.IsAutosaveRevision(RevisionIndex));
 
-        string revisionTime = RevisionIndex == 0 ? Record.GetLastChange() : Record.GetRevisionTime();
+        string revisionTime = RevisionIndex == 0 ? Record.FullDateChange : Record.GetRevisionTime();
 
         ReleaseDocument();
 

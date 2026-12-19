@@ -117,7 +117,7 @@ internal sealed class NetworkMenuViewModel : ViewModelBase
             SaveButtonContent = Strings.Word_Copy,
         };
 
-        DialogService.ShowDialog(dialog);
-        CopyCode();
+        if (!string.IsNullOrWhiteSpace(DialogService.ShowDialog(dialog)))
+            CopyCode();
     }
 }
