@@ -71,7 +71,6 @@
 
                 <Button Command="{Binding ImportCommand}"
                         Content="{x:Static properties:Strings.Word_Import}"
-                        IsEnabled="{Binding CanImport}"
                         Width="Auto" />
 
                 <Button Command="{Binding CloseCommand}"

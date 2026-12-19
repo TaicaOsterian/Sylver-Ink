@@ -1,13 +1,14 @@
 ﻿using System.Globalization;
 using System.Text;
+using System.Threading;
 
 namespace SylverInk.XAML.ViewModels;
 
-internal sealed class ImportViewModel : ViewModelBase
+internal sealed class ImportViewModel : ViewModelBase, IDisposable
 {
     private bool _adaptiveImport;
     private string _adaptivePredicate = string.Empty;
-    private bool _canImport;
+    private CancellationTokenSource _cts;
     private List<string> _dataLines = [];
     private int _imported;
     private string _importTarget = string.Empty;
@@ -34,16 +35,6 @@ internal sealed class ImportViewModel : ViewModelBase
         set
         {
             _adaptivePredicate = value;
-            OnPropertyChanged();
-        }
-    }
-
-    public bool CanImport
-    {
-        get => _canImport;
-        set
-        {
-            _canImport = value;
             OnPropertyChanged();
         }
     }
@@ -148,13 +139,15 @@ internal sealed class ImportViewModel : ViewModelBase
     internal ImportViewModel()
     {
         CloseCommand = new RelayCommand(_ => RequestClose?.Invoke(this, EventArgs.Empty));
-        ImportCommand = new RelayCommand(async _ => await ImportAsync(), _ => CanImport && !IsBusy);
+        ImportCommand = new RelayCommand(async _ => await ImportAsync(), CanImport);
         LineToleranceChangeCommand = new RelayCommand(ChangeLineToleranceAsync);
         OpenCommand = new RelayCommand(async _ => await OpenFileAsync());
-        ToggleAdaptiveCommand = new RelayCommand(async _ => await ToggleAdaptiveAsync());
+        ToggleAdaptiveCommand = new RelayCommand(_ => Measure());
 
         LineTolerance = CommonUtils.Settings.LineTolerance;
         StatusText = Strings.SelectFile!;
+
+        _cts = new();
     }
 
     private async Task ChangeLineToleranceAsync(object? param = null)
@@ -164,8 +157,17 @@ internal sealed class ImportViewModel : ViewModelBase
 
         LineTolerance += button.Content.Equals("+") ? 1 : -1;
 
-        CommonUtils.Settings.LineTolerance = LineTolerance;
-        await Task.Run(Measure);
+        Measure();
+    }
+
+    private bool CanImport(object? param = null)
+    {
+        return RunningCount > 0 && !IsBusy;
+    }
+
+    public void Dispose()
+    {
+        _cts.Dispose();
     }
 
     private async Task ImportAsync()
@@ -173,13 +175,11 @@ internal sealed class ImportViewModel : ViewModelBase
         if (CurrentDatabase == null || RunningCount == 0)
             return;
 
-        CanImport = false;
-        IsBusy = true;
-        StatusText = $"{Strings.Status_Importing}...";
-
         try
         {
-            await Task.Run(PerformImport);
+            IsBusy = true;
+            StatusText = $"{Strings.Status_Importing}...";
+            await Task.Run(() => PerformImport(_cts.Token), _cts.Token);
 
             StatusText = string.Format(CultureInfo.CurrentCulture, CacheLabelNotesImported, Imported);
             ImportTarget = string.Empty;
@@ -195,7 +195,7 @@ internal sealed class ImportViewModel : ViewModelBase
         }
     }
 
-    private void Measure()
+    private async void Measure()
     {
         if (string.IsNullOrWhiteSpace(ImportTarget))
             return;
@@ -208,15 +208,29 @@ internal sealed class ImportViewModel : ViewModelBase
 
         StatusText = $"{Strings.Status_Measuring}...";
 
-        if (AdaptiveImport)
-            MeasureNotesAdaptive();
-        else
-            MeasureNotesManual();
+        if (!_cts.IsCancellationRequested)
+            _cts.Cancel();
 
-        ReportMeasurement();
+        _cts = new();
+        var _token = _cts.Token;
+
+        await Task.Run(() =>
+        {
+            IsBusy = true;
+            if (AdaptiveImport)
+                MeasureNotesAdaptive(_token);
+            else
+                MeasureNotesManual(_token);
+            IsBusy = false;
+
+            if (_token.IsCancellationRequested)
+                return;
+
+            ReportMeasurement();
+        }, _token);
     }
 
-    private void MeasureNotesAdaptive()
+    private void MeasureNotesAdaptive(CancellationToken _token)
     {
         // We scan for the following character classes in order to build predicates.
         string[] classes = [@"\p{L}", @"\p{Nd}", @"[\p{Zs}\t]", @"[\p{P}\p{S}]"];
@@ -245,6 +259,9 @@ internal sealed class ImportViewModel : ViewModelBase
             // Build new predicates by extending the surviving seeds.
             for (int line = 0; line < lineCount; line++)
             {
+                if (_token.IsCancellationRequested)
+                    return;
+
                 var key = DataLines[line];
                 if (string.IsNullOrWhiteSpace(key))
                     continue;
@@ -295,6 +312,9 @@ internal sealed class ImportViewModel : ViewModelBase
             // Count matches, cached. Only newly-added predicates need to be counted.
             foreach (string predicate in predicates)
             {
+                if (_token.IsCancellationRequested)
+                    return;
+
                 if (matchCounts.ContainsKey(predicate))
                     continue;
 
@@ -316,6 +336,9 @@ internal sealed class ImportViewModel : ViewModelBase
 
             foreach (string predicate in predicates)
             {
+                if (_token.IsCancellationRequested)
+                    return;
+
                 if (string.IsNullOrEmpty(predicate))
                     continue;
 
@@ -337,13 +360,13 @@ internal sealed class ImportViewModel : ViewModelBase
 
                 for (int i = 0; i < split.Length; i++)
                 {
-                    string token = split[i];
+                    string wToken = split[i];
 
-                    if (string.IsNullOrWhiteSpace(token))
+                    if (string.IsNullOrWhiteSpace(wToken))
                         continue;
 
-                    if (!probabilities.TryAdd(token, 1.0))
-                        probabilities[token] += 1.0;
+                    if (!probabilities.TryAdd(wToken, 1.0))
+                        probabilities[wToken] += 1.0;
                 }
 
                 // H(x) = -sum(p(x) * log2(p(x))), where: x is a predicate; and p(x) is the probability distribution of each single character (or in this case, token) within x.
@@ -372,6 +395,9 @@ internal sealed class ImportViewModel : ViewModelBase
 
             foreach (var (predicate, tfScore) in tfScores)
             {
+                if (_token.IsCancellationRequested)
+                    return;
+
                 double factor = highestEntropy > 0
                     ? 1.0 - entropies[predicate] / highestEntropy
                     : 1.0;
@@ -435,7 +461,7 @@ internal sealed class ImportViewModel : ViewModelBase
         RunningCount = 0;
     }
 
-    private void MeasureNotesManual()
+    private void MeasureNotesManual(CancellationToken _token)
     {
         int blankCount = 0;
         StringBuilder recordData = new();
@@ -444,6 +470,9 @@ internal sealed class ImportViewModel : ViewModelBase
 
         for (int i = 0; i < DataLines.Count; i++)
         {
+            if (_token.IsCancellationRequested)
+                return;
+
             var line = DataLines[i].Trim();
             RunningAverage += line.Length;
 
@@ -485,7 +514,7 @@ internal sealed class ImportViewModel : ViewModelBase
         await RefreshAsync();
     }
 
-    private void PerformImport()
+    private void PerformImport(CancellationToken _token)
     {
         if (CurrentDatabase == null)
             return;
@@ -499,6 +528,9 @@ internal sealed class ImportViewModel : ViewModelBase
 
             for (int i = 0; i < DataLines.Count; i++)
             {
+                if (_token.IsCancellationRequested)
+                    return;
+
                 string line = DataLines[i];
 
                 // Adaptive
@@ -563,12 +595,11 @@ internal sealed class ImportViewModel : ViewModelBase
         if (CurrentDatabase is null)
             return;
 
-        CanImport = false;
-        IsBusy = true;
-        StatusText = $"{Strings.Status_Processing}...";
-
         try
         {
+            IsBusy = true;
+            StatusText = $"{Strings.Status_Processing}...";
+
             if (Path.GetExtension(ImportTarget).Equals(".sidb", SystemStringComparison) ||
                 Path.GetExtension(ImportTarget).Equals(".sibk", SystemStringComparison))
             {
@@ -599,7 +630,7 @@ internal sealed class ImportViewModel : ViewModelBase
                 return;
             }
 
-            await Task.Run(Measure);
+            Measure();
         }
         catch (Exception ex)
         {
@@ -632,14 +663,7 @@ internal sealed class ImportViewModel : ViewModelBase
 
     private void ReportMeasurement()
     {
-        CanImport = RunningCount > 0;
         StatusText = string.Format(CultureInfo.CurrentCulture, CacheImportMeasurementText, RunningCount, RunningAverage);
-    }
-
-    private async Task ToggleAdaptiveAsync()
-    {
-        IsBusy = true;
-        await Task.Run(Measure);
-        IsBusy = false;
+        OnPropertyChanged(null);
     }
 }
