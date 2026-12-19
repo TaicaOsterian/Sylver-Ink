@@ -1,6 +1,6 @@
 ﻿## Opening a Database for Connections
 
-To open a database for outside networking connections (or, to *serve* a database), you need simply select the *Open to Network* option in the [Network menu](#Menus.Network).
+To open a database for outside network connections (that is, to *serve* a database), you need simply select the *Open to Network* option in the [Network menu](#Menus.Network).
 
 If successful, you will be provided a prompt with a six-character code inside it. This is your database's **address code**.
 

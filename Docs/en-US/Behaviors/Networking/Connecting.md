@@ -2,11 +2,11 @@
 
 To connect to another user's Sylver Ink database, you must receive the **address code** that they are given when they [open the database for connections](#Behaviors.Networking.Serving). Without this address code, Sylver Ink cannot locate and open their database.
 
-When you choose the menu option to connect, you will find a prompt with a text box. Enter the address code into this text box to attempt connecting.
+When you choose the menu option to connect, you will receive a prompt with a text box. Enter the address code into this text box to attempt connecting.
 
 ![Address code text box][addressBox]
 
-If the connection is successful, Sylver Ink will open their database in a tab in the main window, the same as it would for a database on your local hard disk.
+If the connection is successful, Sylver Ink will open the database in a tab in the main window, the same as it would for a database on your local hard disk.
 
 Within this networked database, you can open and edit any note, provided no other user already has the note open. If a note is already open by another user, it will be **locked** for editing until they close it.
 

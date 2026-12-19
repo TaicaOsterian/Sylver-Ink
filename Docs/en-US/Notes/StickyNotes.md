@@ -2,11 +2,11 @@
 
 **Sticky notes** are the bread and butter of Sylver Ink.
 
-These small windows serve as tight, focused spaces for note-taking. They support all the usual editing features and hotkeys, the same as [note tabs](#Notes.NoteTabs), but strip away the toolbar and scaffolding to leave a pure, unfiltered editing surface.
+These small windows serve as tight, focused spaces for note-taking. They support all the usual editing features and hotkeys, the same as [note tabs](#Notes.NoteTabs), but strip away the toolbar and scaffolding to leave an unfiltered editing surface.
 
 ![Sticky note window][oneNote]
 
-Sylver Ink's sticky notes are resizable on demand, retain their content when moved, closed and reopened, and even persist: when Sylver Ink is closed with sticky notes open, those same notes will automatically return the next time the app is run.
+Sylver Ink's sticky notes are resizable on demand, and retain their content when moved, closed and reopened. They also persist: when Sylver Ink is closed with sticky notes open, those same notes will automatically return the next time the app is run.
 
 ![Several sticky notes snapping][manyNotes]
 

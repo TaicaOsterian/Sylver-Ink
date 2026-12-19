@@ -2,7 +2,7 @@
 
 Sylver Ink automatically checks for updates when it is run. If an update is found, you will be prompted with a messagebox asking if you'd like to install the update.
 
-You can decline, in which case the app will not prompt again. If you later decide you'd like to update, you can select ["Check for Updates" in the Help menu.](#Menus.Help##Check_for_Updates)
+You can decline, in which case the app will not prompt again. If you later decide you'd like to update, you can select "Check for Updates" in the [Help menu.](#Menus.Help)
 
 Once an update is installed, Sylver Ink will wait fourteen (14) days before prompting you for another update, if one is released. You can always manually check for updates by choosing the option in the Help menu.
 
