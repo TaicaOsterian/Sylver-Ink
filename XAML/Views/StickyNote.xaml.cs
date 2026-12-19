@@ -119,7 +119,7 @@ public sealed partial class StickyNote : Popout
                 SelectColor(NoteBox, e);
                 e.Handled = true;
                 break;
-            case Key.E when (Keyboard.Modifiers & ModifierKeys.Alt) != 0:
+            case Key.E when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
                 var outFile = DialogNoteFileSelect(outgoing: true);
                 if (string.IsNullOrWhiteSpace(outFile))
                     break;
@@ -127,11 +127,11 @@ public sealed partial class StickyNote : Popout
                 ViewModel.Export(outFile);
                 e.Handled = true;
                 break;
-            case Key.E when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+            case Key.E when Keyboard.Modifiers == ModifierKeys.Control:
                 EditingCommands.AlignCenter.Execute(null, NoteBox);
                 e.Handled = true;
                 break;
-            case Key.F:
+            case Key.F when Keyboard.Modifiers == ModifierKeys.Control:
                 ViewModel.SearchOpen = true;
                 e.Handled = true;
                 break;
@@ -139,11 +139,11 @@ public sealed partial class StickyNote : Popout
                 ViewModel.InsertImageCommand.Execute(null);
                 e.Handled = true;
                 break;
-            case Key.J when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+            case Key.J when Keyboard.Modifiers == ModifierKeys.Control:
                 EditingCommands.AlignJustify.Execute(null, NoteBox);
                 e.Handled = true;
                 break;
-            case Key.L when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+            case Key.L when Keyboard.Modifiers == ModifierKeys.Control:
                 EditingCommands.AlignLeft.Execute(null, NoteBox);
                 e.Handled = true;
                 break;
@@ -151,11 +151,11 @@ public sealed partial class StickyNote : Popout
                 EditingCommands.ToggleNumbering.Execute(null, NoteBox);
                 e.Handled = true;
                 break;
-            case Key.R when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+            case Key.R when Keyboard.Modifiers == ModifierKeys.Control:
                 EditingCommands.AlignRight.Execute(null, NoteBox);
                 e.Handled = true;
                 break;
-            case Key.S:
+            case Key.S when Keyboard.Modifiers == ModifierKeys.Control:
                 ViewModel.SaveRecord();
                 e.Handled = true;
                 break;

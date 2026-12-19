@@ -1,10 +1,14 @@
-﻿namespace SylverInk.XAML.Controls;
+﻿using System.Windows.Threading;
+
+namespace SylverInk.XAML.Controls;
 
 /// <summary>
 /// Interaction logic for DatabaseControl.xaml
 /// </summary>
 public sealed partial class DatabaseControl : UserControl
 {
+    private DispatcherTimer? _resizeTimer;
+
     internal static readonly DependencyProperty DatabaseProperty =
         DependencyProperty.RegisterAttached(
             "Database",
@@ -42,16 +46,6 @@ public sealed partial class DatabaseControl : UserControl
             return;
 
         OpenQuery(RecentSelection);
-    }
-
-    private void Controller_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
-    {
-        // When a tab is switched via keyboard, the controller defaults to inner-focusing the toolbar buttons.
-        // This isn't very useful, and can cause visual disorientation, so substitute it for focusing the recent notes pane.
-        if (e.OriginalSource is not TabItem)
-            return;
-
-        RecentNotesBox.Focus();
     }
 
     private void Controller_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -113,6 +107,19 @@ public sealed partial class DatabaseControl : UserControl
         EventBus.Publish(new NotesChangedEvent(GetDatabase(source)));
     }
 
+    private void PlusTab_IsKeyboardFocusWithinChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        // When a tab is switched via keyboard, the controller defaults to inner-focusing the toolbar buttons.
+        // This isn't very useful, and can cause visual disorientation, so substitute it for focusing the recent notes pane.
+        if (e.Property != IsKeyboardFocusWithinProperty)
+            return;
+
+        if (e.NewValue is false)
+            return;
+
+        RecentNotesBox.Focus();
+    }
+
     private void RecentNoteKeyDown(object sender, KeyEventArgs e)
     {
         if (sender is not ListBox { SelectedItem: NoteRecord record })
@@ -148,10 +155,23 @@ public sealed partial class DatabaseControl : UserControl
 
     private void RecentNotesBox_SizeChanged(object sender, SizeChangedEventArgs e)
     {
+        e.Handled = true;
+
         if (e.NewSize == e.PreviousSize)
             return;
 
-        ResetViewport();
+        if (_resizeTimer == null)
+        {
+            _resizeTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+            _resizeTimer.Tick += (s, args) =>
+            {
+                _resizeTimer.Stop();
+                ResetViewport();
+            };
+        }
+
+        _resizeTimer.Stop();
+        _resizeTimer.Start();
     }
 
     internal static void SetDatabase(DependencyObject source, Database value) => source.SetValue(DatabaseProperty, value);

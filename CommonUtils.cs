@@ -274,7 +274,6 @@ internal static partial class CommonUtils
         Foreground = Settings.MenuForeground,
         IsOpen = true,
         Placement = System.Windows.Controls.Primitives.PlacementMode.Mouse,
-        PlacementTarget = Application.Current.MainWindow,
         StaysOpen = false
     };
 

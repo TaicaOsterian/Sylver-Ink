@@ -8,8 +8,7 @@
              xmlns:properties="clr-namespace:SylverInk.Localization"
              xmlns:sylverink="clr-namespace:SylverInk"
              mc:Ignorable="d"
-             d:DataContext="{d:DesignInstance Type=local:DatabaseControlViewModel}"
-             GotKeyboardFocus="Controller_GotKeyboardFocus">
+             d:DataContext="{d:DesignInstance Type=local:DatabaseControlViewModel}">
     <UserControl.InputBindings>
         <KeyBinding Command="{Binding SearchCommand}"
                     Key="F"
@@ -99,6 +98,7 @@
                 SelectionChanged="Controller_SelectionChanged"
                 x:Name="Controller">
         <TabItem AutomationProperties.Name="{x:Static properties:Strings.Word_Home}"
+                 IsKeyboardFocusWithinChanged="PlusTab_IsKeyboardFocusWithinChanged"
                  Margin="0,2,0,0"
                  x:Name="PlusTab">
             <TabItem.ContextMenu>

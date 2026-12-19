@@ -4,28 +4,35 @@ There's a lot to talk about, and I won't keep you waiting. We hope you enjoy the
 
 ## Accessibility
 
-- **There is now a reference guide**, accessible from the Help menu. This collection of Markdown documents (and their parser, for that matter) were all hand-written to explain the ins and outs of each feature of Sylver Ink. It may not be completely comprehensive yet; please let us know if you think anything should be added to it!
+- **There is now a reference guide**, accessible from the Help menu. This collection of Markdown documents (and their parser, for that matter) were all hand-written to explain the ins and outs of each feature of Sylver Ink. It may not be completely comprehensive yet, and is **currently only available in English**. Please let us know if you think anything should be added to it!
 - **All of Sylver Ink's windows are now completely navigable by keyboard.** A slew of hotkeys have been added in nearly every context to enable clean routing.
-- **Most controls now have automated screen reader support**.
+- **Most controls now have automated screen reader support**. This includes images embedded in your notes: you can **assign alt text to images** by pressing *Ctrl+Shift+R*.
 
 ## Data
 
-- Sylver Ink has migrated out of the Documents folder and now **stores its files in the user's AppData/Roaming folder**. This enables cross-machine access to your journal, and meets the industry standard for storage.
-- Your notes can now be **exported in either Markdown or plaintext format**. Simply press Ctrl+Shift+E when looking at any editing surface.
+- Sylver Ink has migrated out of the Documents folder and now **stores its files in the user's AppData/Roaming folder**. This enables cross-machine access to your journal, and meets the industry standard for storage. (Sylver Ink will safely migrate your existing data directory to Roaming on startup; no action on your part is required.)
+- Your notes can now be **exported in either Markdown or plaintext format**. Simply press *Ctrl+Shift+E* when looking at any editing surface.
+
+## Editing
+
+- Editing surfaces now have cleaner context menus that match the app's style.
 
 ## Framework
 
-- There is a **new hotkey** for cycling through open sticky notes similarly to Alt+Tab: By default, it's Ctrl+Alt+S. This hotkey is exclusive to Sylver Ink's notes, and also works even when they're hidden from the taskbar.
+- There is a **new hotkey** for cycling through open sticky notes similarly to Alt+Tab: By default, it's *Ctrl+Alt+S*, and can be customized in the Settings menu. This hotkey is exclusive to Sylver Ink's notes, and also works even when they're hidden from the taskbar.
 - **Sylver Ink has migrated to .NET 10**, the latest version of .NET. The version we had been using, .NET 8, is approaching the end of its lifecycle. (Incidentally, moving to the new version shrunk the installer by about 8 MB.)
 - A bug preventing networking access in general has been tentatively fixed.
 - A bug causing duplicate instances of Sylver Ink to linger in the background has now been fixed.
+- A bug preventing opening .sidb files from the desktop has been fixed.
 
 ## Themes
 
-- We've added the **Latte* variation of the Catppuccin theme family! This is a lighter blend than the Mocha version Sylver Ink already included, without being quite as *absolute* as the Ice theme.
+- We've added the **Latte** variation of the Catppuccin theme family! This is a lighter blend than the Mocha version Sylver Ink already included, without being quite as *absolute* as the Ice theme.
+- There is now a fourth row of color options: **Selection**. These colors control the appearance of buttons and text that are highlighted, clicked, or moused over.
 
 ## Windows
 
 - If you're reading this from within Sylver Ink, you'll notice **there is now a Changelog window** that shows after updates!
 - The Properties window now includes a line showing the size of the database file on disk. Furthermore, the window itself has had a slight styling tweak.
+- The Settings menu now has a new tab: **Hotkeys**. It does exactly what it sounds like.
 
