@@ -1,4 +1,5 @@
-﻿using static SylverInk.Interop.ClipboardUtils;
+﻿using SylverInk.XAML.Controls;
+using static SylverInk.Interop.ClipboardUtils;
 
 namespace SylverInk.XAML;
 
@@ -100,16 +101,6 @@ public sealed partial class StickyNote : Popout
             || ViewModel.SearchOpen)
             return;
 
-        // Expand nearby ImageContainer.
-        if (e.Key == Key.Enter && (Keyboard.Modifiers & ModifierKeys.Shift) != 0)
-        {
-            if (!ViewModel.CheckForImageExpansion())
-                return;
-
-            e.Handled = true;
-            return;
-        }
-
         if ((Keyboard.Modifiers & ModifierKeys.Control) == 0)
             return;
 
@@ -117,14 +108,6 @@ public sealed partial class StickyNote : Popout
         {
             case Key.C when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
                 SelectColor(NoteBox, e);
-                e.Handled = true;
-                break;
-            case Key.E when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
-                var outFile = DialogNoteFileSelect(outgoing: true);
-                if (string.IsNullOrWhiteSpace(outFile))
-                    break;
-
-                ViewModel.Export(outFile);
                 e.Handled = true;
                 break;
             case Key.E when Keyboard.Modifiers == ModifierKeys.Control:
@@ -151,6 +134,12 @@ public sealed partial class StickyNote : Popout
                 EditingCommands.ToggleNumbering.Execute(null, NoteBox);
                 e.Handled = true;
                 break;
+            case Key.R when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                if (!ViewModel.CheckForImageOperation(ImageOperation.Rename))
+                    break;
+
+                e.Handled = true;
+                break;
             case Key.R when Keyboard.Modifiers == ModifierKeys.Control:
                 EditingCommands.AlignRight.Execute(null, NoteBox);
                 e.Handled = true;
@@ -163,11 +152,17 @@ public sealed partial class StickyNote : Popout
                 EditingCommands.ToggleBullets.Execute(null, NoteBox);
                 e.Handled = true;
                 break;
-            case Key.OemPeriod:
+            case Key.Enter when Keyboard.Modifiers == ModifierKeys.Control:
+                if (!ViewModel.CheckForImageOperation(ImageOperation.Expand))
+                    return;
+
+                e.Handled = true;
+                return;
+            case Key.OemPeriod when Keyboard.Modifiers == ModifierKeys.Control:
                 EditingCommands.IncreaseFontSize.Execute(null, NoteBox);
                 e.Handled = true;
                 break;
-            case Key.OemComma:
+            case Key.OemComma when Keyboard.Modifiers == ModifierKeys.Control:
                 EditingCommands.DecreaseFontSize.Execute(null, NoteBox);
                 e.Handled = true;
                 break;

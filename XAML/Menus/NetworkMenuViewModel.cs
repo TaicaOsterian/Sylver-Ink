@@ -113,7 +113,7 @@ internal sealed class NetworkMenuViewModel : ViewModelBase
         {
             AutomationName = Strings.Label_AddressCode!,
             AutomationHelpText = Strings.ServerCodeLabelTooltip!,
-            DialogResult = AddressCode,
+            DialogText = AddressCode,
             SaveButtonContent = Strings.Word_Copy,
         };
 

@@ -18,42 +18,78 @@ internal static class RunUtils
 
     internal static void MergeAdjacentRuns(FlowDocument document)
     {
-        foreach (Block block in document.Blocks)
-            ProcessBlock(block);
+        var snapshot = new List<Block>();
+
+        try
+        {
+            foreach (Block block in document.Blocks)
+                snapshot.Add(block);
+
+            foreach (Block block in snapshot)
+                ProcessBlock(block);
+        }
+        catch (InvalidOperationException)
+        {
+            return;
+        }
+        catch (Exception ex)
+        {
+            App.LogException(ex);
+            return;
+        }
+        finally
+        {
+            snapshot.Clear();
+        }
     }
 
     private static void MergeInlines(InlineCollection inlines)
     {
         var snapshot = new List<Inline>();
-        foreach (Inline inline in inlines)
-            snapshot.Add(inline);
 
-        Run? previousRun = null;
-
-        foreach (Inline inline in snapshot)
+        try
         {
-            if (inline is Run currentRun)
+            foreach (Inline inline in inlines)
+                snapshot.Add(inline);
+
+            Run? previousRun = null;
+
+            foreach (Inline inline in snapshot)
             {
-                if (previousRun != null && SameRunFormatting(previousRun, currentRun))
+                if (inline is Run currentRun)
                 {
-                    previousRun.Text += currentRun.Text;
-                    inlines.Remove(currentRun);
+                    if (previousRun != null && SameRunFormatting(previousRun, currentRun))
+                    {
+                        previousRun.Text += currentRun.Text;
+                        inlines.Remove(currentRun);
+                    }
+                    else
+                    {
+                        previousRun = currentRun;
+                    }
                 }
                 else
                 {
-                    previousRun = currentRun;
+                    previousRun = null;
+
+                    if (inline is Span span)
+                        MergeInlines(span.Inlines);
                 }
             }
-            else
-            {
-                previousRun = null;
-
-                if (inline is Span span)
-                    MergeInlines(span.Inlines);
-            }
         }
-
-        snapshot.Clear();
+        catch (InvalidOperationException)
+        {
+            return;
+        }
+        catch (Exception ex)
+        {
+            App.LogException(ex);
+            return;
+        }
+        finally
+        {
+            snapshot.Clear();
+        }
     }
 
     private static void ProcessBlock(Block block)

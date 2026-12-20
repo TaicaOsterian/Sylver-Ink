@@ -77,16 +77,6 @@ public sealed partial class NoteTab : UserControl
             return;
         }
 
-        // Expand nearby ImageContainer.
-        if (e.Key == Key.Enter && (Keyboard.Modifiers & ModifierKeys.Shift) != 0)
-        {
-            if (!ViewModel.CheckForImageExpansion())
-                return;
-
-            e.Handled = true;
-            return;
-        }
-
         if ((Keyboard.Modifiers & ModifierKeys.Control) == 0)
             return;
 
@@ -94,14 +84,6 @@ public sealed partial class NoteTab : UserControl
         {
             case Key.C when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
                 SelectColor(TextColorButton, e);
-                e.Handled = true;
-                break;
-            case Key.E when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
-                var outFile = DialogNoteFileSelect(outgoing: true);
-                if (string.IsNullOrWhiteSpace(outFile))
-                    break;
-
-                ViewModel.Export(outFile);
                 e.Handled = true;
                 break;
             case Key.E when Keyboard.Modifiers == ModifierKeys.Control:
@@ -128,6 +110,12 @@ public sealed partial class NoteTab : UserControl
                 EditingCommands.ToggleNumbering.Execute(null, NoteBox);
                 e.Handled = true;
                 break;
+            case Key.R when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                if (!ViewModel.CheckForImageOperation(ImageOperation.Rename))
+                    break;
+
+                e.Handled = true;
+                break;
             case Key.R when Keyboard.Modifiers == ModifierKeys.Control:
                 EditingCommands.AlignRight.Execute(null, NoteBox);
                 e.Handled = true;
@@ -141,11 +129,17 @@ public sealed partial class NoteTab : UserControl
                 EditingCommands.ToggleBullets.Execute(null, NoteBox);
                 e.Handled = true;
                 break;
-            case Key.OemPeriod:
+            case Key.Enter when Keyboard.Modifiers == ModifierKeys.Control:
+                if (!ViewModel.CheckForImageOperation(ImageOperation.Expand))
+                    return;
+
+                e.Handled = true;
+                return;
+            case Key.OemPeriod when Keyboard.Modifiers == ModifierKeys.Control:
                 EditingCommands.IncreaseFontSize.Execute(null, NoteBox);
                 e.Handled = true;
                 break;
-            case Key.OemComma:
+            case Key.OemComma when Keyboard.Modifiers == ModifierKeys.Control:
                 EditingCommands.DecreaseFontSize.Execute(null, NoteBox);
                 e.Handled = true;
                 break;

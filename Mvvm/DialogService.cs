@@ -16,12 +16,12 @@ internal sealed class DialogService : IDialogService
         {
             viewModel.RequestClose -= OnRequestClose;
             if (dialogResult is not true)
-                viewModel.DialogResult = string.Empty;
+                viewModel.DialogText = string.Empty;
             dialogWindow.Close(dialogResult);
         }
 
         viewModel.RequestClose += OnRequestClose;
 
-        return dialogWindow.ShowDialog() is true ? viewModel.DialogResult : null;
+        return dialogWindow.ShowDialog() is true ? viewModel.DialogText : null;
     }
 }

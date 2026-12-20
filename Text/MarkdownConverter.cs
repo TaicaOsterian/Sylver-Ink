@@ -94,7 +94,7 @@ internal sealed partial class MarkdownConverter : ITextConverter
         bool bold = fontWeight.ToOpenTypeWeight() > FontWeights.Normal.ToOpenTypeWeight();
         bool strike = HasDecoration(run, paragraph, TextDecorationLocation.Strikethrough);
         bool underline = HasDecoration(run, paragraph, TextDecorationLocation.Underline);
-        bool hasBackground = !RunUtils.BrushesEqual(run.Background, paragraph.Foreground);
+        bool hasBackground = !RunUtils.BrushesEqual(run.Background, paragraph.Background);
         bool hasForeground = !RunUtils.BrushesEqual(run.Foreground, paragraph.Foreground);
         bool hasFontFamily = run.FontFamily != paragraph.FontFamily;
         bool hasFontSize = run.FontSize != paragraph.FontSize;
@@ -119,8 +119,8 @@ internal sealed partial class MarkdownConverter : ITextConverter
         if (hasBackground || hasForeground || hasFontFamily || hasFontSize || underline)
         {
             var styles = new List<string>();
-            if (hasBackground) styles.Add($"background-color: {run.Background}");
-            if (hasForeground) styles.Add($"color: {run.Foreground}");
+            if (hasBackground) styles.Add($"background-color: #{BytesFromBrush(run.Background, alpha: false)}");
+            if (hasForeground) styles.Add($"color: #{BytesFromBrush(run.Foreground, alpha: false)}");
             if (hasFontFamily) styles.Add($"font-family: '{run.FontFamily.Source}'");
             if (hasFontSize) styles.Add($"font-size: {run.FontSize.ToString("N1", CultureInfo.InvariantCulture)}px");
             if (underline) styles.Add("text-decoration: underline");
@@ -558,7 +558,7 @@ internal sealed partial class MarkdownConverter : ITextConverter
 
         var content = new StringBuilder();
         var pointer = document.ContentStart;
-        DependencyObject? element = null;
+        DependencyObject? element;
 
         TextMarkerStyle? activeListStyle = null;
         int listItemCounter = 0;
@@ -570,6 +570,9 @@ internal sealed partial class MarkdownConverter : ITextConverter
                 case TextPointerContext.ElementStart:
                     element = pointer.GetAdjacentElement(LogicalDirection.Forward);
 
+                    if (element is null)
+                        continue;
+
                     switch (element)
                     {
                         case Bold:
@@ -579,14 +582,11 @@ internal sealed partial class MarkdownConverter : ITextConverter
                             content.Append(CultureInfo.InvariantCulture, $"[{linkRun.Text}]({link.CommandParameter ?? link.NavigateUri})");
                             pointer = linkRun.ContentEnd;
                             break;
-                        case InlineUIContainer ic when ic.Child is ImageContainer img:
-                            ImageEmbeds.Add(img.ToBase64());
-                            if (AutomationProperties.GetName(img) is not string imgName || string.IsNullOrWhiteSpace(imgName))
-                                imgName = $"Image {ImageEmbeds.Count}";
-                            content.Append(CultureInfo.InvariantCulture, $"![{imgName}][img{ImageEmbeds.Count - 1}]");
-                            break;
                         case Italic:
                             content.Append('*');
+                            break;
+                        case LineBreak:
+                            content.Append("<br>");
                             break;
                         case List list:
                             activeListStyle = list.MarkerStyle;
@@ -624,6 +624,8 @@ internal sealed partial class MarkdownConverter : ITextConverter
                     break;
 
                 case TextPointerContext.ElementEnd:
+                    element = pointer.GetAdjacentElement(LogicalDirection.Forward);
+
                     if (element is null)
                         continue;
 
@@ -643,7 +645,7 @@ internal sealed partial class MarkdownConverter : ITextConverter
                             if (paragraph.TextAlignment is not TextAlignment.Left)
                                 content.Append("</p>");
 
-                            content.Append(activeListStyle is null ? "\r\n\r\n" : "\r\n");
+                            content.Append((activeListStyle is null && !ReferenceEquals(document.Blocks.LastBlock, paragraph)) ? "\r\n\r\n" : "\r\n");
                             break;
                         case Underline:
                             content.Append("</u>");
@@ -655,8 +657,17 @@ internal sealed partial class MarkdownConverter : ITextConverter
 
                 case TextPointerContext.EmbeddedElement:
                     element = pointer.GetAdjacentElement(LogicalDirection.Forward);
-                    if (element is LineBreak)
-                        content.Append("<br>");
+
+                    switch (element)
+                    {
+                        case ImageContainer img:
+                            ImageEmbeds.Add(img.ToBase64());
+                            if (AutomationProperties.GetName(img) is not string imgName || string.IsNullOrWhiteSpace(imgName))
+                                imgName = $"Image {ImageEmbeds.Count}";
+                            content.Append(CultureInfo.InvariantCulture, $"![{imgName}][img{ImageEmbeds.Count}]");
+                            break;
+                    }
+
                     pointer = pointer.GetNextContextPosition(LogicalDirection.Forward);
                     break;
 

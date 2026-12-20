@@ -133,10 +133,6 @@ internal sealed partial class NoteController : IDisposable
         return AddRecord(Record);
     }
 
-    internal void CreateRevision(Guid uuid, string NewVersion) => CreateRevision(GetRecord(uuid), NewVersion);
-
-    internal static void CreateRevision(NoteRecord? record, string NewVersion) => record?.CreateRevision(NewVersion);
-
     internal void DeleteRecord(Guid uuid)
     {
         if (!Records.TryRemove(uuid, out var record))

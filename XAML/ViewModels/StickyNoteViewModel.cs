@@ -4,12 +4,14 @@ namespace SylverInk.XAML.ViewModels;
 
 internal sealed class StickyNoteViewModel : NoteEditorViewModel
 {
+    public ICommand ExportCommand { get; }
     public ICommand ViewCommand { get; }
 
     internal event EventHandler? ForceClose;
 
     internal StickyNoteViewModel() : base()
     {
+        ExportCommand = new RelayCommand(Export);
         ViewCommand = new RelayCommand(View);
     }
 
@@ -33,12 +35,16 @@ internal sealed class StickyNoteViewModel : NoteEditorViewModel
         OpenQueries.RemoveAll(query => query.ViewModel.Record.Equals(Record));
     }
 
-    internal async void Export(string fileName)
+    internal async void Export(object? param)
     {
         if (Document is null)
             return;
 
-        await Export(fileName, Document);
+        var outFile = DialogNoteFileSelect(outgoing: true);
+        if (string.IsNullOrWhiteSpace(outFile))
+            return;
+
+        await Export(outFile, Document);
     }
 
     private void View(object? param)

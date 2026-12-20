@@ -71,8 +71,17 @@ public sealed partial class NoteRecord : ViewModelBase
             if (_cachedPreview is not null && !PreviewDirty)
                 return _cachedPreview;
 
+            string reconstructed = Reconstruct();
+
             // Never parse the Base64 payload just for a preview string.
-            string xaml = ImageRunRegex().Replace(Reconstruct(), "<Paragraph><Run>(image)</Run></Paragraph>");
+            string xaml = ImageRunRegex().Replace(reconstructed, m =>
+            {
+                string name = m.Groups["name"].Value.Trim();
+
+                string label = string.IsNullOrEmpty(name) ? "(image)" : $"(image: {name})";
+
+                return $"<Paragraph><Run>{label}</Run></Paragraph>";
+            });
 
             string p = FlowDocumentPreview(TextConverter.Parse(xaml, TextFormat.Xaml))
                 .ReplaceLineEndings()
@@ -767,7 +776,7 @@ public sealed partial class NoteRecord : ViewModelBase
 
     internal void Unlock() => Locked = false;
 
-    [GeneratedRegex(@"<Paragraph><Run Tag=""base64"">[^<]*</Run></Paragraph>|<Paragraph Tag=""base64"">[\s\S]*?</Paragraph>", RegexOptions.Singleline)]
+    [GeneratedRegex(@"<Paragraph(?:\s*?Tag=""base64""|\s*?AutomationProperties\.Name=""(?<name>.*?)"")*?><Run(?:\s*?Tag=""base64""|\s*?AutomationProperties\.Name=""(?<name>.*?)"")*?>.*?</Run></Paragraph>", RegexOptions.Singleline)]
     private static partial Regex ImageRunRegex();
 
     [GeneratedRegex(@"\p{Ll}+")]

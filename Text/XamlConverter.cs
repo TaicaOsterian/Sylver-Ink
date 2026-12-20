@@ -7,6 +7,13 @@ namespace SylverInk.Text;
 
 internal sealed partial class XamlConverter : ITextConverter
 {
+    struct XamlString()
+    {
+        internal string Text = string.Empty;
+        internal List<string> Names = [];
+        internal List<(byte[] Bytes, string Format)> Images = [];
+    }
+
     private const string FlowDocumentClosing = "</FlowDocument>";
     private const string FlowDocumentOpening = @"<FlowDocument xmlns=""http://schemas.microsoft.com/winfx/2006/xaml/presentation"">";
 
@@ -23,33 +30,9 @@ internal sealed partial class XamlConverter : ITextConverter
         if (string.IsNullOrWhiteSpace(text))
             return new();
 
-        var images = new List<(byte[] Bytes, string Format)>();
-        var names = new List<string>();
+        XamlString stripped = StripImages(text);
 
-        string stripped = Base64RunRegex().Replace(text, match =>
-        {
-            var nameMatch = TagValueRegex().Match(match.Groups[1].Value);
-            var name = nameMatch.Success ? nameMatch.Groups[1].Value : string.Empty;
-            names.Add(name);
-            var (bytes, format) = DecodeBase64(match.Groups[2].ValueSpan);
-            images.Add((bytes, format));
-            return $"<Run Tag=\"base64\"{(string.IsNullOrWhiteSpace(name) ? "" : $" AutomationProperties.Name=\"{name}\"")}>{images.Count - 1}</Run>";
-        });
-
-        stripped = Base64BlockRegex().Replace(stripped, match =>
-        {
-            var nameMatch = TagValueRegex().Match(match.Groups[1].Value);
-            var name = nameMatch.Success ? nameMatch.Groups[1].Value : string.Empty;
-            names.Add(name);
-            var (bytes, format) = DecodeBase64(match.Groups[2].ValueSpan);
-            images.Add((bytes, format));
-            return $"<Paragraph Tag=\"base64\"{(string.IsNullOrWhiteSpace(name) ? "" : $" AutomationProperties.Name=\"{name}\"")}>{images.Count - 1}</Paragraph>";
-        });
-
-        if (stripped.Contains("{}{"))
-            stripped = stripped.Replace("{}{", "{");
-
-        var escaped = ImageTagRegex().Replace(stripped, string.Empty);
+        var escaped = ImageTagRegex().Replace(stripped.Text, string.Empty);
 
         if (!escaped.StartsWith("<FlowDocument", StringComparison.OrdinalIgnoreCase))
             escaped = $"{FlowDocumentOpening}{escaped}";
@@ -73,10 +56,10 @@ internal sealed partial class XamlConverter : ITextConverter
             if (element is Run run && run.Tag is "base64")
             {
                 if (int.TryParse(run.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int index)
-                    && index >= 0 && index < images.Count)
+                    && index >= 0 && index < stripped.Images.Count)
                 {
-                    var (bytes, format) = images[index];
-                    var name = names[index];
+                    var (bytes, format) = stripped.Images[index];
+                    var name = stripped.Names[index];
                     var imgContainer = ImageContainer.FromBytes(bytes, format);
                     if (!string.IsNullOrWhiteSpace(name))
                         AutomationProperties.SetName(imgContainer, name);
@@ -91,10 +74,10 @@ internal sealed partial class XamlConverter : ITextConverter
                 // Block-level legacy form.
                 if (paragraph.Inlines.FirstInline is Run r
                     && int.TryParse(r.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int index)
-                    && index >= 0 && index < images.Count)
+                    && index >= 0 && index < stripped.Images.Count)
                 {
-                    var (bytes, format) = images[index];
-                    var name = names[index];
+                    var (bytes, format) = stripped.Images[index];
+                    var name = stripped.Names[index];
                     var imgContainer = ImageContainer.FromBytes(bytes, format);
                     if (!string.IsNullOrWhiteSpace(name))
                         AutomationProperties.SetName(imgContainer, name);
@@ -110,7 +93,8 @@ internal sealed partial class XamlConverter : ITextConverter
         }
 
         // ImageContainers now own the decoded bytes; let the base64 strings go.
-        images.Clear();
+        stripped.Images.Clear();
+        stripped.Names.Clear();
         return document;
     }
 
@@ -161,9 +145,39 @@ internal sealed partial class XamlConverter : ITextConverter
         return sb.ToString();
     }
 
+    private static XamlString StripImages(string text)
+    {
+        XamlString stripped = new();
+
+        stripped.Text = Base64RunRegex().Replace(text, match =>
+        {
+            var nameMatch = TagValueRegex().Match(match.Groups[1].Value);
+            var name = nameMatch.Success ? nameMatch.Groups[1].Value : string.Empty;
+            stripped.Names.Add(name);
+            var (bytes, format) = DecodeBase64(match.Groups[2].ValueSpan);
+            stripped.Images.Add((bytes, format));
+            return $"<Run Tag=\"base64\"{(string.IsNullOrWhiteSpace(name) ? "" : $" AutomationProperties.Name=\"{name}\"")}>{stripped.Images.Count - 1}</Run>";
+        });
+
+        stripped.Text = Base64BlockRegex().Replace(stripped.Text, match =>
+        {
+            var nameMatch = TagValueRegex().Match(match.Groups[1].Value);
+            var name = nameMatch.Success ? nameMatch.Groups[1].Value : string.Empty;
+            stripped.Names.Add(name);
+            var (bytes, format) = DecodeBase64(match.Groups[2].ValueSpan);
+            stripped.Images.Add((bytes, format));
+            return $"<Paragraph Tag=\"base64\"{(string.IsNullOrWhiteSpace(name) ? "" : $" AutomationProperties.Name=\"{name}\"")}>{stripped.Images.Count - 1}</Paragraph>";
+        });
+
+        if (stripped.Text.Contains("{}{"))
+            stripped.Text = stripped.Text.Replace("{}{", "{");
+
+        return stripped;
+    }
+
     private string ToXamlFromOther(string text, TextFormat format) => Save(TextConverter.Parse(text, format));
 
-    [GeneratedRegex(@"<Run Tag=""base64""(.*?)>([^<]*)</Run>", RegexOptions.Singleline)]
+    [GeneratedRegex(@"<Run Tag=""base64""(.*?)>(.*?)</Run>", RegexOptions.Singleline)]
     private static partial Regex Base64RunRegex();
 
     [GeneratedRegex(@"<Paragraph Tag=""base64""(.*?)>(.*?)</Paragraph>", RegexOptions.Singleline)]

@@ -48,12 +48,12 @@ internal static class VisualUtils
     /// Formats a Brush object as a string of characters representing an RGB or ARGB hex code.
     /// </summary>
     /// <returns>A string-encoded RGB hex code, or (iff the brush had an alpha value not equal to 1.0) a string-encoded ARGB hex code.</returns>
-    internal static string BytesFromBrush(Brush? brush)
+    internal static string BytesFromBrush(Brush? brush, bool alpha = true)
     {
         if (brush is not SolidColorBrush scb)
             return string.Empty;
 
-        if ($"{scb.Color.A}" is "FF")
+        if (!alpha || $"{scb.Color.A}" is "FF")
             return $"{scb?.Color.R:X2}{scb?.Color.G:X2}{scb?.Color.B:X2}";
 
         return $"{scb?.Color.A:X2}{scb?.Color.R:X2}{scb?.Color.G:X2}{scb?.Color.B:X2}";

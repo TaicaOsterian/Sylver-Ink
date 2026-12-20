@@ -38,6 +38,10 @@
                     Command="{Binding AppSettings.HelpCommand}"
                     CommandParameter="#Notes.StickyNotes" />
 
+        <KeyBinding Command="{Binding ExportCommand}"
+                    Key="E"
+                    Modifiers="Ctrl+Shift"/>
+
         <KeyBinding Command="{Binding CloseCommand}"
                     Key="Esc" />
     </Window.InputBindings>

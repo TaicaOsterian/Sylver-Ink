@@ -76,6 +76,7 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
     }
 
     public ICommand DeleteCommand { get; }
+    public ICommand ExportCommand { get; }
     public ICommand NavigateNextCommand { get; }
     public ICommand NavigatePreviousCommand { get; }
     public ICommand ReturnCommand { get; }
@@ -87,6 +88,7 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
     internal NoteTabViewModel() : base()
     {
         DeleteCommand = new RelayCommand(Delete);
+        ExportCommand = new RelayCommand(Export);
         NavigateNextCommand = new RelayCommand(NavigateNext, CanNavigateNext);
         NavigatePreviousCommand = new RelayCommand(NavigatePrevious, CanNavigatePrevious);
         ReturnCommand = new RelayCommand(Return);
@@ -197,13 +199,17 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
         EventBus.Publish(new NotesChangedEvent(Record.DB));
     }
 
-    internal async void Export(string fileName)
+    internal async void Export(object? param)
     {
         var document = IsLive ? Document : HistoricalDocument;
         if (document is null)
             return;
 
-        await Export(fileName, document);
+        var outFile = DialogNoteFileSelect(outgoing: true);
+        if (string.IsNullOrWhiteSpace(outFile))
+            return;
+
+        await Export(outFile, document);
     }
 
     private void NavigateNext(object? param)

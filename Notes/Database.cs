@@ -132,12 +132,20 @@ internal sealed class Database : IDisposable
 
     internal void CreateRevision(Guid uuid, string newVersion, bool local = true)
     {
-        Controller.CreateRevision(uuid, newVersion);
+        if (Controller.GetRecord(uuid) is not NoteRecord record)
+            return;
+
+        CreateRevision(record, newVersion, local);
+    }
+
+    internal void CreateRevision(NoteRecord record, string newVersion, bool local = true)
+    {
+        record.CreateRevision(newVersion);
 
         if (!local)
             return;
 
-        var textBuffer = Encoding.UTF8.GetBytes(uuid.ToString());
+        var textBuffer = Encoding.UTF8.GetBytes(record.UUID.ToString());
         var outBuffer = new List<byte>([
             .. textBuffer.Length.ToByteArray(),
             .. textBuffer,
@@ -149,8 +157,6 @@ internal sealed class Database : IDisposable
 
         Transmit(MessageType.TextInsert, [.. outBuffer]);
     }
-
-    internal void CreateRevision(NoteRecord record, string newVersion, bool local = true) => CreateRevision(record.UUID, newVersion, local);
 
     internal void DeleteRecord(Guid uuid, bool local = true)
     {

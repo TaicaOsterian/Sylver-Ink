@@ -15,6 +15,10 @@
         <KeyBinding Key="F1"
                     Command="{Binding AppSettings.HelpCommand}"
                     CommandParameter="#Notes.NoteTabs" />
+
+        <KeyBinding Command="{Binding ExportCommand}"
+                    Key="E"
+                    Modifiers="Ctrl+Shift" />
     </UserControl.InputBindings>
     <UserControl.Resources>
         <ResourceDictionary>

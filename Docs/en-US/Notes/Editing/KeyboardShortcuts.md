@@ -25,7 +25,10 @@ Others, called *focus hotkeys*, take effect only inside one of Sylver Ink's wind
 
 - **Select a text color**: *Ctrl+Shift+C*<br>
 **Insert image**: *Ctrl+Shift+I*<br>
-**Label/name an image** for screen reader purposes: *Ctrl+Shift+R*
+
+- **Expand an image for closer viewing**: *Ctrl+Enter*<br>
+**Label/name an image** for screen reader purposes: *Ctrl+Shift+R*<br>
+<sub>(For both of these shortcuts, the image must be highlighted)</sub>
 
 - **Search within the note**: *Ctrl+F*<br>
 **Save changes**: *Ctrl+S*<br>

@@ -7,6 +7,6 @@ public interface IDialogService
 
 public interface IDialogViewModel
 {
-    public string? DialogResult { get; set; }
+    public string? DialogText { get; set; }
     event Action<bool?>? RequestClose;
 }

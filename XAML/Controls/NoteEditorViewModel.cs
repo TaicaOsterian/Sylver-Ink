@@ -4,6 +4,12 @@ using System.Threading;
 
 namespace SylverInk.XAML.Controls;
 
+internal enum ImageOperation
+{
+    Expand,
+    Rename,
+}
+
 internal class NoteEditorViewModel : PopoutViewModel, IDisposable
 {
     private bool _autosaving;
@@ -274,7 +280,7 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         }
     }
 
-    internal bool CheckForImageExpansion()
+    internal bool CheckForImageOperation(ImageOperation operation)
     {
         if (Document?.Parent is not RichTextBox NoteBox)
             return false;
@@ -285,10 +291,18 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         var pointer = NoteBox.Selection.Start;
         while (pointer is not null && pointer.CompareTo(NoteBox.Selection.End) == -1)
         {
-            if (pointer.GetAdjacentElement(LogicalDirection.Forward) is InlineUIContainer uiContainer && uiContainer.Child is ImageContainer imgContainer)
+            if (pointer.GetAdjacentElement(LogicalDirection.Forward) is not InlineUIContainer uiContainer
+                || uiContainer.Child is not ImageContainer imgContainer)
+                continue;
+
+            switch (operation)
             {
-                imgContainer.ExpandImage();
-                return true;
+                case ImageOperation.Expand:
+                    imgContainer.ExpandImage();
+                    return true;
+                case ImageOperation.Rename:
+                    imgContainer.PromptForRename(NoteBox);
+                    return true;
             }
         }
 

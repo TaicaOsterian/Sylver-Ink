@@ -42,7 +42,7 @@
                              AutomationProperties.LabeledBy="{Binding ElementName=TextBoxLabel}"
                              Loaded="DialogTextBox_Loaded"
                              Margin="10"
-                             Text="{Binding DialogResult, UpdateSourceTrigger=PropertyChanged}"
+                             Text="{Binding DialogText, UpdateSourceTrigger=PropertyChanged}"
                              Width="120"
                              x:Name="DialogTextBox" />
 

@@ -763,8 +763,8 @@ public sealed class ImageContainer : Image, IDisposable
 
         renameItem.Click += (_, _) =>
         {
-            if (target.PromptForRename() && fe is RichTextBox rtb)
-                rtb.RaiseEvent(new TextChangedEventArgs(TextBoxBase.TextChangedEvent, UndoAction.Create));
+            if (fe is RichTextBox rtb)
+                target.PromptForRename(rtb);
         };
 
         menu.Items.Add(new Separator { Tag = _renameSeparatorTag });
@@ -811,21 +811,26 @@ public sealed class ImageContainer : Image, IDisposable
         container.EvaluateVisibility();
     }
 
-    internal bool PromptForRename()
+    internal bool PromptForRename(RichTextBox? box)
     {
+        if (box is null)
+            return false;
+
         string currentName = AutomationProperties.GetName(this) ?? string.Empty;
 
         var dialog = new InputDialogViewModel()
         {
             AutomationName = Strings.Label_AssignAltText!,
             AutomationHelpText = Strings.HelpText_AssignAltTextToImage!,
+            DialogText = currentName,
         };
 
         string? newName = ViewModelBase.DialogService.ShowDialog(dialog, ParentWindow);
         if (newName is null || newName == currentName)
             return false;
 
-        AutomationProperties.SetName(this, string.IsNullOrWhiteSpace(newName) ? null : newName);
+        AutomationProperties.SetName(this, newName);
+        box.RaiseEvent(new TextChangedEventArgs(TextBoxBase.TextChangedEvent, UndoAction.Create));
         return true;
     }
 

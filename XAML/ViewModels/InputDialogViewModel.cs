@@ -5,7 +5,7 @@ internal sealed class InputDialogViewModel : ViewModelBase, IDialogViewModel
     private string _automationHelpText = string.Empty;
     private string _automationName = string.Empty;
     private string? _cancelButtonContent = Strings.Word_Cancel;
-    private string? _dialogResult = string.Empty;
+    private string? _dialogText = string.Empty;
     private string? _saveButtonContent = Strings.Word_Save;
 
     public string AutomationHelpText
@@ -38,12 +38,12 @@ internal sealed class InputDialogViewModel : ViewModelBase, IDialogViewModel
         }
     }
 
-    public string? DialogResult
+    public string? DialogText
     {
-        get => _dialogResult;
+        get => _dialogText;
         set
         {
-            _dialogResult = value;
+            _dialogText = value;
             OnPropertyChanged();
         }
     }
