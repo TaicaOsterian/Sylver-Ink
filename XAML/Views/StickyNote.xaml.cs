@@ -1,5 +1,4 @@
-﻿using SylverInk.XAML.Controls;
-using static SylverInk.Interop.ClipboardUtils;
+﻿using static SylverInk.Interop.ClipboardUtils;
 
 namespace SylverInk.XAML;
 
@@ -16,7 +15,6 @@ public sealed partial class StickyNote : Popout
         Construct((StickyNoteViewModel)DataContext);
         ViewModel.ForceClose += (_, _) => HandleClose(true);
         ViewModel.RequestClose += (_, _) => HandleClose();
-        ViewModel.RequestCloseSearchPopup += (_, _) => ViewModel.SearchOpen = false;
         InitializeComponent();
 
         EventBus.Subscribe<RecordClosedOrDeletedEvent>(OnRecordDeleted);
@@ -83,89 +81,5 @@ public sealed partial class StickyNote : Popout
 
     private void RichTextBox_Pasting(object? sender, DataObjectPastingEventArgs e) => HandlePaste(sender, e);
 
-    private void SelectColor(object? sender, RoutedEventArgs e)
-    {
-        if (sender is not UIElement element)
-            return;
-
-        TextColorPicker.OpenFor(element, "PT", NoteBox);
-    }
-
-    private void StickyNote_PreviewKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (NoteBox is null || e.Handled)
-            return;
-
-        if (TextColorPicker.ViewModel.IsColorGridOpen
-            || TextColorPicker.ViewModel.IsCustomSelectionOpen
-            || ViewModel.SearchOpen)
-            return;
-
-        if ((Keyboard.Modifiers & ModifierKeys.Control) == 0)
-            return;
-
-        switch (e.Key)
-        {
-            case Key.C when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
-                SelectColor(NoteBox, e);
-                e.Handled = true;
-                break;
-            case Key.E when Keyboard.Modifiers == ModifierKeys.Control:
-                EditingCommands.AlignCenter.Execute(null, NoteBox);
-                e.Handled = true;
-                break;
-            case Key.F when Keyboard.Modifiers == ModifierKeys.Control:
-                ViewModel.SearchOpen = true;
-                e.Handled = true;
-                break;
-            case Key.I when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
-                ViewModel.InsertImageCommand.Execute(null);
-                e.Handled = true;
-                break;
-            case Key.J when Keyboard.Modifiers == ModifierKeys.Control:
-                EditingCommands.AlignJustify.Execute(null, NoteBox);
-                e.Handled = true;
-                break;
-            case Key.L when Keyboard.Modifiers == ModifierKeys.Control:
-                EditingCommands.AlignLeft.Execute(null, NoteBox);
-                e.Handled = true;
-                break;
-            case Key.O when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
-                EditingCommands.ToggleNumbering.Execute(null, NoteBox);
-                e.Handled = true;
-                break;
-            case Key.R when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
-                if (!ViewModel.CheckForImageOperation(ImageOperation.Rename))
-                    break;
-
-                e.Handled = true;
-                break;
-            case Key.R when Keyboard.Modifiers == ModifierKeys.Control:
-                EditingCommands.AlignRight.Execute(null, NoteBox);
-                e.Handled = true;
-                break;
-            case Key.S when Keyboard.Modifiers == ModifierKeys.Control:
-                ViewModel.SaveRecord();
-                e.Handled = true;
-                break;
-            case Key.U when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
-                EditingCommands.ToggleBullets.Execute(null, NoteBox);
-                e.Handled = true;
-                break;
-            case Key.Enter when Keyboard.Modifiers == ModifierKeys.Control:
-                if (!ViewModel.CheckForImageOperation(ImageOperation.Expand))
-                    return;
-
-                e.Handled = true;
-                return;
-            case Key.OemPeriod when Keyboard.Modifiers == ModifierKeys.Control:
-                EditingCommands.IncreaseFontSize.Execute(null, NoteBox);
-                e.Handled = true;
-                break;
-            case Key.OemComma when Keyboard.Modifiers == ModifierKeys.Control:
-                EditingCommands.DecreaseFontSize.Execute(null, NoteBox);
-                e.Handled = true;
-                break;
-        }
-    }
+    private void StickyNote_PreviewKeyDown(object? sender, KeyEventArgs e) => RichTextBox_PreviewKeyDown(NoteBox, e, ViewModel, TextColorPicker);
 }

@@ -4,18 +4,7 @@ namespace SylverInk.XAML.ViewModels;
 
 internal sealed class SettingsViewModel : ViewModelBase
 {
-    private int? _defaultFontIndex;
     private bool _smartAssistChecked = true;
-
-    public int? DefaultFontIndex
-    {
-        get => _defaultFontIndex;
-        set
-        {
-            _defaultFontIndex = value;
-            OnPropertyChanged();
-        }
-    }
 
     public bool SmartAssistChecked
     {
@@ -62,18 +51,19 @@ internal sealed class SettingsViewModel : ViewModelBase
 
     private void Reset(object? param = null)
     {
+        var theme = SystemParameters.HighContrast ? Themes.HighContrast : CommonUtils.Settings.SelectedTheme;
+        SwitchTheme(theme);
+
         using (new ContextFreeze(CommonUtils.Settings))
         {
-            var theme = CommonUtils.Settings.HighContrast ? Themes.HighContrast : CommonUtils.Settings.SelectedTheme;
-
-            CommonUtils.Settings.AccentBackground = theme.AccentBackground;
-            CommonUtils.Settings.AccentForeground = theme.AccentForeground;
-            CommonUtils.Settings.ListBackground = theme.ListBackground;
-            CommonUtils.Settings.ListForeground = theme.ListForeground;
+            CommonUtils.Settings.CycleOpenNotesHotKey = new()
+            {
+                Key = Key.S,
+                KeyID = HotKeyUtils.CycleOpenNotesHotKeyID,
+                Modifiers = ModifierKeys.Control | ModifierKeys.Alt
+            };
             //CommonUtils.Settings.MainFontFamily = CommonUtils.Settings.DefaultFont;
             //CommonUtils.Settings.MainFontSize = 11.0;
-            CommonUtils.Settings.MenuBackground = theme.MenuBackground;
-            CommonUtils.Settings.MenuForeground = theme.MenuForeground;
             CommonUtils.Settings.NewNoteHotKey = new()
             {
                 Key = Key.N,
@@ -91,8 +81,6 @@ internal sealed class SettingsViewModel : ViewModelBase
             CommonUtils.Settings.PromptOnUnsaved = true;
             RecentEntriesSortMode = SortType.ByChange;
             RibbonTabContent = DisplayType.Content;
-            CommonUtils.Settings.SelectionBackground = theme.SelectionBackground;
-            CommonUtils.Settings.SelectionForeground = theme.SelectionForeground;
             CommonUtils.Settings.StickyNotesOnTop = true;
             CommonUtils.Settings.SnapStickyNotes = true;
         }

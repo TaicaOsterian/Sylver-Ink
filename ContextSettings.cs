@@ -24,7 +24,7 @@ internal readonly ref struct ContextFreeze
         _context.HighContrastAssist = false;
     }
 
-    internal void Dispose() => _context.HighContrastAssist = _highContrastAssist;
+    public void Dispose() => _context.HighContrastAssist = _highContrastAssist;
 }
 
 public sealed class ContextSettings : ViewModelBase

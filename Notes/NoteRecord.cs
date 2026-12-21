@@ -177,6 +177,30 @@ public sealed partial class NoteRecord : ViewModelBase
         EventBus.Publish(new NotesChangedEvent(DB));
     }
 
+    private void ConvertFormat(TextFormat from, TextFormat to)
+    {
+        List<long> CreatedTags = [];
+        var ParsedInitial = TextConverter.Convert(Initial ?? string.Empty, from, to);
+        var RCount = Revisions.Count();
+        List<string> ReconstructedSubstrings = [];
+
+        for (int i = 0; i < RCount; i++)
+        {
+            var revision = Revisions.Seek(i);
+            var oldText = Reconstruct(RCount - 1 - i);
+            CreatedTags.Add(revision.Created);
+            ReconstructedSubstrings.Add(TextConverter.Convert(oldText, from, to));
+        }
+
+        Revisions.Clear();
+        Initial = ParsedInitial;
+        LatestDirty = true;
+        PlaintextDirty = true;
+        PreviewDirty = true;
+
+        ReconstructRevisions(CreatedTags, ReconstructedSubstrings);
+    }
+
     internal void CreateRevision(string NewVersion, bool Autosave = false)
     {
         string Current = ToXaml();
@@ -240,6 +264,13 @@ public sealed partial class NoteRecord : ViewModelBase
             UUID = uuid;
         }
 
+        DeserializeBody(serializer);
+
+        return this;
+    }
+
+    private void DeserializeBody(Serializer? serializer)
+    {
         Created = serializer?.ReadLong() ?? DateTime.UtcNow.ToBinary();
         Index = serializer?.ReadInt32() ?? -1;
         Initial = serializer?.ReadString();
@@ -281,72 +312,10 @@ public sealed partial class NoteRecord : ViewModelBase
 
         // SIDB v.9 introduced XAML rich text formatting. Its absence in earlier versions must be accounted for.
         if (serializer?.DatabaseFormat < 9)
-            TargetXaml();
-
-        return this;
+            ConvertFormat(TextFormat.Plaintext, TextFormat.Xaml);
     }
 
-    internal void EndAutosave(Serializer? serializer)
-    {
-        if (serializer?.DatabaseFormat < 9)
-            TargetPlaintext();
-
-        if (serializer?.DatabaseFormat >= 5)
-            serializer?.WriteShortString(UUID.ToString());
-
-        serializer?.WriteLong(Created);
-        serializer?.WriteInt32(Index);
-        serializer?.WriteString(Initial);
-        serializer?.WriteLong(LastChange);
-
-        int RevisionCount = 0;
-
-        for (int i = 0; i < Revisions.Count(); i++)
-        {
-            var revision = Revisions.Seek(i);
-
-            if (!revision.IsAutosave)
-                continue;
-
-            RevisionCount++;
-        }
-
-        serializer?.WriteInt32(RevisionCount);
-        for (int i = 0; i < Revisions.Count(); i++)
-        {
-            var revision = Revisions.Seek(i);
-
-            if (!revision.IsAutosave)
-                continue;
-
-            if (serializer?.DatabaseFormat >= 7)
-                serializer?.WriteShortString(revision.Uuid.ToString());
-
-            serializer?.WriteLong(revision.Created);
-            if (serializer?.DatabaseFormat > 15)
-            {
-                byte flags = (byte)(
-                    //0 << 7 |
-                    //0 << 6 |
-                    //0 << 5 |
-                    //0 << 4 |
-                    //0 << 3 |
-                    //0 << 2 |
-                    //0 << 1 |
-                    1 // << 0
-                );
-
-                serializer?.WriteByte(flags);
-            }
-
-            serializer?.WriteUInt32(revision.Diff.StartIndex, true);
-
-            if (serializer?.DatabaseFormat >= 17)
-                serializer?.WriteInt32(revision.Diff.ReplacementLength);
-
-            serializer?.WriteString(revision.Diff.Substring);
-        }
-    }
+    internal void EndAutosave(Serializer? serializer) => Serialize(serializer, true);
 
     public override bool Equals(object? obj)
     {
@@ -406,21 +375,9 @@ public sealed partial class NoteRecord : ViewModelBase
 
     internal DateTime GetCreatedObject() => DateTime.FromBinary(Created);
 
-    internal FlowDocument GetDocument() => TextConverter.Parse(Reconstruct(), TextFormat.Xaml);
-
     internal FlowDocument GetDocument(int backsteps = 0) => TextConverter.Parse(Reconstruct(backsteps), TextFormat.Xaml);
 
-    public override int GetHashCode()
-    {
-        int parse = 0;
-        var arr = UUID.ToByteArray();
-        for (int i = 0; i < 4; i++)
-        {
-            var span = arr.AsSpan(i, 4).ToArray();
-            parse ^= IntFromBytes(span);
-        }
-        return parse;
-    }
+    public override int GetHashCode() => UUID.GetHashCode();
 
     internal DateTime GetLastChangeObject() => DateTime.FromBinary(LastChange);
 
@@ -440,8 +397,6 @@ public sealed partial class NoteRecord : ViewModelBase
     internal NoteRevision GetRevision() => Revisions.Peek();
 
     internal NoteRevision GetRevision(int index) => Revisions.Peek(index);
-
-    internal string GetRevisionTime() => DateTime.FromBinary(GetRevision().Created).ToLocalTime().ToString(DateFormat, CultureInfo.CurrentCulture);
 
     internal string GetRevisionTime(int index) => index < Revisions.Count()
         ? DateTime.FromBinary(GetRevision(index).Created).ToLocalTime().ToString(DateFormat, CultureInfo.CurrentCulture)
@@ -590,54 +545,14 @@ public sealed partial class NoteRecord : ViewModelBase
         // The serializer has already read this record's UUID during the NoteController's workflow.
         // That is how the NoteController knew to call RestoreFromAutosave on this particular record.
 
-        Created = serializer?.ReadLong() ?? DateTime.UtcNow.ToBinary();
-        Index = serializer?.ReadInt32() ?? -1;
-        Initial = serializer?.ReadString() ?? string.Empty;
-        LastChange = serializer?.ReadLong() ?? DateTime.UtcNow.ToBinary();
-
-        int RevisionsCount = serializer?.ReadInt32() ?? 0;
-        for (int i = 0; i < RevisionsCount; i++)
-        {
-            NoteRevision _revision = new();
-
-            if (serializer?.DatabaseFormat >= 7)
-            {
-                string uuidString = serializer?.ReadShortString() ?? string.Empty;
-
-                if (!Guid.TryParse(uuidString, out var uuid))
-                    uuid = MakeUUID(UUIDType.Revision);
-
-                _revision.Uuid = uuid;
-            }
-
-            _revision.Created = serializer?.ReadLong() ?? DateTime.UtcNow.ToBinary();
-
-            if (serializer?.DatabaseFormat >= 16)
-            {
-                byte flags = serializer?.ReadByte() ?? 0;
-
-                _revision.IsAutosave = (flags & 1) == 1;
-            }
-
-            _revision.Diff.StartIndex = serializer?.ReadUInt32(true) ?? 0;
-            if (serializer?.DatabaseFormat >= 17)
-                _revision.Diff.ReplacementLength = serializer?.ReadInt32() ?? -1;
-            _revision.Diff.Substring = serializer?.ReadString() ?? string.Empty;
-
-            Add(_revision);
-        }
-
-        // SIDB v.9 introduced XAML rich text formatting. Its absence in earlier versions must be accounted for.
-        if (serializer?.DatabaseFormat < 9)
-            TargetXaml();
-
+        DeserializeBody(serializer);
         return this;
     }
 
-    internal void Serialize(Serializer? serializer)
+    internal void Serialize(Serializer? serializer, bool autosave = false)
     {
-        if (serializer?.DatabaseFormat <= 8)
-            TargetPlaintext();
+        if (serializer?.DatabaseFormat < 9)
+            ConvertFormat(TextFormat.Xaml, TextFormat.Plaintext);
 
         if (serializer?.DatabaseFormat >= 5)
             serializer?.WriteShortString(UUID.ToString());
@@ -647,17 +562,21 @@ public sealed partial class NoteRecord : ViewModelBase
         serializer?.WriteString(Initial);
         serializer?.WriteLong(LastChange);
 
-        serializer?.WriteInt32(Revisions.Count());
+        int RevisionCount = autosave ? Revisions.Count(r => r.IsAutosave) : Revisions.Count();
+
+        serializer?.WriteInt32(RevisionCount);
         for (int i = 0; i < Revisions.Count(); i++)
         {
             var revision = Revisions.Seek(i);
+
+            if (autosave && !revision.IsAutosave)
+                continue;
 
             if (serializer?.DatabaseFormat >= 7)
                 serializer?.WriteShortString(revision.Uuid.ToString());
 
             serializer?.WriteLong(revision.Created);
-
-            if (serializer?.DatabaseFormat >= 16)
+            if (serializer?.DatabaseFormat > 15)
             {
                 byte flags = (byte)(
                     //0 << 7 |
@@ -720,54 +639,6 @@ public sealed partial class NoteRecord : ViewModelBase
             StartIndex = StartIndex,
             Substring = newVersion[(int)StartIndex..(i2 + 1)],
         };
-    }
-
-    private void TargetPlaintext()
-    {
-        List<long> CreatedTags = [];
-        var ParsedInitial = TextConverter.Convert(Initial ?? string.Empty, TextFormat.Xaml, TextFormat.Plaintext);
-        var RCount = Revisions.Count();
-        List<string> ReconstructedSubstrings = [];
-
-        for (int i = 0; i < RCount; i++)
-        {
-            var revision = Revisions.Seek(i);
-            var oldText = Reconstruct(RCount - 1 - i);
-            CreatedTags.Add(revision.Created);
-            ReconstructedSubstrings.Add(TextConverter.Convert(oldText, TextFormat.Xaml, TextFormat.Plaintext));
-        }
-
-        Revisions.Clear();
-        Initial = ParsedInitial;
-        LatestDirty = true;
-        PlaintextDirty = true;
-        PreviewDirty = true;
-
-        ReconstructRevisions(CreatedTags, ReconstructedSubstrings);
-    }
-
-    private void TargetXaml()
-    {
-        List<long> CreatedTags = [];
-        var ParsedInitial = TextConverter.Convert(Initial ?? string.Empty, TextFormat.Plaintext, TextFormat.Xaml);
-        var RCount = Revisions.Count();
-        List<string> ReconstructedSubstrings = [];
-
-        for (int i = 0; i < RCount; i++)
-        {
-            var revision = Revisions.Seek(i);
-            var oldText = Reconstruct(RCount - 1 - i);
-            CreatedTags.Add(revision.Created);
-            ReconstructedSubstrings.Add(TextConverter.Convert(oldText, TextFormat.Plaintext, TextFormat.Xaml));
-        }
-
-        Revisions.Clear();
-        Initial = ParsedInitial;
-        LatestDirty = true;
-        PlaintextDirty = true;
-        PreviewDirty = true;
-
-        ReconstructRevisions(CreatedTags, ReconstructedSubstrings);
     }
 
     public override string ToString() => Concurrent(GetPlaintext);

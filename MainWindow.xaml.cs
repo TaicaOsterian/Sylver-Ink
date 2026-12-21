@@ -197,36 +197,5 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
-    {
-        if ((Keyboard.Modifiers & ModifierKeys.Shift) == 0)
-            return;
-
-        switch (e.Key)
-        {
-            case Key.Left when (Keyboard.Modifiers & ModifierKeys.Control) != 0:
-                if (DatabasesPanel.Items.Count < 2)
-                    break;
-
-                if (DatabasesPanel.SelectedIndex == 0)
-                    DatabasesPanel.SelectedIndex = DatabasesPanel.Items.Count - 1;
-                else
-                    DatabasesPanel.SelectedIndex--;
-
-                e.Handled = true;
-                break;
-
-            case Key.Right when (Keyboard.Modifiers & ModifierKeys.Control) != 0:
-                if (DatabasesPanel.Items.Count < 2)
-                    break;
-
-                if (DatabasesPanel.SelectedIndex == DatabasesPanel.Items.Count - 1)
-                    DatabasesPanel.SelectedIndex = 0;
-                else
-                    DatabasesPanel.SelectedIndex++;
-
-                e.Handled = true;
-                break;
-        }
-    }
+    private void Window_PreviewKeyDown(object sender, KeyEventArgs e) => TabControlUtils.PreviewKeyDown(sender, e, ModifierKeys.Control | ModifierKeys.Alt);
 }

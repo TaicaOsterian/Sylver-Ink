@@ -27,46 +27,15 @@ public sealed partial class Search : Window
         }
     }
 
-    private void ContextDelete(object? sender, RoutedEventArgs e)
-    {
-        if (RecentSelection is null)
-            return;
-
-        if (MessageBox.Show(Strings.ConfirmDeleteNote, Strings.Title_Notification, MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.No)
-            return;
-
-        CommonUtils.Settings.SearchResults.Remove(RecentSelection);
-        CurrentDatabase.DeleteRecord(RecentSelection);
-        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
-    }
-
-    private void ContextOpen(object? sender, RoutedEventArgs e)
-    {
-        if (RecentSelection is null)
-            return;
-
-        OpenQuery(RecentSelection);
-        EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
-    }
     private void CreateContextMenu()
     {
-        ContextMenu menu = new()
-        {
-            DataContext = CommonUtils.Settings
-        };
+        ContextMenu menu = new() { DataContext = CommonUtils.Settings };
 
-        MenuItem itemOpen = new()
-        {
-            Header = Strings.Word_Open,
-        };
+        MenuItem itemOpen = new() { Header = Strings.Word_Open, };
+        MenuItem itemDelete = new() { Header = Strings.Word_Delete, };
 
-        MenuItem itemDelete = new()
-        {
-            Header = Strings.Word_Delete,
-        };
-
-        itemOpen.Click += ContextOpen;
-        itemDelete.Click += ContextDelete;
+        itemOpen.Click += ContextMenuUtils.ContextOpen;
+        itemDelete.Click += ContextMenuUtils.ContextDelete;
 
         menu.Items.Add(itemOpen);
         menu.Items.Add(itemDelete);

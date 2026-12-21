@@ -197,11 +197,9 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
     public ICommand FindPreviousCommand { get; }
     public ICommand InsertImageCommand { get; }
 
-    internal event EventHandler? RequestCloseSearchPopup;
-
     internal NoteEditorViewModel()
     {
-        CloseSearchPopupCommand = new RelayCommand(_ => RequestCloseSearchPopup?.Invoke(this, EventArgs.Empty));
+        CloseSearchPopupCommand = new RelayCommand(CloseSearchPopup);
         FindNextCommand = new RelayCommand(FindNext);
         FindPreviousCommand = new RelayCommand(FindPrevious);
         InsertImageCommand = new RelayCommand(InsertImage);
@@ -307,6 +305,11 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         }
 
         return false;
+    }
+
+    private void CloseSearchPopup(object? param)
+    {
+        SearchOpen = false;
     }
 
     internal bool ConfirmExit()

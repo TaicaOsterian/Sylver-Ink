@@ -811,14 +811,6 @@ public sealed class ImageContainer : Image, IDisposable
         container.ParentWindow = null;
     }
 
-    private static void ParentWindow_LayoutUpdated(object? sender, EventArgs e)
-    {
-        if (sender is not ImageContainer container)
-            return;
-
-        container.EvaluateVisibility();
-    }
-
     internal bool PromptForRename(RichTextBox? box)
     {
         if (box is null)

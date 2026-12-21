@@ -180,32 +180,7 @@ internal sealed class Database : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    public override bool Equals(object? obj)
-    {
-        if (obj is Database otherDB)
-        {
-            if (!otherDB.Name?.Equals(Name, StringComparison.OrdinalIgnoreCase) is true)
-                return false;
-
-            if (!otherDB.UUID.Equals(UUID))
-                return false;
-
-            return true;
-        }
-
-        if (obj is NoteController otherController)
-        {
-            if (!otherController.Name?.Equals(Name, StringComparison.OrdinalIgnoreCase) is true)
-                return false;
-
-            if (!otherController.UUID.Equals(UUID))
-                return false;
-
-            return true;
-        }
-
-        return false;
-    }
+    public override bool Equals(object? obj) => Controller.Equals(obj);
 
     internal void Erase()
     {

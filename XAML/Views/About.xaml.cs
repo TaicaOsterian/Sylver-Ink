@@ -15,10 +15,4 @@ public sealed partial class About : Window
     }
 
     private void Drag(object? sender, MouseButtonEventArgs e) => DragMove();
-
-    private void FollowHyperlink(object? sender, System.Windows.Navigation.RequestNavigateEventArgs e)
-    {
-        Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
-        e.Handled = true;
-    }
 }

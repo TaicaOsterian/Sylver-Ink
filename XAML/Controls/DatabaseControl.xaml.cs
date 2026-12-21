@@ -28,58 +28,11 @@ public sealed partial class DatabaseControl : UserControl
 
     internal void ChangeView() => ViewModel.ChangeView();
 
-    private void ContextDelete(object? sender, RoutedEventArgs e)
-    {
-        if (RecentSelection is null)
-            return;
+    private void ContextDelete(object? sender, RoutedEventArgs e) => ContextMenuUtils.ContextDelete(sender, e);
 
-        if (MessageBox.Show(Strings.ConfirmDeleteNote, Strings.Title_Notification, MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.No)
-            return;
+    private void ContextOpen(object? sender, RoutedEventArgs e) => ContextMenuUtils.ContextOpen(sender, e);
 
-        CurrentDatabase.DeleteRecord(RecentSelection);
-        ResetViewport();
-    }
-
-    private void ContextOpen(object? sender, RoutedEventArgs e)
-    {
-        if (RecentSelection is null)
-            return;
-
-        OpenQuery(RecentSelection);
-    }
-
-    private void Controller_PreviewKeyDown(object sender, KeyEventArgs e)
-    {
-        if (sender is not TabControl control)
-            return;
-
-        switch (e.Key)
-        {
-            case Key.Left when (Keyboard.Modifiers & ModifierKeys.Control) != 0:
-                if (control.Items.Count < 2)
-                    break;
-
-                if (control.SelectedIndex == 0)
-                    control.SelectedIndex = control.Items.Count - 1;
-                else
-                    control.SelectedIndex--;
-
-                e.Handled = true;
-                break;
-
-            case Key.Right when (Keyboard.Modifiers & ModifierKeys.Control) != 0:
-                if (control.Items.Count < 2)
-                    break;
-
-                if (control.SelectedIndex == control.Items.Count - 1)
-                    control.SelectedIndex = 0;
-                else
-                    control.SelectedIndex++;
-
-                e.Handled = true;
-                break;
-        }
-    }
+    private void Controller_PreviewKeyDown(object sender, KeyEventArgs e) => TabControlUtils.PreviewKeyDown(sender, e, ModifierKeys.Control | ModifierKeys.Shift);
 
     private void Controller_SelectionChanged(object sender, SelectionChangedEventArgs e) => ResetViewport();
 

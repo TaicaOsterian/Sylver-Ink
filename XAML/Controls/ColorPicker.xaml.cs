@@ -30,18 +30,28 @@ public sealed partial class ColorPicker : UserControl
 
     private void ColorGridKeyDown(object sender, KeyEventArgs e)
     {
+        void SimulatePress()
+        {
+            foreach (Button b in ColorGrid.Children.OfType<Button>())
+            {
+                if (!b.IsKeyboardFocused)
+                    continue;
+
+                b.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                break;
+            }
+        }
+
         switch (e.Key)
         {
             case Key.Enter:
-                foreach (Button b in ColorGrid.Children.OfType<Button>())
-                {
-                    if (!b.IsKeyboardFocused)
-                        continue;
-
-                    b.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
-                    e.Handled = true;
-                    break;
-                }
+                SimulatePress();
+                Cancel(sender, e);
+                e.Handled = true;
+                break;
+            case Key.Space:
+                SimulatePress();
+                e.Handled = true;
                 break;
             case Key.Escape:
                 Cancel(sender, e);
@@ -302,8 +312,11 @@ public sealed partial class ColorPicker : UserControl
         LastColorSelection = ViewModel.CustomColor;
     }
 
-    internal void OpenFor(UIElement placementTarget, string colorTag, RichTextBox? target)
+    internal void OpenFor(object? sender, string colorTag, RichTextBox? target)
     {
+        if (sender is not UIElement placementTarget)
+            return;
+
         ColorSelection.PlacementTarget = placementTarget;
         CustomColorSelection.PlacementTarget = placementTarget;
         ColorTag = colorTag;

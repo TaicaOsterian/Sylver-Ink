@@ -177,11 +177,11 @@ internal sealed partial class XamlConverter : ITextConverter
 
     private string ToXamlFromOther(string text, TextFormat format) => Save(TextConverter.Parse(text, format));
 
-    [GeneratedRegex(@"<Run Tag=""base64""(.*?)>(.*?)</Run>", RegexOptions.Singleline)]
-    private static partial Regex Base64RunRegex();
-
     [GeneratedRegex(@"<Paragraph Tag=""base64""(.*?)>(.*?)</Paragraph>", RegexOptions.Singleline)]
     private static partial Regex Base64BlockRegex();
+
+    [GeneratedRegex(@"<Run Tag=""base64""(.*?)>(.*?)</Run>", RegexOptions.Singleline)]
+    private static partial Regex Base64RunRegex();
 
     [GeneratedRegex(@"<Image.*?>.*?</Image>")]
     private static partial Regex ImageTagRegex();

@@ -1,4 +1,5 @@
-﻿using System.Windows.Controls.Primitives;
+﻿using SylverInk.XAML.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 
 namespace SylverInk.XAMLUtils;
@@ -345,6 +346,87 @@ internal static class RichTextBoxUtils
 
         e.Handled = true;
         rtb.Focus();
+    }
+
+    internal static void RichTextBox_PreviewKeyDown(object? sender, KeyEventArgs e, NoteEditorViewModel vm, ColorPicker? picker = null)
+    {
+        if (sender is not RichTextBox rtb)
+            return;
+
+        if (picker?.ViewModel.IsColorGridOpen is true
+            || picker?.ViewModel.IsCustomSelectionOpen is true
+            || vm.SearchOpen)
+            return;
+
+        if ((Keyboard.Modifiers & ModifierKeys.Control) == 0)
+            return;
+
+        switch (e.Key)
+        {
+            case Key.C when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                picker?.OpenFor(rtb, "PT", rtb);
+                e.Handled = true;
+                break;
+            case Key.E when Keyboard.Modifiers == ModifierKeys.Control:
+                EditingCommands.AlignCenter.Execute(null, rtb);
+                e.Handled = true;
+                break;
+            case Key.F when Keyboard.Modifiers == ModifierKeys.Control:
+                vm.SearchOpen = true;
+                e.Handled = true;
+                break;
+            case Key.I when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                vm.InsertImageCommand.Execute(null);
+                e.Handled = true;
+                break;
+            case Key.J when Keyboard.Modifiers == ModifierKeys.Control:
+                EditingCommands.AlignJustify.Execute(null, rtb);
+                e.Handled = true;
+                break;
+            case Key.L when Keyboard.Modifiers == ModifierKeys.Control:
+                EditingCommands.AlignLeft.Execute(null, rtb);
+                e.Handled = true;
+                break;
+            case Key.O when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                EditingCommands.ToggleNumbering.Execute(null, rtb);
+                e.Handled = true;
+                break;
+            case Key.R when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                if (!vm.CheckForImageOperation(ImageOperation.Rename))
+                    break;
+
+                e.Handled = true;
+                break;
+            case Key.R when Keyboard.Modifiers == ModifierKeys.Control:
+                EditingCommands.AlignRight.Execute(null, rtb);
+                e.Handled = true;
+                break;
+            case Key.S when Keyboard.Modifiers == ModifierKeys.Control:
+                if (vm is NoteTabViewModel tabVm)
+                    tabVm.SaveCommand.Execute(null);
+                else
+                    vm.SaveRecord();
+                e.Handled = true;
+                break;
+            case Key.U when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                EditingCommands.ToggleBullets.Execute(null, rtb);
+                e.Handled = true;
+                break;
+            case Key.Enter when Keyboard.Modifiers == ModifierKeys.Control:
+                if (!vm.CheckForImageOperation(ImageOperation.Expand))
+                    break;
+
+                e.Handled = true;
+                break;
+            case Key.OemPeriod when Keyboard.Modifiers == ModifierKeys.Control:
+                EditingCommands.IncreaseFontSize.Execute(null, rtb);
+                e.Handled = true;
+                break;
+            case Key.OemComma when Keyboard.Modifiers == ModifierKeys.Control:
+                EditingCommands.DecreaseFontSize.Execute(null, rtb);
+                e.Handled = true;
+                break;
+        }
     }
 
     private static void RichTextBox_PreviewTextInput(object sender, TextCompositionEventArgs e)

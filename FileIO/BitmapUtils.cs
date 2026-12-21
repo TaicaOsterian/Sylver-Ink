@@ -121,41 +121,8 @@ internal static class BitmapUtils
             ? 3 * (1 << ((packed & 0x07) + 1))
             : 0;
     }
-    private static bool GetMetadataBool(BitmapMetadata? metadata, string query)
-    {
-        if (metadata is null)
-            return false;
 
-        try
-        {
-            object value = metadata.GetQuery(query);
-            return value is bool b && b;
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
-    private static byte? GetMetadataByte(BitmapMetadata? metadata, string query)
-    {
-        if (metadata is null)
-            return null;
-
-        try
-        {
-            object value = metadata.GetQuery(query);
-            return value is null
-                ? null
-                : Convert.ToByte(value, CultureInfo.InvariantCulture);
-        }
-        catch
-        {
-            return null;
-        }
-    }
-
-    internal static T GetQuery<T>(BitmapMetadata? metadata, string path, T defaultValue) where T : struct
+    internal static T GetQuery<T>(BitmapMetadata? metadata, string path, T defaultValue)
     {
         if (metadata is null)
             return defaultValue;
@@ -300,14 +267,14 @@ internal static class BitmapUtils
         byte packed = 0;
         byte transparentIndex = 0;
 
-        byte? disposal = GetMetadataByte(metadata, "/grctlext/Disposal");
+        byte? disposal = GetQuery<byte?>(metadata, "/grctlext/Disposal", null);
         if (disposal.HasValue)
             packed |= (byte)((disposal.Value & 0x07) << 2);
 
-        if (GetMetadataBool(metadata, "/grctlext/TransparencyFlag"))
+        if (GetQuery(metadata, "/grctlext/TransparencyFlag", false))
         {
             packed |= 0x01;
-            byte? index = GetMetadataByte(metadata, "/grctlext/TransparentColorIndex");
+            byte? index = GetQuery<byte?>(metadata, "/grctlext/TransparentColorIndex", null);
             if (index.HasValue)
                 transparentIndex = index.Value;
         }

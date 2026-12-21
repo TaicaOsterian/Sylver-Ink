@@ -220,7 +220,7 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
             RevisionIndex--;
         } while (RevisionIndex > 0 && Record.IsAutosaveRevision(RevisionIndex));
 
-        string revisionTime = RevisionIndex == 0 ? Record.FullDateChange : Record.GetRevisionTime();
+        string revisionTime = RevisionIndex == 0 ? Record.FullDateChange : Record.GetRevisionTime(RevisionIndex);
 
         ReleaseDocument();
 
@@ -242,7 +242,7 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
             RevisionIndex++;
         } while (RevisionIndex < Record.GetNumRevisions() && Record.IsAutosaveRevision(RevisionIndex));
 
-        string revisionTime = RevisionIndex == Record.GetNumRevisions() ? Record.GetCreated() : Record.GetRevisionTime();
+        string revisionTime = RevisionIndex == Record.GetNumRevisions() ? Record.GetCreated() : Record.GetRevisionTime(RevisionIndex);
 
         ReleaseDocument();
 

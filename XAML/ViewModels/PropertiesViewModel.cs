@@ -20,7 +20,6 @@ internal sealed partial class PropertiesViewModel : ViewModelBase
     private string _minute = "00";
     private readonly List<string> _minutes = [.. Enumerable.Range(0, 60).Select(n => $"{n:0,0}")];
     private DateTime? _restoreDate;
-    private string? _timeString = "12:00 AM";
 
     public string? DBAvg
     {
@@ -118,8 +117,8 @@ internal sealed partial class PropertiesViewModel : ViewModelBase
         set
         {
             _hour = value;
-            TimeString = null;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(TimeString));
         }
     }
     public List<string> Hours => _hours;
@@ -129,8 +128,8 @@ internal sealed partial class PropertiesViewModel : ViewModelBase
         set
         {
             _meridian = value;
-            TimeString = null;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(TimeString));
         }
     }
     public List<string> Meridians => _meridians;
@@ -140,8 +139,8 @@ internal sealed partial class PropertiesViewModel : ViewModelBase
         set
         {
             _minute = value;
-            TimeString = null;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(TimeString));
         }
     }
     public List<string> Minutes => _minutes;
@@ -154,15 +153,7 @@ internal sealed partial class PropertiesViewModel : ViewModelBase
             OnPropertyChanged();
         }
     }
-    public string? TimeString
-    {
-        get => _timeString;
-        set
-        {
-            _timeString = $"{Hour:0,0}:{Minute:0,0} {Meridian}";
-            OnPropertyChanged();
-        }
-    }
+    public string? TimeString { get => $"{Hour:0,0}:{Minute:0,0} {Meridian}"; }
 
     public ICommand CloseCommand { get; }
     public ICommand InitializeCommand { get; }

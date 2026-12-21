@@ -250,17 +250,7 @@ internal sealed partial class NoteController : IDisposable
         return string.Empty;
     }
 
-    public override int GetHashCode()
-    {
-        int parse = 0;
-        var arr = UUID.ToByteArray();
-        for (int i = 0; i < 4; i++)
-        {
-            var span = arr.AsSpan(i, 4).ToArray();
-            parse ^= IntFromBytes(span);
-        }
-        return parse;
-    }
+    public override int GetHashCode() => UUID.GetHashCode();
 
     internal NoteRecord? GetRecord(int index)
     {
