@@ -188,6 +188,7 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
 
         CanSave = false;
         IsLive = true;
+        LastChange = string.Format(CultureInfo.CurrentCulture, CacheNoteEntryModified, Record.FullDateChange);
         OriginalBlockCount = Document.Blocks.Count;
         OriginalPlaintext = new TextRange(Document.ContentStart, Document.ContentEnd).Text;
         OriginalRevisionCount = Record.GetNumRevisions();

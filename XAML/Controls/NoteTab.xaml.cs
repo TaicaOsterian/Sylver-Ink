@@ -121,8 +121,7 @@ public sealed partial class NoteTab : UserControl
                 e.Handled = true;
                 break;
             case Key.S when Keyboard.Modifiers == ModifierKeys.Control:
-                ViewModel.SaveRecord();
-                ViewModel.CanSave = ViewModel.Edited;
+                ViewModel.SaveCommand.Execute(null);
                 e.Handled = true;
                 break;
             case Key.U when (Keyboard.Modifiers & ModifierKeys.Shift) != 0:

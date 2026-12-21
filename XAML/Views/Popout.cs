@@ -27,13 +27,13 @@ public partial class Popout : Window, IDisposable
 
     public bool Dragging { get; protected set; }
     public Point DragMouseCoords { get; protected set; } = new(0, 0);
-    internal DispatcherTimer? EnterMonitor { get; set; }
+    protected DispatcherTimer? EnterMonitor { get; set; }
     internal long EnterTime { get; set; }
-    internal nint HWnd { get; set; }
-    internal DispatcherTimer? LeaveMonitor { get; set; }
+    private nint HWnd { get; set; }
+    protected DispatcherTimer? LeaveMonitor { get; set; }
     internal long LeaveTime { get; set; }
     protected bool MouseInside { get; set; }
-    internal DispatcherTimer? MouseMonitor { get; set; }
+    protected DispatcherTimer? MouseMonitor { get; set; }
     internal double SnapTolerance { get; } = 20.0;
     internal double StartOpacity { get; set; }
 
@@ -53,7 +53,7 @@ public partial class Popout : Window, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    internal void Drag(object? sender, MouseEventArgs e)
+    private void Drag(object? sender, MouseEventArgs e)
     {
         if (!Dragging)
             return;
@@ -143,7 +143,7 @@ public partial class Popout : Window, IDisposable
         MouseMonitor.Tick += WindowMouseMonitor;
     }
 
-    internal void InitMonitors()
+    private void InitMonitors()
     {
         InitEnterMonitor();
         InitLeaveMonitor();
@@ -162,7 +162,7 @@ public partial class Popout : Window, IDisposable
         EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }
 
-    internal bool SetWindowExTransparent()
+    private bool SetWindowExTransparent()
     {
         var extendedStyle = GetWindowLong(HWnd, GWL_EXSTYLE);
         return SetWindowLong(HWnd, GWL_EXSTYLE, extendedStyle | WS_EX_LAYERED | WS_EX_TRANSPARENT) != 0;
@@ -272,14 +272,14 @@ public partial class Popout : Window, IDisposable
         return Coords;
     }
 
-    internal void StopMonitors()
+    private void StopMonitors()
     {
         EnterMonitor?.Stop();
         LeaveMonitor?.Stop();
         MouseMonitor?.Stop();
     }
 
-    internal bool UnsetWindowExTransparent()
+    private bool UnsetWindowExTransparent()
     {
         int extendedStyle = GetWindowLong(HWnd, GWL_EXSTYLE);
         return SetWindowLong(HWnd, GWL_EXSTYLE, extendedStyle & ~WS_EX_LAYERED & ~WS_EX_TRANSPARENT) != 0;
@@ -349,7 +349,7 @@ public partial class Popout : Window, IDisposable
         LeaveMonitor?.Start();
     }
 
-    internal void WindowMouseMonitor(object? sender, EventArgs e)
+    private void WindowMouseMonitor(object? sender, EventArgs e)
     {
         if (!GetCursorPos(out SimplePoint screenPosition))
             return;
