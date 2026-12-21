@@ -567,6 +567,9 @@ internal sealed partial class MarkdownConverter : ITextConverter
         {
             switch (pointer.GetPointerContext(LogicalDirection.Forward))
             {
+                case TextPointerContext.None:
+                    pointer = null;
+                    break;
                 case TextPointerContext.ElementStart:
                     element = pointer.GetAdjacentElement(LogicalDirection.Forward);
 
@@ -664,7 +667,7 @@ internal sealed partial class MarkdownConverter : ITextConverter
                             ImageEmbeds.Add(img.ToBase64());
                             if (AutomationProperties.GetName(img) is not string imgName || string.IsNullOrWhiteSpace(imgName))
                                 imgName = $"Image {ImageEmbeds.Count}";
-                            content.Append(CultureInfo.InvariantCulture, $"![{imgName}][img{ImageEmbeds.Count}]");
+                            content.Append(CultureInfo.InvariantCulture, $"![{imgName}][img{ImageEmbeds.Count - 1}]");
                             break;
                     }
 

@@ -62,7 +62,7 @@ internal sealed class DatabaseMenuViewModel : ViewModelBase
         };
 
         string? newName = DialogService.ShowDialog(dialog);
-        if (newName is null || newName.Equals(currentName, StringComparison.OrdinalIgnoreCase))
+        if (newName is null || string.IsNullOrWhiteSpace(newName) || newName.Equals(currentName, StringComparison.OrdinalIgnoreCase))
             return;
 
         foreach (Database db in Databases)

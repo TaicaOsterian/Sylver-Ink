@@ -21,6 +21,7 @@ public sealed class ImageContainer : Image, IDisposable
     private readonly List<long> _frameTiming = [];
     private static readonly ConditionalWeakTable<FrameworkElement, object> _hookedMenus = []; // Per-RichTextBox hook registration; ConditionalWeakTable so removed RichTextBoxes don't leak
     private static readonly object _hookSentinel = new();
+    private bool _isAnimated;
     private long _lastVisibilityCheck;
     private const int _maxDisplayDimension = 2048;
     private const int _maxCompositeDimension = 1024;
@@ -81,6 +82,12 @@ public sealed class ImageContainer : Image, IDisposable
     internal List<long> FrameTiming
     {
         get => _frameTiming;
+    }
+
+    internal bool IsAnimated
+    {
+        get => _isAnimated;
+        set => _isAnimated = value;
     }
 
     internal byte[] OriginalBytes
@@ -369,19 +376,18 @@ public sealed class ImageContainer : Image, IDisposable
 
         string mime;
         int srcWidth, srcHeight;
-        bool animated;
 
         using (var probeStream = new MemoryStream(originalBytes, writable: false))
         {
             var probe = BitmapDecoder.Create(probeStream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
 
             mime = !string.IsNullOrWhiteSpace(format) ? format! : probe.CodecInfo.MimeTypes.Split(',')[0];
-            animated = probe.CodecInfo.SupportsAnimation && probe.Frames.Count > 1;
+            container.IsAnimated = probe.CodecInfo.SupportsAnimation && probe.Frames.Count > 1;
             srcWidth = probe.Frames[0].PixelWidth;
             srcHeight = probe.Frames[0].PixelHeight;
         }
 
-        if (!animated)
+        if (!container.IsAnimated)
         {
             var source = DecodeScaled(originalBytes, srcWidth, srcHeight);
             container.CompositedFrames.Add(source);
@@ -669,6 +675,8 @@ public sealed class ImageContainer : Image, IDisposable
         BeginInit();
         Format = format ?? "image/png";
         Margin = new Thickness(5, 0, 5, 0);
+        if (OriginalBytes.Length == 0)
+            ToByteArray(format);
         Source = CompositedFrames[0];
         Stretch = Stretch.Uniform;
         StretchDirection = StretchDirection.DownOnly;

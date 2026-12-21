@@ -1,4 +1,6 @@
-﻿namespace SylverInk.XAML.ViewModels;
+﻿using SylverInk.Mvvm.Services;
+
+namespace SylverInk.XAML.ViewModels;
 
 internal sealed class InputDialogViewModel : ViewModelBase, IDialogViewModel
 {

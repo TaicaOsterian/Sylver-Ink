@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Text;
+using System.Windows.Automation;
 
 namespace SylverInk.Text;
 
@@ -175,25 +176,16 @@ internal static class FlowDocumentUtils
     /// </summary>
     internal static TextPointer? TranslatePointer(TextPointer textPointer, ref StringBuilder content)
     {
+        DependencyObject? element;
         switch (textPointer.GetPointerContext(LogicalDirection.Forward))
         {
             case TextPointerContext.None:
                 return null;
-            case TextPointerContext.Text:
-                var runText = textPointer.GetTextInRun(LogicalDirection.Forward);
-
-                // Xaml escape sequences aren't handled by XamlReader.Parse, which is very frustrating.
-                content.Append(runText.Replace("{}{", "{"));
-
-                return textPointer.GetPositionAtOffset(textPointer.GetTextRunLength(LogicalDirection.Forward));
             case TextPointerContext.ElementStart:
-                var element = textPointer.GetAdjacentElement(LogicalDirection.Forward);
+                element = textPointer.GetAdjacentElement(LogicalDirection.Forward);
 
                 switch (element)
                 {
-                    case InlineUIContainer:
-                        content.Append(CultureInfo.CurrentCulture, $"({Strings.Word_Image!.ToLower(CultureInfo.CurrentCulture)})");
-                        break;
                     case LineBreak:
                         content.AppendLine();
                         break;
@@ -207,6 +199,27 @@ internal static class FlowDocumentUtils
                 }
 
                 return textPointer.GetNextContextPosition(LogicalDirection.Forward);
+            case TextPointerContext.EmbeddedElement:
+                element = textPointer.GetAdjacentElement(LogicalDirection.Forward);
+
+                switch (element)
+                {
+                    case InlineUIContainer ic when ic.Child is ImageContainer container:
+                        if (AutomationProperties.GetName(container) is string imgName && !string.IsNullOrWhiteSpace(imgName))
+                            imgName = $": {imgName}";
+                        else
+                            imgName = string.Empty;
+                        content.Append(CultureInfo.CurrentCulture, $"(image{imgName})");
+                        break;
+                }
+                return textPointer.GetNextContextPosition(LogicalDirection.Forward);
+            case TextPointerContext.Text:
+                var runText = textPointer.GetTextInRun(LogicalDirection.Forward);
+
+                // Xaml escape sequences aren't handled by XamlReader.Parse, which is very frustrating.
+                content.Append(runText.Replace("{}{", "{"));
+
+                return textPointer.GetPositionAtOffset(textPointer.GetTextRunLength(LogicalDirection.Forward));
             default:
                 return textPointer.GetNextContextPosition(LogicalDirection.Forward);
         }

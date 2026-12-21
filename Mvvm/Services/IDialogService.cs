@@ -1,4 +1,4 @@
-﻿namespace SylverInk.Mvvm;
+﻿namespace SylverInk.Mvvm.Services;
 
 public interface IDialogService
 {

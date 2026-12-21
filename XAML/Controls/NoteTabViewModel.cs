@@ -116,9 +116,9 @@ internal sealed class NoteTabViewModel : NoteEditorViewModel
         var blocks = new Block[HistoricalDocument.Blocks.Count];
 
         HistoricalDocument.Blocks.CopyTo(blocks, 0);
-        ReleaseDocument();
-
         RequestRefresh?.Invoke(this, new(blocks));
+
+        ReleaseDocument();
     }
 
     private bool CanNavigateNext(object? param) => RevisionIndex > 0;

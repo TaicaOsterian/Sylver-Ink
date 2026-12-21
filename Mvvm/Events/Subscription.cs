@@ -1,6 +1,6 @@
 ﻿using System.Reflection;
 
-namespace SylverInk.Mvvm;
+namespace SylverInk.Mvvm.Events;
 
 internal sealed class Subscription(Delegate handler, bool marshalToUi)
 {

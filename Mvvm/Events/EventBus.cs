@@ -1,7 +1,7 @@
 ﻿using System.Collections.Concurrent;
 using System.Threading;
 
-namespace SylverInk.Mvvm;
+namespace SylverInk.Mvvm.Events;
 
 /// <summary>
 /// A globally thread-safe, weak-referenced controller for application-wide events.

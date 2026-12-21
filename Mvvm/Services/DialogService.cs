@@ -1,6 +1,6 @@
 ﻿using SylverInk.XAML;
 
-namespace SylverInk.Mvvm;
+namespace SylverInk.Mvvm.Services;
 
 internal sealed class DialogService : IDialogService
 {
