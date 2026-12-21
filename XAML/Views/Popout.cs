@@ -15,28 +15,28 @@ public partial class Popout : Window, IDisposable
     [DllImport("user32.dll")]
     static extern int SetWindowLong(nint hwnd, int index, int newStyle);
 
-    internal struct SimplePoint(int x, int y)
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SimplePoint(int x, int y)
     {
-        internal int X { get; set; } = x;
-        internal int Y { get; set; } = y;
+        internal int X = x;
+        internal int Y = y;
     }
 
-    protected const int GWL_EXSTYLE = -20;
-    protected const int WS_EX_LAYERED = 0x00080000;
-    protected const int WS_EX_TRANSPARENT = 0x00000020;
+    private const int GWL_EXSTYLE = -20;
+    private const int WS_EX_LAYERED = 0x00080000;
+    private const int WS_EX_TRANSPARENT = 0x00000020;
 
-    public bool Dragging { get; protected set; }
-    public Point DragMouseCoords { get; protected set; } = new(0, 0);
-    protected DispatcherTimer? EnterMonitor { get; set; }
-    internal long EnterTime { get; set; }
+    private bool Dragging { get; set; }
+    private Point DragMouseCoords { get; set; } = new(0, 0);
+    private DispatcherTimer? EnterMonitor { get; set; }
+    private long EnterTime { get; set; }
     private nint HWnd { get; set; }
-    protected DispatcherTimer? LeaveMonitor { get; set; }
-    internal long LeaveTime { get; set; }
-    protected bool MouseInside { get; set; }
-    protected DispatcherTimer? MouseMonitor { get; set; }
-    internal double SnapTolerance { get; } = 20.0;
-    internal double StartOpacity { get; set; }
-
+    private DispatcherTimer? LeaveMonitor { get; set; }
+    private long LeaveTime { get; set; }
+    private bool MouseInside { get; set; }
+    private DispatcherTimer? MouseMonitor { get; set; }
+    private double SnapTolerance { get; } = 20.0;
+    private double StartOpacity { get; set; }
     protected PopoutViewModel ViewModelProperty { get; set; }
     internal virtual PopoutViewModel ViewModel => ViewModelProperty;
 
@@ -53,94 +53,32 @@ public partial class Popout : Window, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    private void Drag(object? sender, MouseEventArgs e)
+    private void FadeTick(DispatcherTimer timer, long startTicks, double targetOpacity, Action? onComplete)
     {
-        if (!Dragging)
+        double seconds = (DateTime.UtcNow.Ticks - startTicks) * 1E-7;
+
+        if (seconds >= CommonUtils.Settings.NoteClickthrough || CommonUtils.Settings.NoteTransparency == 0.0)
+        {
+            timer.Stop();
+            Opacity = targetOpacity;
+            onComplete?.Invoke();
             return;
+        }
 
-        var mouse = PointToScreen(e.GetPosition(null));
-        var newCoords = new Point()
-        {
-            X = DragMouseCoords.X + mouse.X,
-            Y = DragMouseCoords.Y + mouse.Y
-        };
-
-        if (CommonUtils.Settings.SnapStickyNotes)
-            Snap(ref newCoords);
-
-        Left = newCoords.X;
-        Top = newCoords.Y;
+        double t = Math.Clamp(seconds * CommonUtils.Settings.NoteClickthroughInverse, 0.0, 1.0);
+        Opacity = Lerp(StartOpacity, targetOpacity, t * t);
     }
 
-    protected void InitEnterMonitor()
+    private void InitEnterMonitor()
     {
-        EnterMonitor = new()
-        {
-            Interval = new TimeSpan(0, 0, 0, 0, 20)
-        };
-
-        EnterMonitor.Tick += (_, _) =>
-        {
-            if (CommonUtils.Settings.NoteClickthrough == 0.0)
-            {
-                Concurrent(WindowActivated, this, EventArgs.Empty);
-                EnterMonitor.Stop();
-                return;
-            }
-
-            var Seconds = (DateTime.UtcNow.Ticks - EnterTime) * 1E-7;
-
-            if (Seconds > CommonUtils.Settings.NoteClickthrough || CommonUtils.Settings.NoteTransparency == 0.0)
-            {
-                Concurrent(UnsetWindowExTransparent);
-                Opacity = 1.0;
-                EnterMonitor.Stop();
-                return;
-            }
-
-            var tick = Seconds * CommonUtils.Settings.NoteClickthroughInverse;
-            Opacity = Lerp(StartOpacity, 1.0, tick * tick);
-        };
+        EnterMonitor = new() { Interval = TimeSpan.FromMilliseconds(20) };
+        EnterMonitor.Tick += (_, _) => FadeTick(EnterMonitor!, EnterTime, 1.0, () => Concurrent(UnsetWindowExTransparent));
     }
 
-    protected void InitLeaveMonitor()
+    private void InitLeaveMonitor()
     {
-        LeaveMonitor = new()
-        {
-            Interval = new TimeSpan(0, 0, 0, 0, 20)
-        };
-
-        LeaveMonitor.Tick += (_, _) =>
-        {
-            if (CommonUtils.Settings.NoteClickthrough == 0.0)
-            {
-                Concurrent(WindowDeactivated, this, EventArgs.Empty);
-                LeaveMonitor.Stop();
-                return;
-            }
-
-            var Seconds = (DateTime.UtcNow.Ticks - LeaveTime) * 1E-7;
-
-            if (Seconds > CommonUtils.Settings.NoteClickthrough || CommonUtils.Settings.NoteTransparency == 0.0)
-            {
-                Opacity = 1.0 - (CommonUtils.Settings.NoteTransparency * 0.01);
-                LeaveMonitor.Stop();
-                return;
-            }
-
-            var tick = Seconds * CommonUtils.Settings.NoteClickthroughInverse;
-            Opacity = Lerp(StartOpacity, 1.0 - (CommonUtils.Settings.NoteTransparency * 0.01), tick * tick);
-        };
-    }
-
-    protected void InitMouseMonitor()
-    {
-        MouseMonitor = new()
-        {
-            Interval = new TimeSpan(0, 0, 0, 0, 100)
-        };
-
-        MouseMonitor.Tick += WindowMouseMonitor;
+        LeaveMonitor = new() { Interval = TimeSpan.FromMilliseconds(20) };
+        LeaveMonitor.Tick += (_, _) => FadeTick(LeaveMonitor!, LeaveTime, 1.0 - CommonUtils.Settings.NoteTransparency * 0.01, null);
     }
 
     private void InitMonitors()
@@ -149,6 +87,14 @@ public partial class Popout : Window, IDisposable
         InitLeaveMonitor();
         InitMouseMonitor();
     }
+
+    private void InitMouseMonitor()
+    {
+        MouseMonitor = new() { Interval = TimeSpan.FromMilliseconds(100) };
+        MouseMonitor.Tick += WindowMouseMonitor;
+    }
+
+    private bool Near(double a, double b) => Math.Abs(a - b) < SnapTolerance;
 
     protected void Popout_IsKeyboardFocusWithinChanged(object? sender, DependencyPropertyChangedEventArgs e)
     {
@@ -162,114 +108,63 @@ public partial class Popout : Window, IDisposable
         EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }
 
-    private bool SetWindowExTransparent()
+    private bool SetClickThrough(bool enabled)
     {
-        var extendedStyle = GetWindowLong(HWnd, GWL_EXSTYLE);
-        return SetWindowLong(HWnd, GWL_EXSTYLE, extendedStyle | WS_EX_LAYERED | WS_EX_TRANSPARENT) != 0;
+        int style = GetWindowLong(HWnd, GWL_EXSTYLE);
+        style = enabled
+            ? style | WS_EX_LAYERED | WS_EX_TRANSPARENT
+            : style & ~WS_EX_LAYERED & ~WS_EX_TRANSPARENT;
+        return SetWindowLong(HWnd, GWL_EXSTYLE, style) != 0;
     }
 
-    protected Point Snap(ref Point Coords)
+    private bool SetWindowExTransparent() => SetClickThrough(true);
+
+    private Point Snap(ref Point coords)
     {
-        var (XSnapped, YSnapped) = (false, false);
+        bool xSnapped = false, ySnapped = false;
 
-        List<Popout> popouts = [];
-        popouts.AddRange(OpenImages);
-        popouts.AddRange(OpenQueries);
-
-        foreach (Popout other in popouts)
+        foreach (Popout other in OpenQueries)
         {
-            if (other.ViewModel == ViewModel)
+            if (ReferenceEquals(other.ViewModel, ViewModel))
                 continue;
 
-            Point LT1 = new(Coords.X, Coords.Y); // Left-top corner of this window
-            Point RB1 = new(Coords.X + Width, Coords.Y + Height); // Right-bottom corner of this window
-            Point LT2 = new(other.Left, other.Top); // Left-top corner of the other window
-            Point RB2 = new(other.Left + other.Width, other.Top + other.Height); // Right-bottom corner of the other window
+            var self = new Rect(coords.X, coords.Y, Width, Height);
+            var o = new Rect(other.Left, other.Top, other.Width, other.Height);
 
-            // X-delta and Y-delta values from the left-top corners of each window to the opposite corners of the other.
-            var dLR = Math.Abs(LT1.X - RB2.X);
-            var dRL = Math.Abs(RB1.X - LT2.X);
-            var dTB = Math.Abs(LT1.Y - RB2.Y);
-            var dBT = Math.Abs(RB1.Y - LT2.Y);
+            bool xOverlap = self.Left <= o.Right && o.Left <= self.Right;
+            bool yOverlap = self.Top <= o.Bottom && o.Top <= self.Bottom;
 
-            // X-delta and Y-delta values from the left-top and right-bottom corners of each window to the corresponding corners of the other.
-            var dLL = Math.Abs(LT1.X - LT2.X);
-            var dRR = Math.Abs(RB1.X - RB2.X);
-            var dTT = Math.Abs(LT1.Y - LT2.Y);
-            var dBB = Math.Abs(RB1.Y - RB2.Y);
-
-            // Check for left and right edges of either window being between the edges of the other.
-            bool XTolerance = (LT1.X >= LT2.X && LT1.X <= RB2.X)
-                || (RB1.X >= LT2.X && RB1.X <= RB2.X)
-                || (LT2.X >= LT1.X && LT2.X <= RB1.X)
-                || (RB2.X >= LT1.X && RB2.X <= RB1.X);
-
-            // Check for top and bottom edges of either window being between the edges of the other.
-            bool YTolerance = (LT1.Y >= LT2.Y && LT1.Y <= RB2.Y)
-                || (RB1.Y >= LT2.Y && RB1.Y <= RB2.Y)
-                || (LT2.Y >= LT1.Y && LT2.Y <= RB1.Y)
-                || (RB2.Y >= LT1.Y && RB2.Y <= RB1.Y);
-
-            // Opposite-corner snapping:
-            // If the corners' X-delta values are within tolerance, and the windows are overlapping on the Y axis, then snap the windows along their vertical edges.
-            // Do the same for the Y-delta values and the left-right edges.
-
-            if (dLR < SnapTolerance && YTolerance && !XSnapped)
+            // Opposite-corner snaps: align this window's near edge with the other's far edge.
+            if (!xSnapped)
             {
-                Coords.X = RB2.X;
-                XSnapped = true;
+                if (Near(self.Left, o.Right) && yOverlap) { coords.X = o.Right; xSnapped = true; }
+                else if (Near(self.Right, o.Left) && yOverlap) { coords.X = o.Left - Width; xSnapped = true; }
             }
 
-            if (dRL < SnapTolerance && YTolerance && !XSnapped)
+            if (!ySnapped)
             {
-                Coords.X = LT2.X - Width;
-                XSnapped = true;
+                if (Near(self.Top, o.Bottom) && xOverlap) { coords.Y = o.Bottom; ySnapped = true; }
+                else if (Near(self.Bottom, o.Top) && xOverlap) { coords.Y = o.Top - Height; ySnapped = true; }
             }
 
-            if (dTB < SnapTolerance && XTolerance && !YSnapped)
+            if (xSnapped && ySnapped)
+                return coords;
+
+            // Matching-corner snaps: align same-side edges once the other axis is already snapped.
+            if (!xSnapped && ySnapped)
             {
-                Coords.Y = RB2.Y;
-                YSnapped = true;
+                if (Near(self.Left, o.Left)) { coords.X = o.Left; return coords; }
+                if (Near(self.Right, o.Right)) { coords.X = o.Right - Width; return coords; }
             }
 
-            if (dBT < SnapTolerance && XTolerance && !YSnapped)
+            if (xSnapped && !ySnapped)
             {
-                Coords.Y = LT2.Y - Height;
-                YSnapped = true;
-            }
-
-            if (XSnapped && YSnapped)
-                return Coords;
-
-            // Matching-corner snapping:
-            // If the windows are already snapped along one edge, and have now been dragged so that both axes are within tolerance, then snap them along the other edge.
-
-            if (dLL < SnapTolerance && !XSnapped && YSnapped)
-            {
-                Coords.X = LT2.X;
-                return Coords;
-            }
-
-            if (dRR < SnapTolerance && !XSnapped && YSnapped)
-            {
-                Coords.X = RB2.X - Width;
-                return Coords;
-            }
-
-            if (dTT < SnapTolerance && XSnapped && !YSnapped)
-            {
-                Coords.Y = LT2.Y;
-                return Coords;
-            }
-
-            if (dBB < SnapTolerance && XSnapped && !YSnapped)
-            {
-                Coords.Y = RB2.Y - Height;
-                return Coords;
+                if (Near(self.Top, o.Top)) { coords.Y = o.Top; return coords; }
+                if (Near(self.Bottom, o.Bottom)) { coords.Y = o.Bottom - Height; return coords; }
             }
         }
 
-        return Coords;
+        return coords;
     }
 
     private void StopMonitors()
@@ -279,25 +174,19 @@ public partial class Popout : Window, IDisposable
         MouseMonitor?.Stop();
     }
 
-    private bool UnsetWindowExTransparent()
-    {
-        int extendedStyle = GetWindowLong(HWnd, GWL_EXSTYLE);
-        return SetWindowLong(HWnd, GWL_EXSTYLE, extendedStyle & ~WS_EX_LAYERED & ~WS_EX_TRANSPARENT) != 0;
-    }
+    private bool UnsetWindowExTransparent() => SetClickThrough(false);
 
     protected void WindowActivated(object? sender, EventArgs e)
     {
         Opacity = 1.0;
         ViewModel.IsFocused = true;
-
         UnsetWindowExTransparent();
     }
 
     protected void WindowDeactivated(object? sender, EventArgs e)
     {
-        Opacity = 1.0 - (CommonUtils.Settings.NoteTransparency * 0.01);
+        Opacity = 1.0 - CommonUtils.Settings.NoteTransparency * 0.01;
         ViewModel.IsFocused = false;
-
         SetWindowExTransparent();
     }
 
@@ -318,48 +207,50 @@ public partial class Popout : Window, IDisposable
 
     protected void WindowMouseEnter(object sender, MouseEventArgs e)
     {
-        if (IsActive)
-            return;
-
-        if (EnterMonitor?.IsEnabled is true)
+        if (IsActive || EnterMonitor?.IsEnabled is true)
             return;
 
         LeaveMonitor?.Stop();
-
         StartOpacity = Opacity;
-
         EnterTime = DateTime.UtcNow.Ticks;
+
+        if (CommonUtils.Settings.NoteClickthrough == 0.0)
+        {
+            Concurrent(WindowActivated, this, EventArgs.Empty);
+            return;
+        }
+
         EnterMonitor?.Start();
     }
 
     protected void WindowMouseLeave(object sender, MouseEventArgs e)
     {
-        if (IsActive)
-            return;
-
-        if (LeaveMonitor?.IsEnabled is true)
+        if (IsActive || LeaveMonitor?.IsEnabled is true)
             return;
 
         EnterMonitor?.Stop();
-
         StartOpacity = Opacity;
-
         Concurrent(SetWindowExTransparent);
         LeaveTime = DateTime.UtcNow.Ticks;
+
+        if (CommonUtils.Settings.NoteClickthrough == 0.0)
+        {
+            Concurrent(WindowDeactivated, this, EventArgs.Empty);
+            return;
+        }
+
         LeaveMonitor?.Start();
     }
 
     private void WindowMouseMonitor(object? sender, EventArgs e)
     {
-        if (!GetCursorPos(out SimplePoint screenPosition))
+        if (!GetCursorPos(out SimplePoint screenPos))
             return;
 
-        var eventArgs = new MouseEventArgs(Mouse.PrimaryDevice, 0);
         Point position;
-
         try
         {
-            position = PointFromScreen(new(screenPosition.X, screenPosition.Y));
+            position = PointFromScreen(new(screenPos.X, screenPos.Y));
         }
         catch (Exception ex)
         {
@@ -367,35 +258,38 @@ public partial class Popout : Window, IDisposable
             return;
         }
 
-        if (position.X > 0.0 &&
-            position.X <= Width &&
-            position.Y > 0.0 &&
-            position.Y <= Height)
-        {
-            if (MouseInside)
-                return;
+        bool inside = position.X > 0.0 && position.X <= Width
+            && position.Y > 0.0 && position.Y <= Height;
 
-            MouseInside = true;
-            eventArgs.RoutedEvent = Mouse.MouseEnterEvent;
-        }
-        else
-        {
-            if (!MouseInside)
-                return;
+        if (inside == MouseInside)
+            return;
 
-            MouseInside = false;
-            eventArgs.RoutedEvent = Mouse.MouseLeaveEvent;
-        }
-
-        RaiseEvent(eventArgs);
+        MouseInside = inside;
+        RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = inside ? Mouse.MouseEnterEvent : Mouse.MouseLeaveEvent });
     }
 
     protected void WindowMouseUp(object? sender, MouseButtonEventArgs e)
     {
+        if (!Dragging)
+            return;
+
         ReleaseMouseCapture();
         DragMouseCoords = new(0, 0);
         Dragging = false;
     }
 
-    protected void WindowMove(object? sender, MouseEventArgs e) => Drag(sender, e);
+    protected void WindowMove(object? sender, MouseEventArgs e)
+    {
+        if (!Dragging)
+            return;
+
+        var mouse = PointToScreen(e.GetPosition(null));
+        var coords = new Point(DragMouseCoords.X + mouse.X, DragMouseCoords.Y + mouse.Y);
+
+        if (CommonUtils.Settings.SnapStickyNotes)
+            Snap(ref coords);
+
+        Left = coords.X;
+        Top = coords.Y;
+    }
 }

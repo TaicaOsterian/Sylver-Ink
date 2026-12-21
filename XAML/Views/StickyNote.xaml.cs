@@ -168,9 +168,4 @@ public sealed partial class StickyNote : Popout
                 break;
         }
     }
-
-    protected override void WindowLoaded(object? sender, RoutedEventArgs e)
-    {
-        base.WindowLoaded(sender, e);
-    }
 }

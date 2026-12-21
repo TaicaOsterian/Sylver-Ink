@@ -9,6 +9,7 @@
               mc:Ignorable="d"
               d:DataContext="{d:DesignInstance Type=vm:ImageViewViewModel}"
               Activated="WindowActivated"
+              AllowsTransparency="True"
               Background="{x:Null}"
               Closed="Result_Closed"
               Deactivated="WindowDeactivated"
@@ -28,7 +29,8 @@
               Style="{StaticResource PopoutStyle}"
               Title="Sylver Ink: Image View"
               Topmost="{Binding AppSettings.StickyNotesOnTop}"
-              Width="350">
+              Width="350"
+              WindowStyle="None">
     <Window.InputBindings>
         <KeyBinding Key="F1"
                     Command="{Binding AppSettings.HelpCommand}"

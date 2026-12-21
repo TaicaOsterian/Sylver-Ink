@@ -32,7 +32,7 @@ internal sealed class StickyNoteViewModel : NoteEditorViewModel
             SaveRecord();
 
         Record?.DB?.Transmit(MessageType.RecordUnlock, Record?.UUID.ToString() ?? string.Empty);
-        OpenQueries.RemoveAll(query => query.ViewModel.Record.Equals(Record));
+        OpenQueries.RemoveAll(query => query.ViewModel is NoteEditorViewModel vm && vm.Record.Equals(Record));
     }
 
     internal async void Export(object? param)
