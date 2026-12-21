@@ -350,7 +350,7 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         }
         else
         {
-            LastChange = Record.FullDateChange;
+            LastChange = string.Format(CultureInfo.CurrentCulture, CacheNoteEntryModified, Record.FullDateChange);
             Record.DB?.Transmit(MessageType.RecordUnlock, Record.UUID.ToString());
         }
 
@@ -490,7 +490,7 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         if (!Record.Equals(source))
             return;
 
-        LastChange = source.FullDateChange;
+        LastChange = string.Format(CultureInfo.CurrentCulture, CacheNoteEntryModified, source.FullDateChange);
         IsEnabled = true;
     }
 
@@ -503,7 +503,7 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         var newText = TextConverter.Save(Document, TextFormat.Xaml);
         Record?.DB?.CreateRevision(Record, newText);
         Edited = false;
-        LastChange = Record?.FullDateChange;
+        LastChange = string.Format(CultureInfo.CurrentCulture, CacheNoteEntryModified, Record?.FullDateChange);
         EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
 
         return newText;
