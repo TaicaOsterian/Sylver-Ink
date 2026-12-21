@@ -686,7 +686,7 @@ internal sealed partial class MarkdownConverter : ITextConverter
         }
 
         for (int i = 0; i < ImageEmbeds.Count; i++)
-            content.Append(CultureInfo.InvariantCulture, $"\r\n\r\n[img{i}]: {ImageEmbeds[i]}");
+            content.Append(CultureInfo.InvariantCulture, $"\r\n[img{i}]: {ImageEmbeds[i]}\r\n");
 
         ImageEmbeds.Clear();
         return content.ToString();

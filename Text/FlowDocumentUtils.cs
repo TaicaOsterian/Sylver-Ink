@@ -204,7 +204,7 @@ internal static class FlowDocumentUtils
 
                 switch (element)
                 {
-                    case InlineUIContainer ic when ic.Child is ImageContainer container:
+                    case ImageContainer container:
                         if (AutomationProperties.GetName(container) is string imgName && !string.IsNullOrWhiteSpace(imgName))
                             imgName = $": {imgName}";
                         else
