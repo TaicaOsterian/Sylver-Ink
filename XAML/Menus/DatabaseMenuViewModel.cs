@@ -59,6 +59,7 @@ internal sealed class DatabaseMenuViewModel : ViewModelBase
         {
             AutomationHelpText = Strings.HelpText_Rename!,
             AutomationName = Strings.Word_Rename!,
+            DialogText = currentName,
         };
 
         string? newName = DialogService.ShowDialog(dialog);

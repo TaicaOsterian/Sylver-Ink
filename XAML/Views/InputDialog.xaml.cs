@@ -38,8 +38,11 @@ public sealed partial class InputDialog : UserControl
 
         ViewModel.RequestClose += Close;
 
-        box.Focus();
-        box.SelectAll();
+        Dispatcher.Invoke(() =>
+        {
+            box.Focus();
+            box.SelectAll();
+        }, DispatcherPriority.Input);
     }
 
     private void Popup_Closed(object sender, EventArgs e)
