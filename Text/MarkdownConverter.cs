@@ -350,9 +350,7 @@ internal sealed partial class MarkdownConverter : ITextConverter
                         if (imageDefs.TryGetValue(key, out var data))
                         {
                             Flush();
-                            var (bytes, format) = DecodeBase64(data);
-                            var imgContainer = ImageContainer.FromBytes(bytes, format);
-                            AutomationProperties.SetName(imgContainer, altText);
+                            var imgContainer = ImageContainer.FromBase64(data);
                             var uiContainer = new InlineUIContainer(imgContainer);
                             para.Inlines.Add(uiContainer);
                             i = closeRef + 1;

@@ -1,4 +1,5 @@
-﻿using System.Windows.Threading;
+﻿using System.Windows.Controls;
+using System.Windows.Threading;
 
 namespace SylverInk.XAML.Controls;
 

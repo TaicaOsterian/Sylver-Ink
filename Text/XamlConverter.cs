@@ -15,7 +15,7 @@ internal sealed partial class XamlConverter : ITextConverter
     }
 
     private const string FlowDocumentClosing = "</FlowDocument>";
-    private const string FlowDocumentOpening = @"<FlowDocument xmlns=""http://schemas.microsoft.com/winfx/2006/xaml/presentation"">";
+    private const string FlowDocumentOpening = @"<FlowDocument xmlns=""http://schemas.microsoft.com/winfx/2006/xaml/presentation"" xmlns:si=""http://schemas.sylverink.com/xaml"">";
 
     public string Convert(string text, TextFormat sourceFormat) => sourceFormat switch
     {
@@ -55,12 +55,13 @@ internal sealed partial class XamlConverter : ITextConverter
 
             if (element is Run run && run.Tag is "base64")
             {
+                // Inline-level legacy form.
                 if (int.TryParse(run.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int index)
                     && index >= 0 && index < stripped.Images.Count)
                 {
                     var (bytes, format) = stripped.Images[index];
                     var name = stripped.Names[index];
-                    var imgContainer = ImageContainer.FromBytes(bytes, format);
+                    var imgContainer = new ImageContainer(bytes, format);
                     if (!string.IsNullOrWhiteSpace(name))
                         AutomationProperties.SetName(imgContainer, name);
                     var container = new InlineUIContainer(imgContainer);
@@ -78,7 +79,7 @@ internal sealed partial class XamlConverter : ITextConverter
                 {
                     var (bytes, format) = stripped.Images[index];
                     var name = stripped.Names[index];
-                    var imgContainer = ImageContainer.FromBytes(bytes, format);
+                    var imgContainer = new ImageContainer(bytes, format);
                     if (!string.IsNullOrWhiteSpace(name))
                         AutomationProperties.SetName(imgContainer, name);
                     var container = new InlineUIContainer(imgContainer);
@@ -108,39 +109,7 @@ internal sealed partial class XamlConverter : ITextConverter
         var sb = new StringBuilder();
 
         for (var block = document.Blocks.FirstBlock; block is not null; block = block.NextBlock)
-        {
-            if (block is Paragraph paragraph)
-            {
-                sb.Append("<Paragraph>");
-                for (var inline = paragraph.Inlines.FirstInline; inline is not null; inline = inline.NextInline)
-                {
-                    if (inline is not InlineUIContainer ic || ic.Child is not ImageContainer inlineImg)
-                    {
-                        sb.Append(XamlWriter.Save(inline).Replace("{}{", "{"));
-                        continue;
-                    }
-
-                    sb.Append("<Run Tag=\"base64\"");
-                    if (AutomationProperties.GetName(inlineImg) is string imgName && !string.IsNullOrWhiteSpace(imgName))
-                    {
-                        sb.Append(" AutomationProperties.Name=\"")
-                            .Append(imgName)
-                            .Append('"');
-                    }
-
-                    var base64 = inlineImg.ToBase64();
-
-                    sb.Append('>')
-                        .Append(base64)
-                        .Append("</Run>");
-                }
-                sb.Append("</Paragraph>");
-            }
-            else
-            {
-                sb.Append(XamlWriter.Save(block).Replace("{}{", "{"));
-            }
-        }
+            sb.Append(XamlWriter.Save(block).Replace("{}{", "{"));
 
         return sb.ToString();
     }

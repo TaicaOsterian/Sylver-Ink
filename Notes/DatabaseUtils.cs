@@ -3,6 +3,7 @@ using SylverInk.XAML;
 using SylverInk.XAML.Controls;
 using System.Globalization;
 using System.Windows.Automation;
+using System.Windows.Controls;
 
 namespace SylverInk.Notes;
 

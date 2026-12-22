@@ -1,6 +1,7 @@
 ﻿using SylverInk.XAML.Controls;
 using System.ComponentModel;
 using System.Globalization;
+using System.Windows.Controls;
 using System.Windows.Markup;
 
 namespace SylverInk;

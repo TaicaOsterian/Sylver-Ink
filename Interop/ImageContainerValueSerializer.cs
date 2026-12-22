@@ -8,7 +8,7 @@ internal sealed class ImageContainerValueSerializer : ValueSerializer
 
     public override bool CanConvertFromString(string value, IValueSerializerContext context) => !string.IsNullOrWhiteSpace(value);
 
-    public override string ConvertToString(object value, IValueSerializerContext context) => ((ImageContainer)value).ToBase64();
+    public override string ConvertToString(object value, IValueSerializerContext context) => ((ImageContainer)value).ToBase64(true);
 
     public override object ConvertFromString(string value, IValueSerializerContext context) => ImageContainer.FromBase64(value);
 }

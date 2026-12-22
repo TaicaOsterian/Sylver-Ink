@@ -5,7 +5,7 @@ namespace SylverInk.XAML.Controls;
 /// <summary>
 /// Interaction logic for SearchPopup.xaml
 /// </summary>
-public sealed partial class SearchPopup : UserControl
+public sealed partial class SearchPopup : System.Windows.Controls.UserControl
 {
     NoteEditorViewModel ViewModel => (NoteEditorViewModel)DataContext;
 

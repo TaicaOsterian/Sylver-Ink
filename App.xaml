@@ -4,6 +4,7 @@
              xmlns:conv="clr-namespace:SylverInk.Mvvm.Converters"
              xmlns:local="clr-namespace:SylverInk.XAML"
              xmlns:mvvm="clr-namespace:SylverInk.Mvvm"
+             xmlns:obj="clr-namespace:SylverInk.Mvvm.Objects"
              xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:xu="clr-namespace:SylverInk.XAMLUtils">
@@ -32,7 +33,7 @@
                                           RecognizesAccessKey="True"
                                           VerticalAlignment="Center" />
 
-                        <TextBlock Foreground="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledForeground}"
+                        <TextBlock Foreground="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=DisabledForeground}"
                                    Grid.Column="1"
                                    Margin="20,0,4,0"
                                    Text="{TemplateBinding InputGestureText}"
@@ -52,8 +53,8 @@
                                IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
                                Placement="Bottom"
                                x:Name="PART_Popup">
-                            <Border Background="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=MenuBackground}"
-                                    BorderBrush="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListForeground}"
+                            <Border Background="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=MenuBackground}"
+                                    BorderBrush="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=ListForeground}"
                                     BorderThickness="1"
                                     Margin="{TemplateBinding Padding}">
                                 <ItemsPresenter KeyboardNavigation.TabNavigation="Cycle" />
@@ -91,21 +92,21 @@
                     <Trigger Property="IsHighlighted"
                              Value="True">
                         <Setter Property="Background"
-                                Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListBackground}" />
+                                Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=ListBackground}" />
                         <Setter Property="BorderBrush"
-                                Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListForeground}" />
+                                Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=ListForeground}" />
                         <Setter Property="Foreground"
-                                Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListForeground}" />
+                                Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=ListForeground}" />
                     </Trigger>
 
                     <Trigger Property="IsEnabled"
                              Value="False">
                         <Setter Property="Background"
-                                Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledBackground}" />
+                                Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=DisabledBackground}" />
                         <Setter Property="BorderBrush"
-                                Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledBackground}" />
+                                Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=DisabledBackground}" />
                         <Setter Property="Foreground"
-                                Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledForeground}" />
+                                Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=DisabledForeground}" />
                     </Trigger>
                 </ControlTemplate.Triggers>
             </ControlTemplate>
@@ -312,13 +313,13 @@
 
             <Style TargetType="{x:Type ContextMenu}">
                 <Setter Property="Background"
-                        Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=MenuBackground}" />
+                        Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=MenuBackground}" />
                 <Setter Property="BorderBrush"
-                        Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=MenuForeground}" />
+                        Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=MenuForeground}" />
                 <Setter Property="BorderThickness"
                         Value="1" />
                 <Setter Property="Foreground"
-                        Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=MenuForeground}" />
+                        Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=MenuForeground}" />
                 <Setter Property="Padding"
                         Value="1" />
                 <Setter Property="Template">
@@ -419,25 +420,25 @@
             <Style TargetType="{x:Type Hyperlink}"
                    x:Key="HyperlinkStyle">
                 <Setter Property="Foreground"
-                        Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=AccentForeground}" />
+                        Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=AccentForeground}" />
 
                 <Style.Triggers>
                     <Trigger Property="IsMouseOver"
                              Value="True">
                         <Setter Property="Foreground"
-                                Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=SelectionForeground}" />
+                                Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=SelectionForeground}" />
                     </Trigger>
 
                     <Trigger Property="IsKeyboardFocusWithin"
                              Value="True">
                         <Setter Property="Foreground"
-                                Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=SelectionForeground}" />
+                                Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=SelectionForeground}" />
                     </Trigger>
 
                     <Trigger Property="IsEnabled"
                              Value="False">
                         <Setter Property="Foreground"
-                                Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledForeground}" />
+                                Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=DisabledForeground}" />
                     </Trigger>
                 </Style.Triggers>
             </Style>
@@ -489,12 +490,12 @@
                                          Value="false">
                                     <Setter Property="Background"
                                             TargetName="PART_Border"
-                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledBackground}" />
+                                            Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=DisabledBackground}" />
                                     <Setter Property="BorderBrush"
                                             TargetName="PART_Border"
-                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledForeground}" />
+                                            Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=DisabledForeground}" />
                                     <Setter Property="Foreground"
-                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledForeground}" />
+                                            Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=DisabledForeground}" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -504,7 +505,7 @@
 
             <Style TargetType="{x:Type ListBoxItem}">
                 <Setter Property="Background"
-                        Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListBackground}" />
+                        Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=ListBackground}" />
                 <Setter Property="BorderBrush"
                         Value="Transparent" />
                 <Setter Property="BorderThickness"
@@ -533,13 +534,13 @@
                                          Value="True">
                                     <Setter Property="Background"
                                             TargetName="Root"
-                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=MenuBackground}" />
+                                            Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=MenuBackground}" />
                                     <Setter Property="BorderBrush"
                                             TargetName="Root"
-                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=AccentForeground}" />
+                                            Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=AccentForeground}" />
                                     <Setter Property="TextElement.Foreground"
                                             TargetName="Root"
-                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=MenuForeground}" />
+                                            Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=MenuForeground}" />
                                 </Trigger>
                                 <MultiTrigger>
                                     <MultiTrigger.Conditions>
@@ -550,13 +551,13 @@
                                     </MultiTrigger.Conditions>
                                     <Setter Property="Background"
                                             TargetName="Root"
-                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=SelectionBackground}" />
+                                            Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=SelectionBackground}" />
                                     <Setter Property="BorderBrush"
                                             TargetName="Root"
-                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=AccentForeground}" />
+                                            Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=AccentForeground}" />
                                     <Setter Property="TextElement.Foreground"
                                             TargetName="Root"
-                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=SelectionForeground}" />
+                                            Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=SelectionForeground}" />
                                 </MultiTrigger>
                                 <MultiTrigger>
                                     <MultiTrigger.Conditions>
@@ -567,25 +568,25 @@
                                     </MultiTrigger.Conditions>
                                     <Setter Property="Background"
                                             TargetName="Root"
-                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=SelectionBackground}" />
+                                            Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=SelectionBackground}" />
                                     <Setter Property="BorderBrush"
                                             TargetName="Root"
-                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=SelectionForeground}" />
+                                            Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=SelectionForeground}" />
                                     <Setter Property="TextElement.Foreground"
                                             TargetName="Root"
-                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=SelectionForeground}" />
+                                            Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=SelectionForeground}" />
                                 </MultiTrigger>
                                 <Trigger Property="IsEnabled"
                                          Value="False">
                                     <Setter Property="Background"
                                             TargetName="Root"
-                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledBackground}" />
+                                            Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=DisabledBackground}" />
                                     <Setter Property="BorderBrush"
                                             TargetName="Root"
-                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledBackground}" />
+                                            Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=DisabledBackground}" />
                                     <Setter Property="TextElement.Foreground"
                                             TargetName="Root"
-                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledForeground}" />
+                                            Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=DisabledForeground}" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -597,20 +598,20 @@
 
             <Style TargetType="{x:Type Menu}">
                 <Setter Property="Background"
-                        Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=MenuBackground}" />
+                        Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=MenuBackground}" />
                 <Setter Property="Foreground"
-                        Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=MenuForeground}" />
+                        Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=MenuForeground}" />
             </Style>
 
             <Style TargetType="{x:Type MenuItem}">
                 <Setter Property="Background"
-                        Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=MenuBackground}" />
+                        Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=MenuBackground}" />
                 <Setter Property="BorderBrush"
-                        Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=MenuBackground}" />
+                        Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=MenuBackground}" />
                 <Setter Property="BorderThickness"
                         Value="1" />
                 <Setter Property="Foreground"
-                        Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=MenuForeground}" />
+                        Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=MenuForeground}" />
                 <Setter Property="HeaderTemplate">
                     <Setter.Value>
                         <DataTemplate>
@@ -699,9 +700,9 @@
                                          Value="False">
                                     <Setter TargetName="PART_Border"
                                             Property="Background"
-                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledBackground}" />
+                                            Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=DisabledBackground}" />
                                     <Setter Property="Foreground"
-                                            Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=DisabledForeground}" />
+                                            Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=DisabledForeground}" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -1053,8 +1054,8 @@
                                            Placement="Bottom"
                                            PopupAnimation="Slide"
                                            StaysOpen="False">
-                                        <Border Background="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=MenuBackground}"
-                                                BorderBrush="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=AccentBackground}"
+                                        <Border Background="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=MenuBackground}"
+                                                BorderBrush="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=AccentBackground}"
                                                 BorderThickness="1"
                                                 Padding="4">
                                             <ToolBarOverflowPanel x:Name="PART_ToolBarOverflowPanel"
@@ -1085,22 +1086,22 @@
 
             <Style TargetType="{x:Type TreeView}">
                 <Setter Property="Background"
-                        Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListBackground}" />
+                        Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=ListBackground}" />
                 <Setter Property="BorderBrush"
-                        Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=MenuForeground}" />
+                        Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=MenuForeground}" />
                 <Setter Property="BorderThickness"
                         Value="1" />
                 <Setter Property="Foreground"
-                        Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListForeground}" />
+                        Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=ListForeground}" />
                 <Setter Property="Margin"
                         Value="1" />
             </Style>
 
             <Style TargetType="{x:Type TreeViewItem}">
                 <Setter Property="Background"
-                        Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListBackground}" />
+                        Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=ListBackground}" />
                 <Setter Property="Foreground"
-                        Value="{Binding Source={x:Static mvvm:ViewModelBase.AppSettings}, Path=ListForeground}" />
+                        Value="{Binding Source={x:Static obj:ViewModelBase.AppSettings}, Path=ListForeground}" />
                 <Setter Property="HeaderTemplate">
                     <Setter.Value>
                         <DataTemplate>

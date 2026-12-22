@@ -1,6 +1,7 @@
 ﻿using SylverInk.FileIO;
 using System.Globalization;
 using System.Threading;
+using System.Windows.Controls;
 using static SylverInk.Text.FlowDocumentUtils;
 
 namespace SylverInk.Notes;

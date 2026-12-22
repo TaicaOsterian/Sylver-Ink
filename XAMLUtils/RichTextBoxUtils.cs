@@ -93,28 +93,31 @@ internal static class RichTextBoxUtils
         Block currentBlock = caretPosition.Paragraph;
         InlineUIContainer container = new(img);
 
-        if (currentBlock is null)
+        using (rtb.DeclareChangeBlock())
         {
-            Paragraph newPara = new();
-            rtb.Document.Blocks.Add(newPara);
-            newPara.Inlines.Add(container);
-        }
-        else if (currentBlock is not Paragraph paragraph)
-        {
-            Paragraph newPara = new();
-            rtb.Document.Blocks.InsertAfter(currentBlock, newPara);
-            newPara.Inlines.Add(container);
-        }
-        else if (caretPosition.GetInsertionPosition(LogicalDirection.Forward).Parent is Inline currentInline)
-        {
-            paragraph.Inlines.InsertAfter(currentInline, container);
-        }
-        else
-        {
-            paragraph.Inlines.Add(container);
-        }
+            if (currentBlock is null)
+            {
+                Paragraph newPara = new();
+                rtb.Document.Blocks.Add(newPara);
+                newPara.Inlines.Add(container);
+            }
+            else if (currentBlock is not Paragraph paragraph)
+            {
+                Paragraph newPara = new();
+                rtb.Document.Blocks.InsertAfter(currentBlock, newPara);
+                newPara.Inlines.Add(container);
+            }
+            else if (caretPosition.GetInsertionPosition(LogicalDirection.Forward).Parent is Inline currentInline)
+            {
+                paragraph.Inlines.InsertAfter(currentInline, container);
+            }
+            else
+            {
+                paragraph.Inlines.Add(container);
+            }
 
-        rtb.CaretPosition = container.ElementEnd;
+            rtb.CaretPosition = container.ElementEnd;
+        }
     }
 
     private static void OnAcceptFileDropChanged(DependencyObject source, DependencyPropertyChangedEventArgs e)
@@ -155,10 +158,7 @@ internal static class RichTextBoxUtils
         if (!rtb.Selection.IsEmpty)
             return;
 
-        if (!newCaret.IsInSameDocument(rtb.Document.ContentStart))
-            return;
-
-        if (rtb.CaretPosition == newCaret)
+        if (!newCaret.IsInSameDocument(rtb.Document.ContentStart) || rtb.CaretPosition == newCaret)
             return;
 
         rtb.Dispatcher.BeginInvoke(new Action(() =>
@@ -166,6 +166,8 @@ internal static class RichTextBoxUtils
             try
             {
                 rtb.CaretPosition = newCaret;
+                if (newCaret.Parent is Run run && !RunUtils.BrushesEqual(run.Foreground, GetInsertionColor(rtb)))
+                    SetInsertionColor(rtb, run.Foreground);
             }
             catch //(Exception e)
             {
@@ -439,32 +441,36 @@ internal static class RichTextBoxUtils
 
         var brush = GetInsertionColor(rtb) ?? Settings.ListForeground;
 
-        if (rtb.CaretPosition.Parent is not Run run || run.Foreground == brush)
+        if (rtb.CaretPosition.Parent is not Run run)
             return;
 
+        if (RunUtils.BrushesEqual(run.Foreground, brush))
+        {
+            if (brush is not null)
+                rtb.Selection.ApplyPropertyValue(TextElement.ForegroundProperty, brush);
+            return;
+        }
+
         var previousCaret = rtb.CaretPosition.GetInsertionPosition(LogicalDirection.Backward);
-        if (previousCaret is not null && previousCaret.Parent is Run previousRun && previousRun.Foreground == brush)
+        if (previousCaret is not null && previousCaret.Parent is Run previousRun && RunUtils.BrushesEqual(previousRun.Foreground, brush))
         {
             rtb.CaretPosition = previousCaret;
+            if (brush is not null)
+                rtb.Selection.ApplyPropertyValue(TextElement.ForegroundProperty, brush);
             return;
         }
 
         var nextCaret = rtb.CaretPosition.GetInsertionPosition(LogicalDirection.Forward);
-        if (nextCaret is null || nextCaret.Paragraph is null || (nextCaret.Parent is Run nextRun && nextRun.Foreground == brush))
+        if (nextCaret is null || nextCaret.Paragraph is null || (nextCaret.Parent is Run nextRun && RunUtils.BrushesEqual(nextRun.Foreground, brush)))
             return;
 
-        rtb.BeginChange();
-        try
+        using (rtb.DeclareChangeBlock())
         {
             var newRun = new Run(e.Text, nextCaret);
             if (brush is not null)
                 newRun.Foreground = brush;
 
             rtb.CaretPosition = newRun.ContentEnd;
-        }
-        finally
-        {
-            rtb.EndChange();
         }
 
         e.Handled = true;

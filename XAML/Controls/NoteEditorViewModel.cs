@@ -56,6 +56,8 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         get => _document;
         set
         {
+            if (!ReferenceEquals(_document, value))
+                DisposeImages(_document);
             _document = value;
             OnPropertyChanged(null);
         }
@@ -403,25 +405,61 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    protected static void DisposeImages(DependencyObject? root)
+    protected static void DisposeImages(FlowDocument? document)
     {
-        if (root is null)
+        if (document is null)
             return;
+        foreach (var block in document.Blocks)
+            DisposeImagesIn(block);
+    }
 
-        foreach (var child in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>())
+    private static void DisposeImagesIn(Block block)
+    {
+        switch (block)
         {
-            if (child is ImageContainer img)
-            {
+            case Paragraph p:
+                foreach (var inline in p.Inlines)
+                    DisposeInline(inline);
+                break;
+            case List list:
+                foreach (var item in list.ListItems)
+                    foreach (var b in item.Blocks)
+                        DisposeImagesIn(b);
+                break;
+            case Table table:
+                foreach (var group in table.RowGroups)
+                    foreach (var row in group.Rows)
+                        foreach (var cell in row.Cells)
+                            foreach (var b in cell.Blocks)
+                                DisposeImagesIn(b);
+                break;
+            case Section section:
+                foreach (var b in section.Blocks)
+                    DisposeImagesIn(b);
+                break;
+            case BlockUIContainer buic when buic.Child is ImageContainer img:
                 img.Dispose();
-                continue;
-            }
+                break;
+        }
+    }
 
-            DisposeImages(child);
+    private static void DisposeInline(Inline inline)
+    {
+        switch (inline)
+        {
+            case InlineUIContainer uic when uic.Child is ImageContainer img:
+                img.Dispose();
+                break;
+            case Span span:
+                foreach (var child in span.Inlines)
+                    DisposeInline(child);
+                break;
         }
     }
 
     protected void EraseAutosave()
     {
+        CancelAutosave();
         Record?.EraseAutosave();
         EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }

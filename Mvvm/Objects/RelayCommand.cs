@@ -1,4 +1,4 @@
-﻿namespace SylverInk.Mvvm;
+﻿namespace SylverInk.Mvvm.Objects;
 
 /// <summary>
 /// Encodes the MVVM design flow of requests made from the View to the ViewModel.

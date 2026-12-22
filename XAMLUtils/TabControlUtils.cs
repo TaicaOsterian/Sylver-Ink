@@ -1,4 +1,6 @@
-﻿namespace SylverInk.XAMLUtils;
+﻿using System.Windows.Controls;
+
+namespace SylverInk.XAMLUtils;
 
 internal static class TabControlUtils
 {

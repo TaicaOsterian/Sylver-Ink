@@ -2,7 +2,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace SylverInk.Mvvm;
+namespace SylverInk.Mvvm.Objects;
 
 public abstract class ViewModelBase : INotifyPropertyChanged
 {

@@ -7,9 +7,15 @@ using System.Windows.Markup;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
-namespace SylverInk.Mvvm;
+[assembly: XmlnsDefinition("http://motebeta.com/sylverink/schemas/xaml", "SylverInk.Interop")]
+[assembly: XmlnsDefinition("http://motebeta.com/sylverink/schemas/xaml", "SylverInk.Mvvm")]
+[assembly: XmlnsPrefix("http://motebeta.com/sylverink/schemas/xaml", "si")]
 
+namespace SylverInk.Mvvm.Objects;
+
+[TypeConverter(typeof(ImageContainerTypeConverter))]
 [ValueSerializer(typeof(ImageContainerValueSerializer))]
+[ContentProperty(nameof(Payload))]
 public sealed class ImageContainer : Image, IDisposable
 {
     private readonly List<BitmapSource> _compositedFrames = [];
@@ -22,9 +28,10 @@ public sealed class ImageContainer : Image, IDisposable
     private static readonly ConditionalWeakTable<FrameworkElement, object> _hookedMenus = []; // Per-RichTextBox hook registration; ConditionalWeakTable so removed RichTextBoxes don't leak
     private static readonly object _hookSentinel = new();
     private bool _isAnimated;
+    private bool _isDeflated;
     private long _lastVisibilityCheck;
-    private const int _maxDisplayDimension = 2048;
     private const int _maxCompositeDimension = 1024;
+    private const int _maxDisplayDimension = 2048;
     private byte[] _originalBytes = [];
     private Window? _parentWindow;
     private readonly List<BitmapFrame> _rawFrames = [];
@@ -84,12 +91,14 @@ public sealed class ImageContainer : Image, IDisposable
         get => _frameTiming;
     }
 
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal bool IsAnimated
     {
         get => _isAnimated;
         set => _isAnimated = value;
     }
 
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal byte[] OriginalBytes
     {
         get => _originalBytes;
@@ -106,10 +115,34 @@ public sealed class ImageContainer : Image, IDisposable
         }
     }
 
+    public string Payload
+    {
+        get => ToBase64(true);
+        set
+        {
+            var data = value;
+            var name = GetNameFragment(ref data);
+            if (!string.IsNullOrWhiteSpace(name))
+                AutomationProperties.SetName(this, name);
+            var (bytes, format) = DecodeBase64(data);
+            OriginalBytes = bytes;
+            Format = format;
+            BuildFrames();
+            Init(format);
+        }
+    }
+
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal List<BitmapFrame> RawFrames
     {
         get => _rawFrames;
+    }
+
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public new ImageSource? Source
+    {
+        get => base.Source;
+        set => base.Source = value;
     }
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -124,7 +157,7 @@ public sealed class ImageContainer : Image, IDisposable
 
     private EventHandler? _layoutHandler;
 
-    internal ImageContainer() : base()
+    public ImageContainer() : base()
     {
         _delayTimer = new(DispatcherPriority.Background);
         _delayTimer.Tick += (_, _) =>
@@ -134,6 +167,73 @@ public sealed class ImageContainer : Image, IDisposable
 
             FrameIndex++;
         };
+    }
+
+    internal ImageContainer(byte[] originalBytes, string format = "image/png") : this()
+    {
+        Format = format;
+        OriginalBytes = originalBytes;
+
+        BuildFrames();
+        Init(format);
+
+        if (OriginalBytes.Length == 0)
+            return;
+
+        if (IsAnimated)
+            RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.LowQuality);
+    }
+
+    private void BuildFrames()
+    {
+        if (_compositedFrames.Count > 0 || _originalBytes.Length == 0)
+            return;
+
+        int srcWidth, srcHeight;
+
+        using (var probeStream = new MemoryStream(_originalBytes, writable: false))
+        {
+            var probe = BitmapDecoder.Create(probeStream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
+            _format = !string.IsNullOrWhiteSpace(_format) ? _format! : probe.CodecInfo.MimeTypes.Split(',')[0];
+            _isAnimated = probe.CodecInfo.SupportsAnimation && probe.Frames.Count > 1;
+            srcWidth = probe.Frames[0].PixelWidth;
+            srcHeight = probe.Frames[0].PixelHeight;
+        }
+
+        if (!_isAnimated)
+        {
+            _compositedFrames.Add(DecodeScaled(_originalBytes, srcWidth, srcHeight));
+            return;
+        }
+
+        using var decodeStream = new MemoryStream(_originalBytes, writable: false);
+        var decoder = CreateDecoder(decodeStream, _format);
+
+        _frameTiming.Clear();
+        for (int i = 0; i < decoder.Frames.Count; i++)
+        {
+            ushort rawDelay = 10;
+            if (decoder.Frames[i].Metadata is BitmapMetadata meta
+                && meta.GetQuery("/grctlext/Delay") is ushort us
+                && us > 0)
+                rawDelay = us;
+            _frameTiming.Add(rawDelay * 100_000L);
+        }
+
+        if (decoder is GifBitmapDecoder gif)
+        {
+            try
+            {
+                CompositeFrames(gif);
+            }
+            catch (Exception ex)
+            {
+                App.LogException(ex);
+            }
+        }
+
+        if (_compositedFrames.Count == 0)
+            _compositedFrames.Add(Snapshot(decoder.Frames[0]));
     }
 
     private ImageContainer Clone()
@@ -362,71 +462,32 @@ public sealed class ImageContainer : Image, IDisposable
         _ => BitmapDecoder.Create(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad),
     };
 
-    private static ImageContainer Decode(Stream stream, string? format = null) => Decode(ReadAllBytes(stream), format);
-
-    private static ImageContainer Decode(byte[] originalBytes, string? format = null)
+    private static ImageContainer Decode(Stream stream, string format = "image/png")
     {
-        var container = new ImageContainer { OriginalBytes = originalBytes };
-
-        if (originalBytes.Length == 0)
+        try
         {
-            container.Init();
-            return container;
+            return new(ReadAllBytes(stream), format);
         }
-
-        string mime;
-        int srcWidth, srcHeight;
-
-        using (var probeStream = new MemoryStream(originalBytes, writable: false))
+        catch (Exception ex)
         {
-            var probe = BitmapDecoder.Create(probeStream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
-
-            mime = !string.IsNullOrWhiteSpace(format) ? format! : probe.CodecInfo.MimeTypes.Split(',')[0];
-            container.IsAnimated = probe.CodecInfo.SupportsAnimation && probe.Frames.Count > 1;
-            srcWidth = probe.Frames[0].PixelWidth;
-            srcHeight = probe.Frames[0].PixelHeight;
+            App.LogException(ex);
+            return new();
         }
+    }
 
-        if (!container.IsAnimated)
-        {
-            var source = DecodeScaled(originalBytes, srcWidth, srcHeight);
-            container.CompositedFrames.Add(source);
-            container.Init(mime);
-            return container;
-        }
+    private void Deflate()
+    {
+        if (_originalBytes.Length == 0)
+            ToByteArray();
 
-        using (var decodeStream = new MemoryStream(originalBytes, writable: false))
-        {
-            var decoder = CreateDecoder(decodeStream, mime);
+        if (_originalBytes.Length == 0)
+            return;
 
-            for (int i = 0; i < decoder.Frames.Count; i++)
-            {
-                ushort rawDelay = 10; // GIF frame delays are stored as centiseconds. Most software gives a default of 10 when the file doesn't specify.
-                if (decoder.Frames[i].Metadata is BitmapMetadata meta && meta.GetQuery("/grctlext/Delay") is ushort us && us > 0)
-                    rawDelay = us;
-                container.FrameTiming.Add(rawDelay * 100_000L); // Multiply by ten for milliseconds, then by 10^4 for 100-nanosecond intervals (i.e. ticks).
-            }
-
-            if (decoder is GifBitmapDecoder gif)
-            {
-                try
-                {
-                    container.CompositeFrames(gif);
-                }
-                catch (Exception ex)
-                {
-                    App.LogException(ex);
-                }
-            }
-
-            if (container.CompositedFrames.Count == 0)
-                container.CompositedFrames.Add(Snapshot(decoder.Frames[0])); // Fallback for non-animated images.
-        }
-
-        container.Init(mime);
-        RenderOptions.SetBitmapScalingMode(container, BitmapScalingMode.LowQuality);
-
-        return container;
+        _delayTimer.Stop();
+        _compositedFrames.Clear();
+        _isDeflated = true;
+        _rawFrames.Clear();
+        Source = null;
     }
 
     private List<BitmapFrame> DecodeFullResolutionFrames()
@@ -497,12 +558,11 @@ public sealed class ImageContainer : Image, IDisposable
 
         if (disposing)
         {
-            _delayTimer.Stop();
+            Unload();
             _compositedFrames.Clear();
             _frameTiming.Clear();
-            _rawFrames.Clear();
             _originalBytes = [];
-            _parentWindow = null;
+            _rawFrames.Clear();
             Source = null;
         }
 
@@ -590,25 +650,8 @@ public sealed class ImageContainer : Image, IDisposable
 
     internal static ImageContainer FromBase64(string data)
     {
-        var decoded = DecodeBase64(data);
-        return FromBytes(decoded.Bytes, decoded.Format);
-    }
-
-    internal static ImageContainer FromBytes(byte[] bytes, string? format = null)
-    {
-        try
-        {
-            return Decode(bytes, format);
-        }
-        catch (Exception ex)
-        {
-            App.LogException(ex);
-            return new();
-        }
-        finally
-        {
-            GC.Collect(2, GCCollectionMode.Optimized, blocking: false, compacting: true);
-        }
+        var container = new ImageContainer() { Payload = data };
+        return container;
     }
 
     internal static ImageContainer FromSource(BitmapSource source)
@@ -620,9 +663,11 @@ public sealed class ImageContainer : Image, IDisposable
             var normalized = NormalizeClipboardSource(source);
             var snapshot = Snapshot(normalized);
 
+            container.BeginInit();
             container.RawFrames.Add(BitmapFrame.Create(snapshot));
             container.CompositedFrames.Add(snapshot);
             container.Init();
+            container.EndInit();
             return container;
         }
         catch (Exception ex)
@@ -653,6 +698,30 @@ public sealed class ImageContainer : Image, IDisposable
         }
     }
 
+    internal static string GetNameFragment(ref string data)
+    {
+        var fragmentIndex = data.IndexOf('#');
+        var name = string.Empty;
+        if (fragmentIndex != -1)
+        {
+            name = data[(fragmentIndex + 1)..];
+            data = data[..fragmentIndex];
+        }
+        return name;
+    }
+
+    private static bool HasParent(ImageContainer img)
+    {
+        DependencyObject? p = img;
+        while (p is not null)
+        {
+            p = p is FrameworkElement fe ? fe.Parent : (p as TextElement)?.Parent;
+            if (p is FlowDocument)
+                return true;
+        }
+        return false;
+    }
+
     private void HookAncestorContextMenu()
     {
         DependencyObject? current = VisualTreeHelper.GetParent(this);
@@ -670,9 +739,22 @@ public sealed class ImageContainer : Image, IDisposable
         }
     }
 
+    private void Inflate()
+    {
+        if (!_isDeflated)
+            return;
+
+        _isDeflated = false;
+
+        if (_compositedFrames.Count == 0)
+            BuildFrames();
+
+        if (_compositedFrames.Count > 0)
+            FrameIndex = 0;
+    }
+
     private void Init(string? format = null)
     {
-        BeginInit();
         Format = format ?? "image/png";
         Margin = new Thickness(5, 0, 5, 0);
         if (OriginalBytes.Length == 0)
@@ -684,7 +766,6 @@ public sealed class ImageContainer : Image, IDisposable
             FrameTiming.Add(1_000_000L); // For a static image, apply the software-default delay of 100 milliseconds (here written as 10^6 ticks) to keep other routines happy.
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
-        EndInit();
     }
 
     internal static ImageContainer Load(string filename)
@@ -784,7 +865,9 @@ public sealed class ImageContainer : Image, IDisposable
         if (sender is not ImageContainer container)
             return;
 
+        container.Inflate();
         container.ParentWindow = Window.GetWindow(container);
+
         if (container.ParentWindow != null)
         {
             container._layoutHandler = (_, _) => container.EvaluateVisibility();
@@ -799,16 +882,10 @@ public sealed class ImageContainer : Image, IDisposable
         if (sender is not ImageContainer container)
             return;
 
-        container.DelayTimer.Stop();
+        container.Unload();
 
-        if (container.ParentWindow is null)
-            return;
-
-        if (container._layoutHandler is not null)
-            container.ParentWindow.LayoutUpdated -= container._layoutHandler;
-
-        container._layoutHandler = null;
-        container.ParentWindow = null;
+        if (!HasParent(container))
+            container.Deflate();
     }
 
     internal bool PromptForRename(RichTextBox? box)
@@ -843,7 +920,7 @@ public sealed class ImageContainer : Image, IDisposable
         return mem.ToArray();
     }
 
-    internal string ToBase64() => $"data:{Format};base64,{Convert.ToBase64String(ToByteArray())}";
+    internal string ToBase64(bool includeName = false) => $"data:{_format};base64,{Convert.ToBase64String(ToByteArray())}{(AutomationProperties.GetName(this) is string name && includeName && !string.IsNullOrWhiteSpace(name) ? $"#{name}" : "")}";
 
     internal byte[] ToByteArray(string? exportFormat = null)
     {
@@ -913,5 +990,21 @@ public sealed class ImageContainer : Image, IDisposable
             }
             current = VisualTreeHelper.GetParent(current);
         }
+    }
+
+    internal void Unload()
+    {
+        DelayTimer.Stop();
+
+        if (ParentWindow is null)
+            return;
+
+        if (_layoutHandler is not null)
+            ParentWindow.LayoutUpdated -= _layoutHandler;
+
+        _layoutHandler = null;
+        ParentWindow = null;
+
+        UnhookAncestorContextMenu();
     }
 }

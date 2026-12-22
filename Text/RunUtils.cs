@@ -18,13 +18,10 @@ internal static class RunUtils
 
     internal static void MergeAdjacentRuns(FlowDocument document)
     {
-        var snapshot = new List<Block>();
+        var snapshot = new List<Block>(document.Blocks);
 
         try
         {
-            foreach (Block block in document.Blocks)
-                snapshot.Add(block);
-
             foreach (Block block in snapshot)
                 ProcessBlock(block);
         }
@@ -45,13 +42,10 @@ internal static class RunUtils
 
     private static void MergeInlines(InlineCollection inlines)
     {
-        var snapshot = new List<Inline>();
+        var snapshot = new List<Inline>(inlines);
 
         try
         {
-            foreach (Inline inline in inlines)
-                snapshot.Add(inline);
-
             Run? previousRun = null;
 
             foreach (Inline inline in snapshot)

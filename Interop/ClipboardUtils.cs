@@ -77,7 +77,7 @@ internal static class ClipboardUtils
     {
         MemoryStream stream => ImageContainer.FromStream(stream),
         BitmapSource bitmap => ImageContainer.FromSource(bitmap),
-        byte[] array => ImageContainer.FromBytes(array),
+        byte[] array => new ImageContainer(array, format),
         _ => null,
     };
 
@@ -111,6 +111,7 @@ internal static class ClipboardUtils
 
             var handlers = new (string Format, Func<IDataObject, string, bool, ImageContainer?> Process, bool AutoConvert)[]
             {
+                (DataFormats.Xaml, HandleXamlPaste, false),
                 (DataFormats.FileDrop, HandleFileDrop, false),
                 ("image/gif", HandleFilePaste, false),
                 ("image/jpeg", HandleFilePaste, false),
@@ -146,6 +147,17 @@ internal static class ClipboardUtils
         {
             App.LogException(ex);
         }
+    }
+
+    private static ImageContainer? HandleXamlPaste(IDataObject e, string format, bool autoConvert)
+    {
+        var item = e.GetData(DataFormats.Xaml, autoConvert);
+
+        if (item is not string[] files)
+            return null;
+
+        var file = files.FirstOrDefault(f => ImageFileExtensions.Contains(Path.GetExtension(f)));
+        return file is null ? null : ImageContainer.Load(file);
     }
 
     private static async Task ResolveHtmlAndInsertAsync(RichTextBox rtb, Uri uri)

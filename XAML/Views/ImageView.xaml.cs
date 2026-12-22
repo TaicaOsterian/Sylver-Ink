@@ -1,4 +1,6 @@
-﻿namespace SylverInk.XAML;
+﻿using System.Windows.Controls;
+
+namespace SylverInk.XAML;
 
 /// <summary>
 /// Interaction logic for ImageView.xaml
