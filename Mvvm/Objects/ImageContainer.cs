@@ -13,8 +13,6 @@ using System.Windows.Threading;
 
 namespace SylverInk.Mvvm.Objects;
 
-[TypeConverter(typeof(ImageContainerTypeConverter))]
-[ValueSerializer(typeof(ImageContainerValueSerializer))]
 [ContentProperty(nameof(Payload))]
 public sealed class ImageContainer : Image, IDisposable
 {
@@ -918,6 +916,14 @@ public sealed class ImageContainer : Image, IDisposable
         using var mem = new MemoryStream(stream.CanSeek ? (int)stream.Length : 0);
         stream.CopyTo(mem);
         return mem.ToArray();
+    }
+
+    protected override bool ShouldSerializeProperty(DependencyProperty dp)
+    {
+        if (dp == Image.SourceProperty)
+            return false;
+
+        return base.ShouldSerializeProperty(dp);
     }
 
     internal string ToBase64(bool includeName = false) => $"data:{_format};base64,{Convert.ToBase64String(ToByteArray())}{(AutomationProperties.GetName(this) is string name && includeName && !string.IsNullOrWhiteSpace(name) ? $"#{name}" : "")}";
