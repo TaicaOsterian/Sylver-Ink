@@ -15,7 +15,7 @@ internal sealed partial class XamlConverter : ITextConverter
     }
 
     private const string FlowDocumentClosing = "</FlowDocument>";
-    private const string FlowDocumentOpening = @"<FlowDocument xmlns=""http://schemas.microsoft.com/winfx/2006/xaml/presentation"" xmlns:si=""http://schemas.sylverink.com/xaml"">";
+    private const string FlowDocumentOpening = @"<FlowDocument xmlns=""http://schemas.microsoft.com/winfx/2006/xaml/presentation"" xmlns:si=""http://motebeta.com/sylverink/schemas/xaml"">";
 
     public string Convert(string text, TextFormat sourceFormat) => sourceFormat switch
     {
@@ -44,59 +44,60 @@ internal sealed partial class XamlConverter : ITextConverter
         var pointer = document.ContentStart;
 
         while (pointer is not null)
-        {
-            if (pointer?.GetPointerContext(LogicalDirection.Forward) != TextPointerContext.ElementStart)
-            {
-                pointer = pointer?.GetNextContextPosition(LogicalDirection.Forward);
-                continue;
-            }
-
-            var element = pointer?.GetAdjacentElement(LogicalDirection.Forward);
-
-            if (element is Run run && run.Tag is "base64")
-            {
-                // Inline-level legacy form.
-                if (int.TryParse(run.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int index)
-                    && index >= 0 && index < stripped.Images.Count)
-                {
-                    var (bytes, format) = stripped.Images[index];
-                    var name = stripped.Names[index];
-                    var imgContainer = new ImageContainer(bytes, format);
-                    if (!string.IsNullOrWhiteSpace(name))
-                        AutomationProperties.SetName(imgContainer, name);
-                    var container = new InlineUIContainer(imgContainer);
-                    pointer?.Paragraph.Inlines.InsertAfter(run, container);
-                    pointer?.Paragraph.Inlines.Remove(run);
-                    pointer = pointer?.GetNextContextPosition(LogicalDirection.Backward);
-                }
-            }
-            else if (element is Paragraph paragraph && paragraph.Tag is "base64")
-            {
-                // Block-level legacy form.
-                if (paragraph.Inlines.FirstInline is Run r
-                    && int.TryParse(r.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int index)
-                    && index >= 0 && index < stripped.Images.Count)
-                {
-                    var (bytes, format) = stripped.Images[index];
-                    var name = stripped.Names[index];
-                    var imgContainer = new ImageContainer(bytes, format);
-                    if (!string.IsNullOrWhiteSpace(name))
-                        AutomationProperties.SetName(imgContainer, name);
-                    var container = new InlineUIContainer(imgContainer);
-                    paragraph.Inlines.Clear();
-                    paragraph.Inlines.Add(container);
-                    paragraph.Tag = string.Empty;
-                    pointer = pointer?.GetNextContextPosition(LogicalDirection.Backward);
-                }
-            }
-
-            pointer = pointer?.GetNextContextPosition(LogicalDirection.Forward);
-        }
+            pointer = ParseLegacy(pointer, stripped);
 
         // ImageContainers now own the decoded bytes; let the base64 strings go.
         stripped.Images.Clear();
         stripped.Names.Clear();
         return document;
+    }
+
+    private static TextPointer? ParseLegacy(TextPointer? pointer, XamlString stripped)
+    {
+        InlineUIContainer GetContainer(int index)
+        {
+            var (bytes, format) = stripped.Images[index];
+            var name = stripped.Names[index];
+            var imgContainer = new ImageContainer(bytes, format);
+            if (!string.IsNullOrWhiteSpace(name))
+                AutomationProperties.SetName(imgContainer, name);
+            return new InlineUIContainer(imgContainer);
+        }
+
+        if (pointer is null)
+            return null;
+
+        if (pointer?.GetPointerContext(LogicalDirection.Forward) != TextPointerContext.ElementStart)
+            return pointer?.GetNextContextPosition(LogicalDirection.Forward);
+
+        var element = pointer?.GetAdjacentElement(LogicalDirection.Forward);
+
+        if (element is Run run
+            && run.Tag is "base64"
+            && int.TryParse(run.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int index)
+            && index >= 0
+            && index < stripped.Images.Count)
+        {
+            var container = GetContainer(index);
+            pointer?.Paragraph.Inlines.InsertAfter(run, container);
+            pointer?.Paragraph.Inlines.Remove(run);
+            return pointer?.GetNextContextPosition(LogicalDirection.Backward);
+        }
+        else if (element is Paragraph paragraph
+            && paragraph.Tag is "base64"
+            && paragraph.Inlines.FirstInline is Run r
+            && int.TryParse(r.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out index)
+            && index >= 0
+            && index < stripped.Images.Count)
+        {
+            var container = GetContainer(index);
+            paragraph.Inlines.Clear();
+            paragraph.Inlines.Add(container);
+            paragraph.Tag = string.Empty;
+            return pointer?.GetNextContextPosition(LogicalDirection.Backward);
+        }
+
+        return pointer?.GetNextContextPosition(LogicalDirection.Forward);
     }
 
     public string Save(FlowDocument document)

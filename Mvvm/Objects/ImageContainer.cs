@@ -8,7 +8,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
 [assembly: XmlnsDefinition("http://motebeta.com/sylverink/schemas/xaml", "SylverInk.Interop")]
-[assembly: XmlnsDefinition("http://motebeta.com/sylverink/schemas/xaml", "SylverInk.Mvvm")]
+[assembly: XmlnsDefinition("http://motebeta.com/sylverink/schemas/xaml", "SylverInk.Mvvm.Objects")]
 [assembly: XmlnsPrefix("http://motebeta.com/sylverink/schemas/xaml", "si")]
 
 namespace SylverInk.Mvvm.Objects;

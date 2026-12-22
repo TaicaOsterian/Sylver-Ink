@@ -1,6 +1,8 @@
 ﻿using System.ComponentModel;
 using System.Globalization;
 
+namespace SylverInk.Interop;
+
 internal sealed class ImageContainerTypeConverter : TypeConverter
 {
     public override bool CanConvertTo(ITypeDescriptorContext? ctx, Type? dest) => dest == typeof(string) || base.CanConvertTo(ctx, dest);
