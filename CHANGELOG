@@ -15,6 +15,7 @@ There's a lot to talk about, and I won't keep you waiting. We hope you enjoy the
 
 ## Editing
 
+- Undo and Redo operations were badly behaved around images. That has now been fixed.
 - Editing surfaces now have cleaner context menus that match the app's style.
 
 ## Framework
@@ -29,6 +30,7 @@ There's a lot to talk about, and I won't keep you waiting. We hope you enjoy the
 
 - We've added the **Latte** variation of the Catppuccin theme family! This is a lighter blend than the Mocha version Sylver Ink already included, without being quite as *absolute* as the Ice theme.
 - There is now a fourth row of color options: **Selection**. These colors control the appearance of buttons and text that are highlighted, clicked, or moused over.
+- The app's list boxes will now style correctly when disabled, so no more flashes of white on dark themes.
 
 ## Windows
 
