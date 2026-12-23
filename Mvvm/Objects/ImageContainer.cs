@@ -97,6 +97,13 @@ public sealed class ImageContainer : Image, IDisposable
     }
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal bool IsDeflated
+    {
+        get => _isDeflated;
+        set => _isDeflated = value;
+    }
+
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal byte[] OriginalBytes
     {
         get => _originalBytes;
@@ -559,7 +566,6 @@ public sealed class ImageContainer : Image, IDisposable
             Unload();
             _compositedFrames.Clear();
             _frameTiming.Clear();
-            _originalBytes = [];
             _rawFrames.Clear();
             Source = null;
         }
@@ -748,7 +754,10 @@ public sealed class ImageContainer : Image, IDisposable
             BuildFrames();
 
         if (_compositedFrames.Count > 0)
+        {
             FrameIndex = 0;
+            Source = _compositedFrames[0];
+        }
     }
 
     private void Init(string? format = null)
@@ -757,7 +766,8 @@ public sealed class ImageContainer : Image, IDisposable
         Margin = new Thickness(5, 0, 5, 0);
         if (OriginalBytes.Length == 0)
             ToByteArray(format);
-        Source = CompositedFrames[0];
+        if (CompositedFrames.Count > 0)
+            Source = CompositedFrames[0];
         Stretch = Stretch.Uniform;
         StretchDirection = StretchDirection.DownOnly;
         if (FrameTiming.Count == 0)
@@ -882,8 +892,8 @@ public sealed class ImageContainer : Image, IDisposable
 
         container.Unload();
 
-        if (!HasParent(container))
-            container.Deflate();
+        //if (!HasParent(container))
+        //    container.Deflate();
     }
 
     internal bool PromptForRename(RichTextBox? box)

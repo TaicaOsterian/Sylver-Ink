@@ -1,4 +1,6 @@
 ﻿using SylverInk.XAML.Controls;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 
@@ -14,7 +16,9 @@ internal static class RichTextBoxUtils
     {
         ".bmp", ".gif", ".jpeg", ".jpg", ".png", ".tif", ".tiff",
     };
+    private static bool _isRestoringImages;
     private static bool _refreshQueued;
+    private static readonly ConditionalWeakTable<FlowDocument, Dictionary<string, string>> _undoImageCache = [];
 
     internal static readonly DependencyProperty AcceptFileDropProperty =
         DependencyProperty.RegisterAttached(
@@ -65,6 +69,59 @@ internal static class RichTextBoxUtils
             typeof(RichTextBoxUtils),
             new PropertyMetadata(false, OnObserveCaretChanged));
 
+    private static IEnumerable<InlineUIContainer> FindAllInlineUIContainers(FlowDocument document)
+    {
+        foreach (var block in document.Blocks)
+            foreach (var container in FindInBlock(block))
+                yield return container;
+    }
+
+    private static IEnumerable<InlineUIContainer> FindInBlock(Block block)
+    {
+        switch (block)
+        {
+            case Paragraph p:
+                foreach (var inline in p.Inlines)
+                    foreach (var c in FindInInline(inline))
+                        yield return c;
+                break;
+            case List list:
+                foreach (var item in list.ListItems)
+                    foreach (var b in item.Blocks)
+                        foreach (var c in FindInBlock(b))
+                            yield return c;
+                break;
+            case Table table:
+                foreach (var group in table.RowGroups)
+                    foreach (var row in group.Rows)
+                        foreach (var cell in row.Cells)
+                            foreach (var b in cell.Blocks)
+                                foreach (var c in FindInBlock(b))
+                                    yield return c;
+                break;
+            case Section section:
+                foreach (var b in section.Blocks)
+                    foreach (var c in FindInBlock(b))
+                        yield return c;
+                break;
+        }
+    }
+
+    private static IEnumerable<InlineUIContainer> FindInInline(Inline inline)
+    {
+        switch (inline)
+        {
+            case InlineUIContainer uic:
+                yield return uic;
+                break;
+            case Span span:
+                foreach (var child in span.Inlines)
+                    foreach (var c in FindInInline(child))
+                        yield return c;
+                break;
+        }
+    }
+
     internal static bool GetAcceptFileDrop(DependencyObject source) => (bool)source.GetValue(AcceptFileDropProperty);
 
     internal static IEnumerable<Block> GetAtomicBlocks(DependencyObject element) => (IEnumerable<Block>)element.GetValue(AtomicBlocksProperty);
@@ -74,6 +131,8 @@ internal static class RichTextBoxUtils
     internal static FlowDocument GetDocument(DependencyObject source) => (FlowDocument)source.GetValue(DocumentProperty);
 
     internal static int GetDocumentCaret(DependencyObject source) => (int)source.GetValue(DocumentCaretProperty);
+
+    private static Dictionary<string, string> GetDocumentImageCache(FlowDocument source) => _undoImageCache.GetOrCreateValue(source);
 
     internal static Brush GetInsertionColor(DependencyObject source) => (Brush)source.GetValue(InsertionColorProperty);
 
@@ -89,35 +148,28 @@ internal static class RichTextBoxUtils
 
     internal static void InsertImage(RichTextBox rtb, ImageContainer img)
     {
-        TextPointer caretPosition = rtb.CaretPosition;
-        Block currentBlock = caretPosition.Paragraph;
-        InlineUIContainer container = new(img);
-
         using (rtb.DeclareChangeBlock())
         {
-            if (currentBlock is null)
-            {
-                Paragraph newPara = new();
-                rtb.Document.Blocks.Add(newPara);
-                newPara.Inlines.Add(container);
-            }
-            else if (currentBlock is not Paragraph paragraph)
-            {
-                Paragraph newPara = new();
-                rtb.Document.Blocks.InsertAfter(currentBlock, newPara);
-                newPara.Inlines.Add(container);
-            }
-            else if (caretPosition.GetInsertionPosition(LogicalDirection.Forward).Parent is Inline currentInline)
-            {
-                paragraph.Inlines.InsertAfter(currentInline, container);
-            }
-            else
-            {
-                paragraph.Inlines.Add(container);
-            }
+            TextPointer insertionPos = rtb.Selection.Start;
 
+            if (!rtb.Selection.IsEmpty)
+                rtb.Selection.Text = string.Empty;
+
+            InlineUIContainer container = new(img, insertionPos);
+            RegisterInlineImage(rtb.Document, container, img);
             rtb.CaretPosition = container.ElementEnd;
         }
+    }
+
+    internal static void RegisterInlineImage(FlowDocument doc, InlineUIContainer container, ImageContainer img)
+    {
+        if (container.Tag is not string id || string.IsNullOrEmpty(id))
+        {
+            id = Guid.NewGuid().ToString("N");
+            container.Tag = id;
+        }
+
+        GetDocumentImageCache(doc)[id] = img.Payload;
     }
 
     private static void OnAcceptFileDropChanged(DependencyObject source, DependencyPropertyChangedEventArgs e)
@@ -187,6 +239,14 @@ internal static class RichTextBoxUtils
 
         _cachedRTB = rtb;
         rtb.Document = document;
+
+        foreach (var ic in FindAllInlineUIContainers(rtb.Document))
+        {
+            if (ic.Child is not ImageContainer img)
+                continue;
+
+            RegisterInlineImage(rtb.Document, ic, img);
+        }
     }
 
     private static void OnDocumentCaretChanged(DependencyObject source, DependencyPropertyChangedEventArgs e)
@@ -227,12 +287,14 @@ internal static class RichTextBoxUtils
         {
             rtb.SelectionChanged += RichTextBox_SelectionChanged;
             rtb.PreviewTextInput += RichTextBox_PreviewTextInput;
+            rtb.TextChanged += RichTextBox_TextChanged;
             CommandManager.RequerySuggested += OnRequerySuggested;
         }
         else
         {
             rtb.SelectionChanged -= RichTextBox_SelectionChanged;
             rtb.PreviewTextInput -= RichTextBox_PreviewTextInput;
+            rtb.TextChanged -= RichTextBox_TextChanged;
             CommandManager.RequerySuggested -= OnRequerySuggested;
         }
     }
@@ -489,6 +551,135 @@ internal static class RichTextBoxUtils
         SetBoundCaret(rtb, rtb.CaretPosition);
         RefreshToolbarStates(rtb);
     }
+
+    public static void ExecuteWithoutUndo(RichTextBox rtb, Action action)
+    {
+        if (GetUndoManager(rtb) is not object undoManager)
+        {
+            action();
+            return;
+        }
+
+        PropertyInfo? isEnabledProp = undoManager.GetType().GetProperty(
+            "IsEnabled",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+
+        if (isEnabledProp is null)
+        {
+            action();
+            return;
+        }
+
+        bool wasEnabled = isEnabledProp.GetValue(undoManager, null) is true;
+        MethodInfo? setEnabled = isEnabledProp.GetSetMethod(true);
+
+        if (!wasEnabled || setEnabled == null)
+        {
+            action();
+            return;
+        }
+
+        FieldInfo? undoStackField = undoManager.GetType().GetField(
+            "_undoStack",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+
+        FieldInfo? redoStackField = undoManager.GetType().GetField(
+            "_redoStack",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+
+        // Pause undo recording without clearing the stack.
+        setEnabled.Invoke(undoManager, [false]);
+
+        // If IME support mode is active, IsEnabled may still report true.
+        if ((bool?)isEnabledProp.GetValue(undoManager, null) is true)
+        {
+            setEnabled.Invoke(undoManager, [true]);
+            return;
+        }
+
+        object? originalUndo = undoStackField?.GetValue(undoManager);
+        object? originalRedo = redoStackField?.GetValue(undoManager);
+
+        // Swap the field to an empty stack of the same runtime type.
+        object emptyUndo = Activator.CreateInstance(originalUndo!.GetType(), nonPublic: true)!;
+        object emptyRedo = Activator.CreateInstance(originalRedo!.GetType(), nonPublic: true)!;
+        undoStackField?.SetValue(undoManager, emptyUndo);
+        redoStackField?.SetValue(undoManager, emptyRedo);
+
+        try
+        {
+            action();
+        }
+        finally
+        {
+            undoStackField?.SetValue(undoManager, originalUndo);
+            redoStackField?.SetValue(undoManager, originalRedo);
+            setEnabled.Invoke(undoManager, [true]);
+        }
+    }
+
+    private static object? GetUndoManager(TextBoxBase textBox)
+    {
+        PropertyInfo? editorProp = typeof(TextBoxBase).GetProperty(
+            "TextEditor",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+
+        if (editorProp?.GetValue(textBox, null) is not object editor)
+            return null;
+
+        MethodInfo? getUndoManager = editor.GetType().GetMethod(
+            "_GetUndoManager",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+
+        return getUndoManager?.Invoke(editor, null);
+    }
+
+    private static void RichTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_isRestoringImages || sender is not RichTextBox rtb || rtb.Document is null)
+            return;
+
+        if (e.UndoAction is not (UndoAction.Undo or UndoAction.Redo))
+            return;
+
+        if (!_undoImageCache.TryGetValue(rtb.Document, out var cache) || cache.Count == 0)
+            return;
+
+        bool restoredAny = false;
+        List<InlineUIContainer> snapshot = [];
+
+        foreach (var container in FindAllInlineUIContainers(rtb.Document))
+        {
+            if (container.Child is not null && container.Child is not Grid)
+                continue;
+
+            snapshot.Add(container);
+        }
+
+        _isRestoringImages = true;
+        try
+        {
+            foreach (var container in snapshot)
+            {
+                if (container.Tag is not string id || !cache.TryGetValue(id, out var payload))
+                    continue;
+
+                ExecuteWithoutUndo(rtb, () => container.Child = ImageContainer.FromBase64(payload));
+
+                restoredAny = true;
+            }
+        }
+        finally
+        {
+            _isRestoringImages = false;
+        }
+
+        // Rehydrating container.Child mutates the document outside the undo stack,
+        // which could clear the Redo stack if not wrapped or suppressed.
+        if (restoredAny)
+            rtb.InvalidateVisual();
+    }
+
 
     internal static void SetAcceptFileDrop(DependencyObject source, bool value) => source.SetValue(AcceptFileDropProperty, value);
 

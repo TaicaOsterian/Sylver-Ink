@@ -258,8 +258,8 @@ public partial class Popout : Window, IDisposable
             return;
         }
 
-        bool inside = position.X > 0.0 && position.X <= Width
-            && position.Y > 0.0 && position.Y <= Height;
+        bool inside = position.X >= 0.0 && position.X <= Width
+            && position.Y >= 0.0 && position.Y <= Height;
 
         if (inside == MouseInside)
             return;
