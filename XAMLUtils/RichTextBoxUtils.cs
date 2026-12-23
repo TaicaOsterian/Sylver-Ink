@@ -69,6 +69,72 @@ internal static class RichTextBoxUtils
             typeof(RichTextBoxUtils),
             new PropertyMetadata(false, OnObserveCaretChanged));
 
+    public static void ExecuteWithoutUndo(RichTextBox rtb, Action action)
+    {
+        if (GetUndoManager(rtb) is not object undoManager)
+        {
+            action();
+            return;
+        }
+
+        PropertyInfo? isEnabledProp = undoManager.GetType().GetProperty(
+            "IsEnabled",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+
+        if (isEnabledProp is null)
+        {
+            action();
+            return;
+        }
+
+        bool wasEnabled = isEnabledProp.GetValue(undoManager, null) is true;
+        MethodInfo? setEnabled = isEnabledProp.GetSetMethod(true);
+
+        if (!wasEnabled || setEnabled == null)
+        {
+            action();
+            return;
+        }
+
+        FieldInfo? undoStackField = undoManager.GetType().GetField(
+            "_undoStack",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+
+        FieldInfo? redoStackField = undoManager.GetType().GetField(
+            "_redoStack",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+
+        // Pause undo recording without clearing the stack.
+        setEnabled.Invoke(undoManager, [false]);
+
+        // If IME support mode is active, IsEnabled may still report true.
+        if ((bool?)isEnabledProp.GetValue(undoManager, null) is true)
+        {
+            setEnabled.Invoke(undoManager, [true]);
+            return;
+        }
+
+        object? originalUndo = undoStackField?.GetValue(undoManager);
+        object? originalRedo = redoStackField?.GetValue(undoManager);
+
+        // Swap the field to an empty stack of the same runtime type.
+        object emptyUndo = Activator.CreateInstance(originalUndo!.GetType(), nonPublic: true)!;
+        object emptyRedo = Activator.CreateInstance(originalRedo!.GetType(), nonPublic: true)!;
+        undoStackField?.SetValue(undoManager, emptyUndo);
+        redoStackField?.SetValue(undoManager, emptyRedo);
+
+        try
+        {
+            action();
+        }
+        finally
+        {
+            undoStackField?.SetValue(undoManager, originalUndo);
+            redoStackField?.SetValue(undoManager, originalRedo);
+            setEnabled.Invoke(undoManager, [true]);
+        }
+    }
+
     private static IEnumerable<InlineUIContainer> FindAllInlineUIContainers(FlowDocument document)
     {
         foreach (var block in document.Blocks)
@@ -138,6 +204,22 @@ internal static class RichTextBoxUtils
 
     internal static bool GetObserveCaret(DependencyObject source) => (bool)source.GetValue(ObserveCaretProperty);
 
+    private static object? GetUndoManager(TextBoxBase textBox)
+    {
+        PropertyInfo? editorProp = typeof(TextBoxBase).GetProperty(
+            "TextEditor",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+
+        if (editorProp?.GetValue(textBox, null) is not object editor)
+            return null;
+
+        MethodInfo? getUndoManager = editor.GetType().GetMethod(
+            "_GetUndoManager",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+
+        return getUndoManager?.Invoke(editor, null);
+    }
+
     private static bool HasImageFile(IDataObject data)
     {
         if (data.GetData(DataFormats.FileDrop) is not string[] files)
@@ -159,17 +241,6 @@ internal static class RichTextBoxUtils
             RegisterInlineImage(rtb.Document, container, img);
             rtb.CaretPosition = container.ElementEnd;
         }
-    }
-
-    internal static void RegisterInlineImage(FlowDocument doc, InlineUIContainer container, ImageContainer img)
-    {
-        if (container.Tag is not string id || string.IsNullOrEmpty(id))
-        {
-            id = Guid.NewGuid().ToString("N");
-            container.Tag = id;
-        }
-
-        GetDocumentImageCache(doc)[id] = img.Payload;
     }
 
     private static void OnAcceptFileDropChanged(DependencyObject source, DependencyPropertyChangedEventArgs e)
@@ -367,6 +438,17 @@ internal static class RichTextBoxUtils
         }
     }
 
+    private static void RegisterInlineImage(FlowDocument doc, InlineUIContainer container, ImageContainer img)
+    {
+        if (container.Tag is not string id || string.IsNullOrEmpty(id))
+        {
+            id = Guid.NewGuid().ToString("N");
+            container.Tag = id;
+        }
+
+        GetDocumentImageCache(doc)[id] = img.Payload;
+    }
+
     private static void RichTextBox_PreviewDragOver(object sender, DragEventArgs e)
     {
         if (sender is not RichTextBox rtb)
@@ -552,88 +634,6 @@ internal static class RichTextBoxUtils
         RefreshToolbarStates(rtb);
     }
 
-    public static void ExecuteWithoutUndo(RichTextBox rtb, Action action)
-    {
-        if (GetUndoManager(rtb) is not object undoManager)
-        {
-            action();
-            return;
-        }
-
-        PropertyInfo? isEnabledProp = undoManager.GetType().GetProperty(
-            "IsEnabled",
-            BindingFlags.Instance | BindingFlags.NonPublic);
-
-        if (isEnabledProp is null)
-        {
-            action();
-            return;
-        }
-
-        bool wasEnabled = isEnabledProp.GetValue(undoManager, null) is true;
-        MethodInfo? setEnabled = isEnabledProp.GetSetMethod(true);
-
-        if (!wasEnabled || setEnabled == null)
-        {
-            action();
-            return;
-        }
-
-        FieldInfo? undoStackField = undoManager.GetType().GetField(
-            "_undoStack",
-            BindingFlags.Instance | BindingFlags.NonPublic);
-
-        FieldInfo? redoStackField = undoManager.GetType().GetField(
-            "_redoStack",
-            BindingFlags.Instance | BindingFlags.NonPublic);
-
-        // Pause undo recording without clearing the stack.
-        setEnabled.Invoke(undoManager, [false]);
-
-        // If IME support mode is active, IsEnabled may still report true.
-        if ((bool?)isEnabledProp.GetValue(undoManager, null) is true)
-        {
-            setEnabled.Invoke(undoManager, [true]);
-            return;
-        }
-
-        object? originalUndo = undoStackField?.GetValue(undoManager);
-        object? originalRedo = redoStackField?.GetValue(undoManager);
-
-        // Swap the field to an empty stack of the same runtime type.
-        object emptyUndo = Activator.CreateInstance(originalUndo!.GetType(), nonPublic: true)!;
-        object emptyRedo = Activator.CreateInstance(originalRedo!.GetType(), nonPublic: true)!;
-        undoStackField?.SetValue(undoManager, emptyUndo);
-        redoStackField?.SetValue(undoManager, emptyRedo);
-
-        try
-        {
-            action();
-        }
-        finally
-        {
-            undoStackField?.SetValue(undoManager, originalUndo);
-            redoStackField?.SetValue(undoManager, originalRedo);
-            setEnabled.Invoke(undoManager, [true]);
-        }
-    }
-
-    private static object? GetUndoManager(TextBoxBase textBox)
-    {
-        PropertyInfo? editorProp = typeof(TextBoxBase).GetProperty(
-            "TextEditor",
-            BindingFlags.Instance | BindingFlags.NonPublic);
-
-        if (editorProp?.GetValue(textBox, null) is not object editor)
-            return null;
-
-        MethodInfo? getUndoManager = editor.GetType().GetMethod(
-            "_GetUndoManager",
-            BindingFlags.Instance | BindingFlags.NonPublic);
-
-        return getUndoManager?.Invoke(editor, null);
-    }
-
     private static void RichTextBox_TextChanged(object sender, TextChangedEventArgs e)
     {
         if (_isRestoringImages || sender is not RichTextBox rtb || rtb.Document is null)
@@ -679,7 +679,6 @@ internal static class RichTextBoxUtils
         if (restoredAny)
             rtb.InvalidateVisual();
     }
-
 
     internal static void SetAcceptFileDrop(DependencyObject source, bool value) => source.SetValue(AcceptFileDropProperty, value);
 
