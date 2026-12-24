@@ -1,3 +1,21 @@
+Good evening and a very Happy Holidays to you, writers! After the ambitious previous release, we've come to you again with a couple of minor quality-of-life tweaks to make the new features feel more at home.
+
+## Accessibility
+
+- The cycling hotkey which was added (default *Ctrl+Alt+S*) now runs through sticky notes and image views alike, and preserves the order in which they were opened.
+
+## Data
+
+- Markdown exporting has been somewhat rewritten to be more efficient and extensible.
+
+## Performance
+
+- Note clickthrough and transparency should now be a lot less hard on your processor than it was before, and run a lot more visually smooth.
+
+That's really all there is for this release! Hopefully you've been enjoying the changes so far, and we hope to have more coming for you in the new year.
+
+<details>
+<summary>Previously, in v1.14.0:</summary>
 In terms of behind-the-scenes changes, this may very well be our biggest update yet. It's taken a lot of blood, sweat and tears, and I won't keep it a secret that this release is going live on my birthday. (Happy birthday to me!)
 
 There's a lot to talk about, and I won't keep you waiting. We hope you enjoy the new features and the new feel!
@@ -37,4 +55,5 @@ There's a lot to talk about, and I won't keep you waiting. We hope you enjoy the
 - If you're reading this from within Sylver Ink, you'll notice **there is now a Changelog window** that shows after updates!
 - The Properties window now includes a line showing the size of the database file on disk. Furthermore, the window itself has had a slight styling tweak.
 - The Settings menu now has a new tab: **Hotkeys**. It does exactly what it sounds like.
+</details>
 

@@ -3,7 +3,6 @@ using SylverInk.XAML;
 using SylverInk.XAML.Controls;
 using System.Globalization;
 using System.Windows.Automation;
-using System.Windows.Controls;
 
 namespace SylverInk.Notes;
 
@@ -206,7 +205,7 @@ internal static class DatabaseUtils
 
     internal static StickyNote? OpenQuery(NoteRecord record, string? scrollTo = null)
     {
-        foreach (StickyNote result in OpenQueries)
+        foreach (StickyNote result in OpenNotes)
         {
             if (!result.RequestOpen(record))
                 continue;
@@ -258,11 +257,17 @@ internal static class DatabaseUtils
             control.Items.RemoveAt(i);
         }
 
-        for (int i = OpenQueries.Count - 1; i > -1; i--)
+        for (int i = OpenNotes.Count - 1; i > -1; i--)
         {
-            var note = OpenQueries[i];
+            var note = OpenNotes[i];
             if (note.ViewModel.Record.DB?.Equals(db) is true)
-                note.RequestClose();
+                note.ViewModel.CloseCommand.Execute(null);
+        }
+
+        for (int i = OpenImages.Count - 1; i > -1; i--)
+        {
+            var image = OpenImages[i];
+            image.ViewModel.CloseCommand.Execute(null);
         }
 
         for (int i = Databases.Count - 1; i > -1; i--)

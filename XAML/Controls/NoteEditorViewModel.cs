@@ -409,6 +409,9 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
     {
         if (document is null)
             return;
+
+        ClearDocumentImageCache(document);
+
         foreach (var block in document.Blocks)
             DisposeImagesIn(block);
     }

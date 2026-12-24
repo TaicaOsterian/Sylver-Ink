@@ -1,5 +1,4 @@
-﻿using System.Windows.Controls;
-using System.Windows.Threading;
+﻿using System.Windows.Threading;
 using static SylverInk.Interop.ClipboardUtils;
 
 namespace SylverInk.XAML.Controls;

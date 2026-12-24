@@ -1,9 +1,10 @@
 ﻿using Microsoft.Win32;
 using SylverInk.XAML;
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Globalization;
 using System.Reflection;
 using System.Threading;
-using System.Windows.Controls;
 
 namespace SylverInk;
 
@@ -55,8 +56,9 @@ internal static partial class CommonUtils
     internal static string DateFormat { get; } = "yyyy-MM-dd HH:mm:ss";
     internal static Popout? FocusedQuery { get; set; }
     internal static bool InitComplete { get; set; }
-    internal static List<ImageView> OpenImages { get; } = [];
-    internal static List<StickyNote> OpenQueries { get; } = [];
+    internal static ObservableCollection<ImageView> OpenImages { get; } = [];
+    internal static ObservableCollection<StickyNote> OpenNotes { get; } = [];
+    internal static List<Popout> OpenQueries { get; } = [];
     internal static NoteRecord? RecentSelection { get; set; }
     internal static string[] ResourceNames { get; }
     internal static ContextSettings Settings { get; } = new();
@@ -70,6 +72,8 @@ internal static partial class CommonUtils
 
     static CommonUtils()
     {
+        OpenImages.CollectionChanged += PopoutCollectionChanged;
+        OpenNotes.CollectionChanged += PopoutCollectionChanged;
         ResourceNames = Assembly.GetExecutingAssembly().GetManifestResourceNames();
     }
 
@@ -242,6 +246,27 @@ internal static partial class CommonUtils
     {
         if (!Settings.FirstRun)
             return;
+    }
+
+    private static void PopoutCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.Action == NotifyCollectionChangedAction.Remove)
+        {
+            OpenQueries.RemoveAll(q => e.OldItems?.Contains(q) is true);
+            return;
+        }
+
+        if (e.NewItems is null)
+            return;
+
+        if (ReferenceEquals(sender, OpenImages) && FocusedQuery is StickyNote note)
+        {
+            OpenQueries.InsertRange(OpenQueries.IndexOf(note) + 1, e.NewItems.Cast<Popout>());
+            return;
+        }
+
+        OpenQueries.AddRange(e.NewItems.Cast<Popout>());
+        return;
     }
 
     internal static async void RefreshRecentNotes()

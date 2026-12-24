@@ -1,5 +1,6 @@
 ﻿using System.Runtime.InteropServices;
 using System.Windows.Interop;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 
 namespace SylverInk.XAML;
@@ -28,15 +29,11 @@ public partial class Popout : Window, IDisposable
 
     private bool Dragging { get; set; }
     private Point DragMouseCoords { get; set; } = new(0, 0);
-    private DispatcherTimer? EnterMonitor { get; set; }
-    private long EnterTime { get; set; }
+    private int FadeGeneration { get; set; }
     private nint HWnd { get; set; }
-    private DispatcherTimer? LeaveMonitor { get; set; }
-    private long LeaveTime { get; set; }
     private bool MouseInside { get; set; }
     private DispatcherTimer? MouseMonitor { get; set; }
     private double SnapTolerance { get; } = 20.0;
-    private double StartOpacity { get; set; }
     protected PopoutViewModel ViewModelProperty { get; set; }
     internal virtual PopoutViewModel ViewModel => ViewModelProperty;
 
@@ -45,47 +42,51 @@ public partial class Popout : Window, IDisposable
         ViewModelProperty = new();
     }
 
-    protected virtual void Construct(PopoutViewModel viewModel) => ViewModelProperty = viewModel;
-
-    public void Dispose()
+    private void BeginFade(double targetOpacity, Action? onComplete = null)
     {
-        StopMonitors();
-        GC.SuppressFinalize(this);
-    }
+        double duration = CommonUtils.Settings.NoteClickthrough;
+        double transparency = CommonUtils.Settings.NoteTransparency;
 
-    private void FadeTick(DispatcherTimer timer, long startTicks, double targetOpacity, Action? onComplete)
-    {
-        double seconds = (DateTime.UtcNow.Ticks - startTicks) * 1E-7;
-
-        if (seconds >= CommonUtils.Settings.NoteClickthrough || CommonUtils.Settings.NoteTransparency == 0.0)
+        if (duration <= 0.0 || transparency == 0.0)
         {
-            timer.Stop();
+            BeginAnimation(OpacityProperty, null);
             Opacity = targetOpacity;
             onComplete?.Invoke();
             return;
         }
 
-        double t = Math.Clamp(seconds * CommonUtils.Settings.NoteClickthroughInverse, 0.0, 1.0);
-        Opacity = Lerp(StartOpacity, targetOpacity, t * t);
+        int generation = ++FadeGeneration;
+        double startOpacity = Opacity;
+
+        Opacity = targetOpacity;
+
+        var animation = new DoubleAnimation
+        {
+            Duration = TimeSpan.FromSeconds(duration),
+            EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn },
+            FillBehavior = FillBehavior.Stop,
+            From = startOpacity,
+            To = targetOpacity,
+        };
+
+        animation.Completed += (_, _) =>
+        {
+            if (generation != FadeGeneration)
+                return;
+
+            Opacity = targetOpacity;
+            onComplete?.Invoke();
+        };
+
+        BeginAnimation(OpacityProperty, animation);
     }
 
-    private void InitEnterMonitor()
-    {
-        EnterMonitor = new() { Interval = TimeSpan.FromMilliseconds(20) };
-        EnterMonitor.Tick += (_, _) => FadeTick(EnterMonitor!, EnterTime, 1.0, () => Concurrent(UnsetWindowExTransparent));
-    }
+    protected virtual void Construct(PopoutViewModel viewModel) => ViewModelProperty = viewModel;
 
-    private void InitLeaveMonitor()
+    public void Dispose()
     {
-        LeaveMonitor = new() { Interval = TimeSpan.FromMilliseconds(20) };
-        LeaveMonitor.Tick += (_, _) => FadeTick(LeaveMonitor!, LeaveTime, 1.0 - CommonUtils.Settings.NoteTransparency * 0.01, null);
-    }
-
-    private void InitMonitors()
-    {
-        InitEnterMonitor();
-        InitLeaveMonitor();
-        InitMouseMonitor();
+        MouseMonitor?.Stop();
+        GC.SuppressFinalize(this);
     }
 
     private void InitMouseMonitor()
@@ -98,13 +99,18 @@ public partial class Popout : Window, IDisposable
 
     protected void Popout_IsKeyboardFocusWithinChanged(object? sender, DependencyPropertyChangedEventArgs e)
     {
-        if ((bool)e.NewValue)
-            FocusedQuery = this;
+        if (!(bool)e.NewValue)
+            return;
+
+        FocusedQuery = this;
+
+        if (sender is StickyNote note)
+            note.NoteBox.Focus();
     }
 
     protected void Result_Closed(object? sender, EventArgs e)
     {
-        StopMonitors();
+        MouseMonitor?.Stop();
         EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }
 
@@ -116,8 +122,6 @@ public partial class Popout : Window, IDisposable
             : style & ~WS_EX_LAYERED & ~WS_EX_TRANSPARENT;
         return SetWindowLong(HWnd, GWL_EXSTYLE, style) != 0;
     }
-
-    private bool SetWindowExTransparent() => SetClickThrough(true);
 
     private Point Snap(ref Point coords)
     {
@@ -167,33 +171,24 @@ public partial class Popout : Window, IDisposable
         return coords;
     }
 
-    private void StopMonitors()
-    {
-        EnterMonitor?.Stop();
-        LeaveMonitor?.Stop();
-        MouseMonitor?.Stop();
-    }
-
-    private bool UnsetWindowExTransparent() => SetClickThrough(false);
-
     protected void WindowActivated(object? sender, EventArgs e)
     {
         Opacity = 1.0;
         ViewModel.IsFocused = true;
-        UnsetWindowExTransparent();
+        SetClickThrough(false);
     }
 
     protected void WindowDeactivated(object? sender, EventArgs e)
     {
         Opacity = 1.0 - CommonUtils.Settings.NoteTransparency * 0.01;
         ViewModel.IsFocused = false;
-        SetWindowExTransparent();
+        SetClickThrough(true);
     }
 
     protected virtual void WindowLoaded(object? sender, RoutedEventArgs e)
     {
         HWnd = new WindowInteropHelper(this).Handle;
-        InitMonitors();
+        InitMouseMonitor();
         MouseMonitor?.Start();
     }
 
@@ -207,39 +202,31 @@ public partial class Popout : Window, IDisposable
 
     protected void WindowMouseEnter(object sender, MouseEventArgs e)
     {
-        if (IsActive || EnterMonitor?.IsEnabled is true)
+        if (IsActive)
             return;
-
-        LeaveMonitor?.Stop();
-        StartOpacity = Opacity;
-        EnterTime = DateTime.UtcNow.Ticks;
 
         if (CommonUtils.Settings.NoteClickthrough == 0.0)
         {
-            Concurrent(WindowActivated, this, EventArgs.Empty);
+            WindowActivated(this, EventArgs.Empty);
             return;
         }
 
-        EnterMonitor?.Start();
+        BeginFade(1.0, () => SetClickThrough(false));
     }
 
     protected void WindowMouseLeave(object sender, MouseEventArgs e)
     {
-        if (IsActive || LeaveMonitor?.IsEnabled is true)
+        if (IsActive)
             return;
-
-        EnterMonitor?.Stop();
-        StartOpacity = Opacity;
-        Concurrent(SetWindowExTransparent);
-        LeaveTime = DateTime.UtcNow.Ticks;
 
         if (CommonUtils.Settings.NoteClickthrough == 0.0)
         {
-            Concurrent(WindowDeactivated, this, EventArgs.Empty);
+            WindowDeactivated(this, EventArgs.Empty);
             return;
         }
 
-        LeaveMonitor?.Start();
+        SetClickThrough(true);
+        BeginFade(1.0 - CommonUtils.Settings.NoteTransparency * 0.01);
     }
 
     private void WindowMouseMonitor(object? sender, EventArgs e)

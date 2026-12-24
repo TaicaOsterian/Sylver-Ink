@@ -6,7 +6,23 @@ namespace SylverInk.Text;
 
 internal sealed partial class MarkdownConverter : ITextConverter
 {
-    private readonly List<string> ImageEmbeds = [];
+    private struct ParseContext()
+    {
+        internal int CollapseLevel;
+        internal FlowDocument Document = new();
+        internal Dictionary<string, string> ImageDefs = [];
+        internal int LineCounter;
+        internal List<string> Lines = [];
+    }
+
+    private struct SaveContext()
+    {
+        internal FlowDocument Document = new();
+        internal List<string> ImageEmbeds = [];
+    }
+
+    private ParseContext pContext;
+    private SaveContext sContext;
 
     private static void ApplyStyle(Run run, string property, string value)
     {
@@ -57,43 +73,55 @@ internal sealed partial class MarkdownConverter : ITextConverter
         _ => throw new NotSupportedException()
     };
 
-    private static (List<string> Lines, Dictionary<string, string> ImageDefs) ExtractImageDefinitions(string text)
+    private void ExtractImageDefinitions(string text)
     {
-        var defs = new Dictionary<string, string>();
-        var contentLines = new List<string>();
+        pContext.ImageDefs = [];
+        pContext.Lines = [];
 
         foreach (var line in text.ReplaceLineEndings("\n").Split('\n'))
         {
             var m = ImageDefinitionRegex().Match(line);
             if (m.Success)
-                defs[m.Groups[1].Value] = m.Groups[2].Value;
+                pContext.ImageDefs[m.Groups[1].Value] = m.Groups[2].Value;
             else
-                contentLines.Add(line);
+                pContext.Lines.Add(line);
         }
+    }
 
-        return (contentLines, defs);
+    private static string GetPlainText(Span span)
+    {
+        var sb = new StringBuilder();
+        foreach (Inline inline in span.Inlines)
+        {
+            switch (inline)
+            {
+                case Run run: sb.Append(run.Text); break;
+                case LineBreak: sb.Append('\n'); break;
+                case Span nested: sb.Append(GetPlainText(nested)); break;
+            }
+        }
+        return sb.ToString();
     }
 
     private string GetRunConversion(Run run)
     {
         if (run.Tag is "base64")
         {
-            ImageEmbeds.Add(run.Text);
-            return $"![Image {ImageEmbeds.Count}][img{ImageEmbeds.Count - 1}]";
+            sContext.ImageEmbeds.Add(run.Text);
+            return $"![Image {sContext.ImageEmbeds.Count}][img{sContext.ImageEmbeds.Count - 1}]";
         }
 
-        if (run.Parent is not Paragraph paragraph)
-            return string.Empty;
+        var paragraph = run.ContentStart?.Paragraph;
+        if (paragraph is null)
+            return run.Text;
 
         string text = run.Text;
 
-        var fontStyle = run.FontStyle == paragraph.FontStyle ? FontStyles.Normal : run.FontStyle;
-        var fontWeight = run.FontWeight == paragraph.FontWeight ? FontWeights.Normal : run.FontWeight;
-
-        bool italic = fontStyle == FontStyles.Italic;
-        bool bold = fontWeight.ToOpenTypeWeight() > FontWeights.Normal.ToOpenTypeWeight();
-        bool strike = HasDecoration(run, paragraph, TextDecorationLocation.Strikethrough);
-        bool underline = HasDecoration(run, paragraph, TextDecorationLocation.Underline);
+        bool italic = run.ReadLocalValue(Run.FontStyleProperty) is FontStyle fs && fs == FontStyles.Italic;
+        bool bold = run.ReadLocalValue(Run.FontWeightProperty) is FontWeight fw
+            && fw.ToOpenTypeWeight() > FontWeights.Normal.ToOpenTypeWeight();
+        bool strike = HasLocalDecoration(run, TextDecorationLocation.Strikethrough);
+        bool underline = HasLocalDecoration(run, TextDecorationLocation.Underline);
         bool hasBackground = !RunUtils.BrushesEqual(run.Background, paragraph.Background);
         bool hasForeground = !RunUtils.BrushesEqual(run.Foreground, paragraph.Foreground);
         bool hasFontFamily = run.FontFamily != paragraph.FontFamily;
@@ -105,15 +133,9 @@ internal sealed partial class MarkdownConverter : ITextConverter
         var headerLevel = (int)Math.Ceiling(4.0 - (paragraph.FontSize - Settings.MainFontSize) / 2.0);
         switch (headerLevel)
         {
-            case 1:
-                text = $"# {text}";
-                break;
-            case 2:
-                text = $"## {text}";
-                break;
-            case 3:
-                text = $"### {text}";
-                break;
+            case 1: text = $"# {text}"; break;
+            case 2: text = $"## {text}"; break;
+            case 3: text = $"### {text}"; break;
         }
 
         if (hasBackground || hasForeground || hasFontFamily || hasFontSize || underline)
@@ -128,145 +150,39 @@ internal sealed partial class MarkdownConverter : ITextConverter
             text = $"<span style=\"{string.Join("; ", styles)};\">{text}</span>";
         }
 
-        if (strike)
-            text = $"~~{text}~~";
+        if (strike) text = $"~~{text}~~";
 
-        if (bold && italic)
-            text = $"***{text}***";
-        else if (bold)
-            text = $"**{text}**";
-        else if (italic)
-            text = $"*{text}*";
+        if (bold && italic) text = $"***{text}***";
+        else if (bold) text = $"**{text}**";
+        else if (italic) text = $"*{text}*";
 
         return text;
     }
 
-    private static bool HasDecoration(Run run, Paragraph paragraph, TextDecorationLocation location)
+    private static bool HasLocalDecoration(Run run, TextDecorationLocation location)
     {
-        bool runHas = run.TextDecorations?.Any(td => td.Location == location) ?? false;
-        bool paraHas = paragraph.TextDecorations?.Any(td => td.Location == location) ?? false;
-        return runHas && !paraHas;
+        if (run.ReadLocalValue(Run.TextDecorationsProperty) is not TextDecorationCollection decos)
+            return false;
+        return decos.Any(d => d.Location == location);
     }
 
     public FlowDocument Parse(string text)
     {
-        var document = new FlowDocument();
+        pContext.Document = new FlowDocument();
         if (string.IsNullOrEmpty(text))
-            return document;
+            return pContext.Document;
 
-        var (lines, imageDefs) = ExtractImageDefinitions(text);
+        ExtractImageDefinitions(text);
 
-        int i = 0;
-        while (i < lines.Count)
-        {
-            var line = lines[i];
+        pContext.LineCounter = 0;
+        ParseObjects();
 
-            if (string.IsNullOrWhiteSpace(line))
-            {
-                i++;
-                continue;
-            }
-
-            // Paragraphs containing text alignment
-            var alignMatch = AlignmentParagraphRegex().Match(line);
-            if (alignMatch.Success)
-            {
-                var alignment = alignMatch.Groups[1].Value.ToLowerInvariant() switch
-                {
-                    "right" => TextAlignment.Right,
-                    "center" => TextAlignment.Center,
-                    "justify" => TextAlignment.Justify,
-                    _ => TextAlignment.Left,
-                };
-
-                var sb = new StringBuilder();
-                var inner = alignMatch.Groups[2].Value;
-
-                if (inner.EndsWith("</p>", StringComparison.OrdinalIgnoreCase))
-                {
-                    sb.Append(inner[..^4]);
-                }
-                else
-                {
-                    sb.Append(inner);
-                    i++;
-                    while (i < lines.Count)
-                    {
-                        var l = lines[i];
-                        int closeIdx = l.IndexOf("</p>", StringComparison.OrdinalIgnoreCase);
-                        if (closeIdx != -1)
-                        {
-                            sb.Append('\n').Append(l[..closeIdx]);
-                            break;
-                        }
-                        sb.Append('\n').Append(l);
-                        i++;
-                    }
-                }
-
-                var para = new Paragraph { TextAlignment = alignment };
-                ParseInlines(para, sb.ToString(), imageDefs);
-                document.Blocks.Add(para);
-                i++;
-                continue;
-            }
-
-            // Ordwred and unordered lists
-            if (TryParseListMarker(line, out bool ordered, out string _))
-            {
-                var list = new List
-                {
-                    MarkerStyle = ordered ? TextMarkerStyle.Decimal : TextMarkerStyle.Disc,
-                };
-
-                while (i < lines.Count && !string.IsNullOrWhiteSpace(lines[i]))
-                {
-                    var marker = TryParseListMarker(lines[i], out _, out string itemText);
-                    itemText = marker ? itemText : lines[i];
-                    var para = new Paragraph();
-                    ParseInlines(para, itemText, imageDefs);
-                    if (para.Inlines.LastInline is LineBreak)
-                        para.Inlines.Remove(para.Inlines.LastInline); // Markdown does not implicitly break text across paragraphs. XAML does, so leaving in a final LineBreak would cause odd spacing in the FlowDocument.
-
-                    if (marker)
-                    {
-                        var li = new ListItem();
-                        li.Blocks.Add(para);
-                        list.ListItems.Add(li);
-                    }
-                    else
-                    {
-                        list.ListItems.LastListItem.Blocks.Add(para);
-                    }
-                    i++;
-                }
-
-                document.Blocks.Add(list);
-                continue;
-            }
-
-            var paraSb = new StringBuilder();
-            while (i < lines.Count
-                && !string.IsNullOrWhiteSpace(lines[i])
-                && !AlignmentParagraphRegex().IsMatch(lines[i])
-                && !TryParseListMarker(lines[i], out _, out _))
-            {
-                if (paraSb.Length > 0) paraSb.Append('\n');
-                paraSb.Append(lines[i]);
-                i++;
-            }
-
-            var plain = new Paragraph();
-            ParseInlines(plain, paraSb.ToString(), imageDefs);
-            document.Blocks.Add(plain);
-        }
-
-        return document;
+        return pContext.Document;
     }
 
-    private static void ParseInlines(Paragraph para, string text, Dictionary<string, string> imageDefs)
+    private int ParseInlines(Paragraph para, string text)
     {
-        int i = 0;
+        int i = 0, counter = 0;
         var buffer = new StringBuilder();
         bool bold = false, italic = false, strike = false, superscript = false, subscript = false, underline = false;
         var spanStack = new Stack<Dictionary<string, string>>();
@@ -347,7 +263,7 @@ internal sealed partial class MarkdownConverter : ITextConverter
                     if (closeRef != -1)
                     {
                         var key = text.Substring(closeAlt + 2, closeRef - closeAlt - 2);
-                        if (imageDefs.TryGetValue(key, out var data))
+                        if (pContext.ImageDefs.TryGetValue(key, out var data))
                         {
                             Flush();
                             var imgContainer = ImageContainer.FromBase64(data);
@@ -381,6 +297,36 @@ internal sealed partial class MarkdownConverter : ITextConverter
                         Flush();
                         if (spanStack.Count > 0) spanStack.Pop();
                         i = closeIdx + 1;
+                        continue;
+                    }
+
+                    if (tag.Equals("<details>", StringComparison.OrdinalIgnoreCase))
+                    {
+                        Flush();
+                        i = closeIdx + 1;
+                        int summaryIdx = text.IndexOf("<summary>", i, StringComparison.OrdinalIgnoreCase);
+                        if (summaryIdx != -1)
+                        {
+                            i = summaryIdx + 9;
+                            closeIdx = text.IndexOf("</summary>", i, StringComparison.OrdinalIgnoreCase);
+                            if (closeIdx != -1)
+                            {
+                                string summary = text[i..closeIdx];
+                                i = closeIdx + 10;
+                                closeIdx = text.IndexOf("</details>", i, StringComparison.OrdinalIgnoreCase);
+                                if (closeIdx != -1)
+                                {
+                                    Section section = new();
+                                    int newCount = ParseObjects(text[i..closeIdx], section);
+
+                                    DetailsSection dSection = new(summary, section.Blocks);
+                                    para.SiblingBlocks.InsertAfter(para, dSection);
+
+                                    i = closeIdx + 10;
+                                    counter += newCount;
+                                }
+                            }
+                        }
                         continue;
                     }
 
@@ -520,6 +466,129 @@ internal sealed partial class MarkdownConverter : ITextConverter
         }
 
         Flush();
+        return counter;
+    }
+
+    private int ParseObjects(string? text = null, Section? section = null)
+    {
+        var collection = section is not null ? section.Blocks : pContext.Document.Blocks;
+        var lines = text is not null ? text.ReplaceLineEndings("\n").Split('\n') : [.. pContext.Lines];
+        int counter = text is not null ? 0 : pContext.LineCounter;
+
+        while (counter < lines.Length)
+        {
+            var line = lines[counter];
+
+            if (string.IsNullOrWhiteSpace(line))
+            {
+                counter++;
+                continue;
+            }
+
+            // Paragraphs containing text alignment
+            var alignMatch = AlignmentParagraphRegex().Match(line);
+            if (alignMatch.Success)
+            {
+                var alignment = alignMatch.Groups[1].Value.ToLowerInvariant() switch
+                {
+                    "right" => TextAlignment.Right,
+                    "center" => TextAlignment.Center,
+                    "justify" => TextAlignment.Justify,
+                    _ => TextAlignment.Left,
+                };
+
+                var sb = new StringBuilder();
+                var inner = alignMatch.Groups[2].Value;
+
+                if (inner.EndsWith("</p>", StringComparison.OrdinalIgnoreCase))
+                {
+                    sb.Append(inner[..^4]);
+                }
+                else
+                {
+                    sb.Append(inner);
+                    counter++;
+                    while (counter < lines.Length)
+                    {
+                        var l = lines[counter];
+                        int closeIdx = l.IndexOf("</p>", StringComparison.OrdinalIgnoreCase);
+                        if (closeIdx != -1)
+                        {
+                            sb.Append('\n').Append(l[..closeIdx]);
+                            break;
+                        }
+                        sb.Append('\n').Append(l);
+                        counter++;
+                    }
+                }
+
+                var para = new Paragraph { TextAlignment = alignment };
+                collection.Add(para);
+                counter += ParseInlines(para, sb.ToString());
+                counter++;
+                continue;
+            }
+
+            // Ordwred and unordered lists
+            if (TryParseListMarker(line, out bool ordered, out string _))
+            {
+                var list = new List
+                {
+                    MarkerStyle = ordered ? TextMarkerStyle.Decimal : TextMarkerStyle.Disc,
+                };
+
+                collection.Add(list);
+
+                while (counter < lines.Length && !string.IsNullOrWhiteSpace(lines[counter]))
+                {
+                    var marker = TryParseListMarker(lines[counter], out _, out string itemText);
+                    itemText = marker ? itemText : lines[counter];
+                    var para = new Paragraph();
+
+                    if (marker)
+                    {
+                        var li = new ListItem();
+                        li.Blocks.Add(para);
+                        list.ListItems.Add(li);
+                    }
+                    else
+                    {
+                        list.ListItems.LastListItem.Blocks.Add(para);
+                    }
+
+                    counter += ParseInlines(para, itemText);
+                    if (para.Inlines.LastInline is LineBreak)
+                        para.Inlines.Remove(para.Inlines.LastInline); // Markdown does not implicitly break text across paragraphs. XAML does, so leaving in a final LineBreak would cause odd spacing in the FlowDocument.
+
+                    counter++;
+                }
+
+                continue;
+            }
+
+            var paraSb = new StringBuilder();
+            while (counter < lines.Length
+                && (pContext.CollapseLevel != 0
+                    || (!string.IsNullOrWhiteSpace(lines[counter]))
+                        && !AlignmentParagraphRegex().IsMatch(lines[counter])
+                        && !TryParseListMarker(lines[counter], out _, out _)))
+            {
+                if (paraSb.Length > 0)
+                    paraSb.Append('\n');
+                paraSb.Append(lines[counter]);
+                var span = paraSb.ToString().AsSpan();
+                pContext.CollapseLevel = span.Count("<details>") - span.Count("</details>");
+                counter++;
+            }
+
+            var plain = new Paragraph();
+            collection.Add(plain);
+            counter += ParseInlines(plain, paraSb.ToString());
+            counter++;
+            continue;
+        }
+
+        return counter;
     }
 
     private static Dictionary<string, string> ParseStyles(string spanTag)
@@ -554,140 +623,163 @@ internal sealed partial class MarkdownConverter : ITextConverter
         if (document is null)
             return string.Empty;
 
-        var content = new StringBuilder();
-        var pointer = document.ContentStart;
-        DependencyObject? element;
+        RunUtils.MergeAdjacentRuns(document);
 
-        TextMarkerStyle? activeListStyle = null;
-        int listItemCounter = 0;
-
-        while (pointer is not null)
+        sContext = new()
         {
-            switch (pointer.GetPointerContext(LogicalDirection.Forward))
+            Document = document,
+        };
+
+        var content = new StringBuilder();
+        SaveBlocks([.. document.Blocks], content, $"{Environment.NewLine}{Environment.NewLine}");
+
+        for (int i = 0; i < sContext.ImageEmbeds.Count; i++)
+            content.Append(CultureInfo.InvariantCulture, $"{Environment.NewLine}[img{i}]: {sContext.ImageEmbeds[i]}{Environment.NewLine}");
+
+        sContext.ImageEmbeds.Clear();
+        return content.ToString();
+    }
+
+    private void SaveBlock(Block block, StringBuilder content)
+    {
+        switch (block)
+        {
+            case DetailsSection dSection:
+                content.Append("<details><summary>");
+                content.Append(dSection.SummaryText);
+                content.Append("</summary>");
+
+                SaveBlocks(dSection.ContentBlocks, content, $"{Environment.NewLine}{Environment.NewLine}");
+
+                content.Append("</details>");
+                break;
+            case Paragraph paragraph:
+                SaveParagraph(paragraph, content);
+                break;
+
+            case List list:
+                SaveList(list, content);
+                break;
+
+            case Section section:
+                SaveBlocks([.. section.Blocks], content, $"{Environment.NewLine}{Environment.NewLine}");
+                break;
+        }
+    }
+
+    private void SaveBlocks(List<Block> blocks, StringBuilder content, string separator)
+    {
+        Block? previous = null;
+        foreach (Block block in blocks)
+        {
+            if (previous is not null)
+                content.Append(separator);
+
+            SaveBlock(block, content);
+            previous = block;
+        }
+    }
+
+    private void SaveInlines(InlineCollection inlines, StringBuilder content)
+    {
+        foreach (Inline inline in inlines)
+        {
+            switch (inline)
             {
-                case TextPointerContext.None:
-                    pointer = null;
-                    break;
-                case TextPointerContext.ElementStart:
-                    element = pointer.GetAdjacentElement(LogicalDirection.Forward);
-
-                    if (element is null)
-                        continue;
-
-                    switch (element)
-                    {
-                        case Bold:
-                            content.Append("**");
-                            break;
-                        case Hyperlink link when link.Inlines.FirstInline is Run linkRun:
-                            content.Append(CultureInfo.InvariantCulture, $"[{linkRun.Text}]({link.CommandParameter ?? link.NavigateUri})");
-                            pointer = linkRun.ContentEnd;
-                            break;
-                        case Italic:
-                            content.Append('*');
-                            break;
-                        case LineBreak:
-                            content.Append("<br>");
-                            break;
-                        case List list:
-                            activeListStyle = list.MarkerStyle;
-                            listItemCounter = 0;
-                            break;
-                        case ListItem:
-                            listItemCounter++;
-                            if (activeListStyle == TextMarkerStyle.Decimal)
-                                content.Append(CultureInfo.InvariantCulture, $"{listItemCounter}. ");
-                            else
-                                content.Append("- ");
-                            break;
-                        case Paragraph paragraph when paragraph.TextAlignment is not TextAlignment.Left:
-                            var align = paragraph.TextAlignment switch
-                            {
-                                TextAlignment.Right => "right",
-                                TextAlignment.Center => "center",
-                                TextAlignment.Justify => "justify",
-                                _ => "left",
-                            };
-
-                            content.Append(CultureInfo.InvariantCulture, $"<p style=\"text-align: {align};\">");
-                            break;
-                        case Run run:
-                            content.Append(GetRunConversion(run));
-                            pointer = pointer.GetPositionAtOffset(pointer.GetTextRunLength(LogicalDirection.Forward));
-                            pointer = pointer.GetNextContextPosition(LogicalDirection.Forward);
-                            break;
-                        case Underline:
-                            content.Append("<u>");
-                            break;
-                    }
-
-                    pointer = pointer.GetNextContextPosition(LogicalDirection.Forward);
+                case Run run:
+                    content.Append(GetRunConversion(run));
                     break;
 
-                case TextPointerContext.ElementEnd:
-                    element = pointer.GetAdjacentElement(LogicalDirection.Forward);
-
-                    if (element is null)
-                        continue;
-
-                    switch (element)
-                    {
-                        case Bold:
-                            content.Append("**");
-                            break;
-                        case Italic:
-                            content.Append('*');
-                            break;
-                        case List:
-                            activeListStyle = null;
-                            content.Append("\r\n");
-                            break;
-                        case Paragraph paragraph:
-                            if (paragraph.TextAlignment is not TextAlignment.Left)
-                                content.Append("</p>");
-
-                            content.Append((activeListStyle is null && !ReferenceEquals(document.Blocks.LastBlock, paragraph)) ? "\r\n\r\n" : "\r\n");
-                            break;
-                        case Underline:
-                            content.Append("</u>");
-                            break;
-                    }
-
-                    pointer = pointer.GetNextContextPosition(LogicalDirection.Forward);
+                case Hyperlink link:
+                    var linkText = GetPlainText(link);
+                    var url = (link.CommandParameter ?? link.NavigateUri)?.ToString() ?? string.Empty;
+                    content.Append(CultureInfo.InvariantCulture, $"[{linkText}]({url})");
                     break;
 
-                case TextPointerContext.EmbeddedElement:
-                    element = pointer.GetAdjacentElement(LogicalDirection.Forward);
-
-                    switch (element)
-                    {
-                        case ImageContainer img:
-                            ImageEmbeds.Add(img.ToBase64());
-                            if (AutomationProperties.GetName(img) is not string imgName || string.IsNullOrWhiteSpace(imgName))
-                                imgName = $"Image {ImageEmbeds.Count}";
-                            content.Append(CultureInfo.InvariantCulture, $"![{imgName}][img{ImageEmbeds.Count - 1}]");
-                            break;
-                    }
-
-                    pointer = pointer.GetNextContextPosition(LogicalDirection.Forward);
+                case LineBreak:
+                    content.Append("<br>");
                     break;
 
-                case TextPointerContext.Text:
-                    content.Append(pointer.GetTextInRun(LogicalDirection.Forward));
-                    pointer = pointer.GetPositionAtOffset(pointer.GetTextRunLength(LogicalDirection.Forward));
+                case Bold bold:
+                    content.Append("**");
+                    SaveInlines(bold.Inlines, content);
+                    content.Append("**");
                     break;
 
-                default:
-                    pointer = pointer.GetNextContextPosition(LogicalDirection.Forward);
+                case InlineUIContainer container:
+                    SaveInlineUIContainer(container, content);
+                    break;
+
+                case Italic italic:
+                    content.Append('*');
+                    SaveInlines(italic.Inlines, content);
+                    content.Append('*');
+                    break;
+
+                case Underline underline:
+                    content.Append("<u>");
+                    SaveInlines(underline.Inlines, content);
+                    content.Append("</u>");
+                    break;
+
+                case Span span:
+                    SaveInlines(span.Inlines, content);
                     break;
             }
         }
+    }
 
-        for (int i = 0; i < ImageEmbeds.Count; i++)
-            content.Append(CultureInfo.InvariantCulture, $"\r\n[img{i}]: {ImageEmbeds[i]}\r\n");
+    private void SaveInlineUIContainer(InlineUIContainer container, StringBuilder content)
+    {
+        switch (container.Child)
+        {
+            case ImageContainer img:
+                sContext.ImageEmbeds.Add(img.ToBase64());
+                var name = AutomationProperties.GetName(img);
+                if (string.IsNullOrWhiteSpace(name))
+                    name = string.Create(CultureInfo.InvariantCulture, $"Image {sContext.ImageEmbeds.Count}");
+                content.Append(CultureInfo.InvariantCulture, $"![{name}][img{sContext.ImageEmbeds.Count - 1}]");
+                break;
+        }
+    }
 
-        ImageEmbeds.Clear();
-        return content.ToString();
+    private void SaveList(List list, StringBuilder content)
+    {
+        bool ordered = list.MarkerStyle == TextMarkerStyle.Decimal;
+        int counter = 0;
+
+        for (int i = 0; i < list.ListItems.Count; i++)
+        {
+            if (i > 0)
+                content.AppendLine();
+
+            var item = list.ListItems.ElementAt(i);
+            counter++;
+
+            content.Append(ordered ? $"{counter}. " : "- ");
+            SaveBlocks([.. item.Blocks], content, Environment.NewLine);
+        }
+    }
+
+    private void SaveParagraph(Paragraph paragraph, StringBuilder content)
+    {
+        bool hasAlignment = paragraph.TextAlignment is not TextAlignment.Left;
+        if (hasAlignment)
+        {
+            var align = paragraph.TextAlignment switch
+            {
+                TextAlignment.Right => "right",
+                TextAlignment.Center => "center",
+                TextAlignment.Justify => "justify",
+                _ => "left",
+            };
+            content.Append(CultureInfo.InvariantCulture, $"<p style=\"text-align: {align};\">");
+        }
+
+        SaveInlines(paragraph.Inlines, content);
+
+        if (hasAlignment)
+            content.Append("</p>");
     }
 
     private string ToMarkdownFromOther(string text, TextFormat format) => Save(TextConverter.Parse(text, format));

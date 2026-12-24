@@ -24,7 +24,7 @@ public sealed partial class StickyNote : Popout
     {
         ViewModel.Construct();
         TextColorPicker.Init();
-        OpenQueries.Add(this);
+        OpenNotes.Add(this);
         NoteBox.Focus();
     }
 
@@ -38,9 +38,12 @@ public sealed partial class StickyNote : Popout
         if (force)
             NoteBox.Document = new(); // This window has to decouple from the underlying document before that document can be assigned to another parent.
         else
+        {
+            ClearDocumentImageCache(NoteBox.Document);
             ViewModel.Dispose();
+        }
 
-        OpenQueries.Remove(this);
+        OpenNotes.Remove(this);
         EventBus.Unsubscribe<RecordClosedOrDeletedEvent>(OnRecordDeleted);
         Close();
     }

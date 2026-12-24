@@ -1,5 +1,4 @@
 ﻿using SylverInk.Visuals;
-using System.Windows.Controls;
 
 namespace SylverInk.XAML.ViewModels;
 

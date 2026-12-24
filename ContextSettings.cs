@@ -334,10 +334,10 @@ public sealed class ContextSettings : ViewModelBase
         {
             _noteTransparency = value;
 
-            foreach (StickyNote note in OpenQueries)
+            foreach (Popout query in OpenQueries)
             {
-                if (!note.IsActive)
-                    note.Opacity = 1.0 - (value * 0.01);
+                if (!query.IsActive)
+                    query.Opacity = 1.0 - (value * 0.01);
             }
 
             OnPropertyChanged();
@@ -899,11 +899,11 @@ public sealed class ContextSettings : ViewModelBase
         $"HighContrast:{HighContrast}",
         $"HighContrastAssist:{HighContrastAssist}",
         $"LastActiveDatabase:{CurrentDatabase.Name}",
-        $"LastActiveNotes:{string.Join(';', OpenQueries.Select(query => $"{query.ViewModel.Record.DB?.Name}:{query.ViewModel.Record.UUID}"))}",
-        $"LastActiveNotesHeight:{string.Join(';', OpenQueries.Select(query => $"{query.ViewModel.Record.DB?.Name}:{query.ViewModel.Record.UUID}:{query.Height.ToString(CultureInfo.InvariantCulture)}"))}",
-        $"LastActiveNotesLeft:{string.Join(';', OpenQueries.Select(query => $"{query.ViewModel.Record.DB?.Name}:{query.ViewModel.Record.UUID}:{query.Left.ToString(CultureInfo.InvariantCulture)}"))}",
-        $"LastActiveNotesTop:{string.Join(';', OpenQueries.Select(query => $"{query.ViewModel.Record.DB?.Name}:{query.ViewModel.Record.UUID}:{query.Top.ToString(CultureInfo.InvariantCulture)}"))}",
-        $"LastActiveNotesWidth:{string.Join(';', OpenQueries.Select(query => $"{query.ViewModel.Record.DB?.Name}:{query.ViewModel.Record.UUID}:{query.Width.ToString(CultureInfo.InvariantCulture)}"))}",
+        $"LastActiveNotes:{string.Join(';', OpenNotes.Select(query => $"{query.ViewModel.Record.DB?.Name}:{query.ViewModel.Record.UUID}"))}",
+        $"LastActiveNotesHeight:{string.Join(';', OpenNotes.Select(query => $"{query.ViewModel.Record.DB?.Name}:{query.ViewModel.Record.UUID}:{query.Height.ToString(CultureInfo.InvariantCulture)}"))}",
+        $"LastActiveNotesLeft:{string.Join(';', OpenNotes.Select(query => $"{query.ViewModel.Record.DB?.Name}:{query.ViewModel.Record.UUID}:{query.Left.ToString(CultureInfo.InvariantCulture)}"))}",
+        $"LastActiveNotesTop:{string.Join(';', OpenNotes.Select(query => $"{query.ViewModel.Record.DB?.Name}:{query.ViewModel.Record.UUID}:{query.Top.ToString(CultureInfo.InvariantCulture)}"))}",
+        $"LastActiveNotesWidth:{string.Join(';', OpenNotes.Select(query => $"{query.ViewModel.Record.DB?.Name}:{query.ViewModel.Record.UUID}:{query.Width.ToString(CultureInfo.InvariantCulture)}"))}",
         $"LastDatabases:{string.Join(';', DatabaseFiles.Distinct().Where(File.Exists)).Replace(AppDataFolder, "?\\")}",
         $"LastUpdate:{LastUpdate.ToString(CultureInfo.InvariantCulture)}",
         $"ListBackground:{BytesFromBrush(_listBackground)}",

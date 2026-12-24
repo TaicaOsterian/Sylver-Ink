@@ -278,7 +278,7 @@ internal sealed partial class NoteController : IDisposable
     {
         DelayVisualUpdates = true;
         while (OpenQueries.Count > 0)
-            OpenQueries[^1].RequestClose();
+            OpenQueries[^1].ViewModel.CloseCommand.Execute(null);
 
         if (newDatabase)
             Records.Clear();

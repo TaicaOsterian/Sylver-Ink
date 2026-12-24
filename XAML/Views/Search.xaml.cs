@@ -1,6 +1,4 @@
-﻿using System.Windows.Controls;
-
-namespace SylverInk.XAML;
+﻿namespace SylverInk.XAML;
 
 /// <summary>
 /// Interaction logic for Search.xaml

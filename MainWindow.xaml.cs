@@ -134,7 +134,7 @@ public sealed partial class MainWindow : Window
         await HandleFinalInit();
 
         // If there are no active notes from last run, open an empty note and focus it.
-        if (OpenQueries.Count == 0)
+        if (OpenNotes.Count == 0)
             CreateNewNote();
 
         // Refresh the display

@@ -69,6 +69,15 @@ internal static class RichTextBoxUtils
             typeof(RichTextBoxUtils),
             new PropertyMetadata(false, OnObserveCaretChanged));
 
+    internal static bool ClearDocumentImageCache(FlowDocument? source)
+    {
+        if (source is null || !_undoImageCache.TryGetValue(source, out var cache))
+            return false;
+
+        cache.Clear();
+        return true;
+    }
+
     public static void ExecuteWithoutUndo(RichTextBox rtb, Action action)
     {
         if (GetUndoManager(rtb) is not object undoManager)
@@ -674,8 +683,7 @@ internal static class RichTextBoxUtils
             _isRestoringImages = false;
         }
 
-        // Rehydrating container.Child mutates the document outside the undo stack,
-        // which could clear the Redo stack if not wrapped or suppressed.
+        // Rehydrating container.Child mutates the document outside the undo stack, which could clear the redo stack if not suppressed.
         if (restoredAny)
             rtb.InvalidateVisual();
     }
