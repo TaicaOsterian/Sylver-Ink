@@ -32,12 +32,13 @@ internal sealed class DetailsSection : Section
 
         _toggle = new ToggleButton
         {
-            Content = $"▶ {summary}",
-            IsChecked = isExpanded,
-            Cursor = Cursors.Hand,
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0),
-            Padding = new Thickness(0)
+            Content = $"▶ {summary}",
+            Cursor = Cursors.Hand,
+            IsChecked = isExpanded,
+            Padding = new Thickness(0),
+            Style = (Style)Application.Current.FindResource("ToggleButtonStyle"),
         };
 
         _toggle.Checked += (_, _) => IsExpanded = true;
