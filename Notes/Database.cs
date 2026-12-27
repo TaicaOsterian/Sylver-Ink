@@ -490,7 +490,8 @@ internal sealed class Database : IDisposable
         if (!Changed && !force)
             return;
 
-        DBFile = targetFile ?? GetDatabasePath(this);
+        if (string.IsNullOrWhiteSpace(DBFile))
+            DBFile = GetDatabasePath(this);
 
         if (string.IsNullOrWhiteSpace(targetFile))
             targetFile = DBFile;
@@ -512,7 +513,7 @@ internal sealed class Database : IDisposable
 
             FileUtils.Erase(GetLockFile(targetFile));
 
-            if (targetFile.Contains(Subfolders[Subfolder.Databases]))
+            if (targetFile?.Contains(Subfolders[Subfolder.Databases]) is true)
                 File.WriteAllText(Path.Join(targetDir, "uuid.dat"), UUID.ToString());
         }
         catch (Exception e)

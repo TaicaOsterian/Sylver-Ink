@@ -246,7 +246,7 @@ public sealed class ContextSettings : ViewModelBase
         get => _mainFontSize;
         set
         {
-            _mainFontSize = Math.Min(22.0, Math.Max(9.0, value));
+            _mainFontSize = Math.Clamp(value, 9.0, 22.0);
             OnPropertyChanged(null);
             EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
         }

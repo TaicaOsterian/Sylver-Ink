@@ -11,7 +11,6 @@ namespace SylverInk.XAMLUtils;
 /// </summary>
 internal static class RichTextBoxUtils
 {
-    private static RichTextBox? _cachedRTB;
     internal static readonly HashSet<string> ImageFileExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
         ".bmp", ".gif", ".jpeg", ".jpg", ".png", ".tif", ".tiff",
@@ -317,7 +316,6 @@ internal static class RichTextBoxUtils
         if (document.Parent is not null || ReferenceEquals(rtb.Document, document))
             return;
 
-        _cachedRTB = rtb;
         rtb.Document = document;
 
         foreach (var ic in FindAllInlineUIContainers(rtb.Document))
@@ -331,10 +329,16 @@ internal static class RichTextBoxUtils
 
     private static void OnDocumentCaretChanged(DependencyObject source, DependencyPropertyChangedEventArgs e)
     {
-        if (source is not RichTextBox rtb || e.NewValue is not int position)
+        if (e.NewValue is not int position)
             return;
 
-        _cachedRTB = rtb;
+        var rtb = source as RichTextBox;
+
+        if (source is FlowDocument document)
+            rtb = document.Parent as RichTextBox;
+
+        if (rtb is null)
+            return;
 
         source.Dispatcher.BeginInvoke(new Action(() =>
         {
@@ -350,18 +354,14 @@ internal static class RichTextBoxUtils
 
     private static void OnInsertionColorChanged(DependencyObject source, DependencyPropertyChangedEventArgs e)
     {
-        if (source is not RichTextBox rtb || e.NewValue is not Brush)
+        if (source is not RichTextBox || e.NewValue is not Brush)
             return;
-
-        _cachedRTB = rtb;
     }
 
     private static void OnObserveCaretChanged(DependencyObject source, DependencyPropertyChangedEventArgs e)
     {
         if (source is not RichTextBox rtb)
             return;
-
-        _cachedRTB = rtb;
 
         if ((bool)e.NewValue)
         {
@@ -384,14 +384,14 @@ internal static class RichTextBoxUtils
         if (_refreshQueued)
             return;
 
-        if (_cachedRTB is null)
+        if (sender is not RichTextBox rtb)
             return;
 
         _refreshQueued = true;
 
         Application.Current.Dispatcher.BeginInvoke(new Action(() =>
         {
-            RefreshToolbarStates(_cachedRTB);
+            RefreshToolbarStates(rtb);
             _refreshQueued = false;
         }), DispatcherPriority.Background); // This could be concurrent, but the background priority reduces resource frontloading.
     }
@@ -633,8 +633,6 @@ internal static class RichTextBoxUtils
     {
         if (sender is not RichTextBox rtb)
             return;
-
-        _cachedRTB = rtb;
 
         if (GetBoundCaret(rtb) == rtb.CaretPosition)
             return;

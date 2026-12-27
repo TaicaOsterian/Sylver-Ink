@@ -52,7 +52,7 @@ public sealed partial class StickyNote : Popout
 
     private void PreviewMouseLeftDown(object sender, MouseButtonEventArgs e) => ImageContainer.DetectImageDoubleClick(sender, e);
 
-    private void ResultBlock_TextChanged(object? sender, System.Windows.Controls.TextChangedEventArgs e)
+    private void ResultBlock_TextChanged(object? sender, TextChangedEventArgs e)
     {
         ViewModel.TextChanged();
 

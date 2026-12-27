@@ -76,6 +76,8 @@ public sealed partial class ReferenceGuide : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        EventBus.Unsubscribe<HelpHyperlinkNavigateEvent>(OnLinkNavigated);
+        ViewModel.HelpDocuments.Clear();
         base.OnClosed(e);
         IsClosed = true;
     }

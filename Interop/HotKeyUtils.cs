@@ -39,14 +39,14 @@ internal static class HotKeyUtils
         HotKeyEntries =
         [
             (CycleOpenNotesHotKeyID,
-                static () => CommonUtils.Settings.CycleOpenNotesHotKey,
-                static v => CommonUtils.Settings.CycleOpenNotesHotKey = v),
+                static () => Settings.CycleOpenNotesHotKey,
+                static v => Settings.CycleOpenNotesHotKey = v),
             (NewNoteHotKeyID,
-                static () => CommonUtils.Settings.NewNoteHotKey,
-                static v => CommonUtils.Settings.NewNoteHotKey = v),
+                static () => Settings.NewNoteHotKey,
+                static v => Settings.NewNoteHotKey = v),
             (PreviousNoteHotKeyID,
-                static () => CommonUtils.Settings.PreviousNoteHotKey,
-                static v => CommonUtils.Settings.PreviousNoteHotKey = v),
+                static () => Settings.PreviousNoteHotKey,
+                static v => Settings.PreviousNoteHotKey = v),
         ];
     }
 
@@ -176,9 +176,9 @@ internal static class HotKeyUtils
 
     private static void RegisterHotKeys()
     {
-        RegisterHotKey(CycleOpenNotesHotKeyID, CommonUtils.Settings.CycleOpenNotesHotKey);
-        RegisterHotKey(NewNoteHotKeyID, CommonUtils.Settings.NewNoteHotKey);
-        RegisterHotKey(PreviousNoteHotKeyID, CommonUtils.Settings.PreviousNoteHotKey);
+        RegisterHotKey(CycleOpenNotesHotKeyID, Settings.CycleOpenNotesHotKey);
+        RegisterHotKey(NewNoteHotKeyID, Settings.NewNoteHotKey);
+        RegisterHotKey(PreviousNoteHotKeyID, Settings.PreviousNoteHotKey);
     }
 
     internal static bool RegisterHotKey(int hotKeyID, HotKey gesture)

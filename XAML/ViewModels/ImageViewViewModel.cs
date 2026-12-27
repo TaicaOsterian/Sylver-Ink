@@ -48,7 +48,7 @@ internal sealed class ImageViewViewModel : PopoutViewModel
             ValidateNames = true,
         };
 
-        if (!dialog.ShowDialog() is true)
+        if (dialog.ShowDialog() is not true)
             return;
 
         var path = dialog.FileName;

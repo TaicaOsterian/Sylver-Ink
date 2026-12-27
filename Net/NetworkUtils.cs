@@ -40,7 +40,7 @@ internal static class NetworkUtils
         if (Address?.GetAddressBytes() is not byte[] workingList)
             return LoopbackCode;
 
-        return string.Concat<char>([
+        return string.Concat([
             CodeValues[(workingList[0] & 252) >> 2],
             CodeValues[((workingList[0] & 3) << 4) + ((workingList[1] & 240) >> 4)],
             CodeValues[((workingList[1] & 15) << 2) + ((workingList[2] & 192) >> 6)],

@@ -52,13 +52,13 @@ internal sealed partial class NoteController : IDisposable
 
         ReloadSerializer();
 
-        if (!File.Exists(dbFile) || !_serializer?.OpenRead(dbFile) is true)
+        if (!File.Exists(dbFile) || _serializer?.OpenRead(dbFile) is not true)
         {
             string backup = FindBackup(dbFile);
             if (!string.IsNullOrWhiteSpace(backup))
             {
                 ReloadSerializer();
-                if (!_serializer?.OpenRead(backup) is true)
+                if (_serializer?.OpenRead(backup) is not true)
                 {
                     MessageBox.Show(string.Format(CultureInfo.CurrentCulture, CacheUnableToLoadDatabase, dbFile), Strings.Title_Warning, MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
@@ -90,7 +90,7 @@ internal sealed partial class NoteController : IDisposable
         if (_serializer?.DatabaseFormat >= 7)
             _serializer?.WriteShortString(UUID.ToString());
 
-        if (!_serializer?.Headless is true)
+        if (_serializer?.Headless is not true)
             _serializer?.WriteShortString(Name);
 
         if (_serializer?.DatabaseFormat >= 9)
@@ -171,7 +171,7 @@ internal sealed partial class NoteController : IDisposable
             UUID = uuid;
         }
 
-        if (!_serializer?.Headless is true)
+        if (_serializer?.Headless is not true)
             Name = _serializer?.ReadShortString();
 
         if (Format >= 9)
@@ -205,7 +205,7 @@ internal sealed partial class NoteController : IDisposable
     {
         if (obj is Database otherDB)
         {
-            if (!otherDB.Name?.Equals(Name, StringComparison.OrdinalIgnoreCase) is true)
+            if (otherDB.Name?.Equals(Name, StringComparison.OrdinalIgnoreCase) is not true)
                 return false;
 
             if (!otherDB.UUID.Equals(UUID))
@@ -216,7 +216,10 @@ internal sealed partial class NoteController : IDisposable
 
         if (obj is NoteController otherController)
         {
-            if (!otherController.Name?.Equals(Name, StringComparison.OrdinalIgnoreCase) is true)
+            if (ReferenceEquals(this, otherController))
+                return true;
+
+            if (otherController.Name?.Equals(Name, StringComparison.OrdinalIgnoreCase) is not true)
                 return false;
 
             if (!otherController.UUID.Equals(UUID))
@@ -295,7 +298,7 @@ internal sealed partial class NoteController : IDisposable
         if (string.IsNullOrWhiteSpace(file))
             return;
 
-        if (!_serializer?.OpenWrite(file) is true)
+        if (_serializer?.OpenWrite(file) is not true)
         {
             EventBus.Publish(new NotificationRequestedEvent(string.Format(CultureInfo.CurrentCulture, CacheFailedBackup.Format, file)));
             return;
@@ -388,7 +391,7 @@ internal sealed partial class NoteController : IDisposable
             UUID = uuid;
         }
 
-        if (!_serializer?.Headless is true)
+        if (_serializer?.Headless is not true)
             Name = _serializer?.ReadShortString();
 
         if (Format >= 9)
@@ -460,7 +463,7 @@ internal sealed partial class NoteController : IDisposable
         if (_serializer?.DatabaseFormat >= 7)
             _serializer?.WriteShortString(UUID.ToString());
 
-        if (!_serializer?.Headless is true)
+        if (_serializer?.Headless is not true)
             _serializer?.WriteShortString(Name);
 
         if (_serializer?.DatabaseFormat >= 9)
@@ -555,6 +558,9 @@ internal sealed partial class NoteController : IDisposable
                 total++;
             }
         }
+
+        if (total == 0)
+            return;
 
         foreach (string key in WordPercentages.Keys.ToList())
         {

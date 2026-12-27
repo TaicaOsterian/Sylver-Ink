@@ -34,7 +34,7 @@ public sealed partial class NoteRecord : ViewModelBase
     private bool PlaintextDirty = true;
     private bool PreviewDirty = true;
     private readonly LinkedStack<NoteRevision> Revisions = [];
-    private readonly List<string> Tags = [];
+    private readonly HashSet<string> Tags = [];
     private bool TagsDirty = true;
     private Guid _uuid;
 
@@ -170,6 +170,7 @@ public sealed partial class NoteRecord : ViewModelBase
             return;
 
         DelayVisualUpdates = true;
+        RunUtils.MergeAdjacentRuns(document);
         EraseAutosave();
         CreateRevision(TextConverter.Save(document, TextFormat.Xaml), Autosave: true);
         DB?.Autosave(cts);
@@ -324,11 +325,8 @@ public sealed partial class NoteRecord : ViewModelBase
 
         var recordObj = (NoteRecord?)obj;
         return base.Equals(obj)
-            || (UUID.Equals(recordObj?.UUID) is true)
-            || (Created.Equals(recordObj?.Created)
-                && Index.Equals(recordObj?.Index)
-                && Initial?.Equals(recordObj?.Initial, StringComparison.Ordinal) is true
-                && LastChange.Equals(recordObj?.LastChange));
+            || ReferenceEquals(this, obj)
+            || UUID.Equals(recordObj?.UUID) is true;
     }
 
     internal void EraseAutosave()
@@ -430,7 +428,7 @@ public sealed partial class NoteRecord : ViewModelBase
         _ => Preview
     };
 
-    private bool IsAutosaveRevision() => Revisions.Peek().IsAutosave;
+    private bool IsAutosaveRevision() => Revisions.Any() && Revisions.Peek().IsAutosave;
 
     internal bool IsAutosaveRevision(int index) => Revisions.Peek(index).IsAutosave;
 

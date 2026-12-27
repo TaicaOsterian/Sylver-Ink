@@ -173,6 +173,8 @@ public sealed partial class ImageView : Popout
     {
         OpenImages.Remove(this);
         Close();
+        ViewModel?.Source?.Dispose();
+        base.Dispose();
     }
 
     private void ImageView_KeyDown(object sender, KeyEventArgs e)

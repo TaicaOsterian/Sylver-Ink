@@ -293,7 +293,10 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         {
             if (pointer.GetAdjacentElement(LogicalDirection.Forward) is not InlineUIContainer uiContainer
                 || uiContainer.Child is not ImageContainer imgContainer)
+            {
+                pointer = pointer.GetNextContextPosition(LogicalDirection.Forward);
                 continue;
+            }
 
             switch (operation)
             {
@@ -394,8 +397,7 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         _cts.Dispose();
         DisposeImages(Document);
         Document?.Blocks.Clear();
-        Document = null;
-
+        _document = null;
         _disposed = true;
     }
 
@@ -500,7 +502,7 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
 
     private void FindPrevious(object? param)
     {
-        var count = FlowDocumentUtils.ScrollToText(Document, SearchText, LogicalDirection.Backward);
+        var count = FlowDocumentUtils.ScrollToText(Document, SearchText, direction: LogicalDirection.Backward);
         var countFormat = count == 0 ? "No" : $"{count:N0}";
         SearchCount = $"{countFormat} matches found.";
     }
@@ -520,7 +522,7 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
             ValidateNames = true,
         };
 
-        if (!dialog.ShowDialog() is true)
+        if (dialog.ShowDialog() is not true)
             return;
 
         foreach (var file in dialog.FileNames)
@@ -544,6 +546,7 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
             return string.Empty;
 
         EraseAutosave();
+        RunUtils.MergeAdjacentRuns(Document);
         var newText = TextConverter.Save(Document, TextFormat.Xaml);
         Record?.DB?.CreateRevision(Record, newText);
         Edited = false;

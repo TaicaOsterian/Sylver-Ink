@@ -194,6 +194,9 @@ public partial class Popout : Window, IDisposable
 
     protected void WindowMouseDown(object? sender, MouseButtonEventArgs e)
     {
+        if (e.ChangedButton != MouseButton.Left || e.Handled)
+            return;
+
         var n = PointToScreen(e.GetPosition(null));
         CaptureMouse();
         DragMouseCoords = new(Left - n.X, Top - n.Y);

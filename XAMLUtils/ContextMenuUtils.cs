@@ -10,7 +10,7 @@ internal static class ContextMenuUtils
         if (MessageBox.Show(Strings.ConfirmDeleteNote, Strings.Title_Notification, MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.No)
             return;
 
-        CommonUtils.Settings.SearchResults.Remove(RecentSelection);
+        Settings.SearchResults.Remove(RecentSelection);
         CurrentDatabase.DeleteRecord(RecentSelection);
         EventBus.Publish(new NotesChangedEvent(CurrentDatabase));
     }

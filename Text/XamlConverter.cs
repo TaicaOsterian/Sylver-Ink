@@ -105,8 +105,6 @@ internal sealed partial class XamlConverter : ITextConverter
         if (document is null)
             return string.Empty;
 
-        RunUtils.MergeAdjacentRuns(document);
-
         var sb = new StringBuilder();
 
         for (var block = document.Blocks.FirstBlock; block is not null; block = block.NextBlock)

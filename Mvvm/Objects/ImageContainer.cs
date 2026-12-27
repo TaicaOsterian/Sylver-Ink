@@ -930,7 +930,7 @@ public sealed class ImageContainer : Image, IDisposable
 
     protected override bool ShouldSerializeProperty(DependencyProperty dp)
     {
-        if (dp == Image.SourceProperty)
+        if (dp == SourceProperty)
             return false;
 
         return base.ShouldSerializeProperty(dp);

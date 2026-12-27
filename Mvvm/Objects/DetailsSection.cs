@@ -38,7 +38,7 @@ internal sealed class DetailsSection : Section
             Cursor = Cursors.Hand,
             IsChecked = isExpanded,
             Padding = new Thickness(0),
-            Style = (Style)Application.Current.FindResource("ToggleButtonStyle"),
+            Style = Application.Current?.TryFindResource("ToggleButtonStyle") as Style,
         };
 
         _toggle.Checked += (_, _) => IsExpanded = true;

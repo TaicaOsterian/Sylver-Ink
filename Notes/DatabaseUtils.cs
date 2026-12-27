@@ -219,7 +219,7 @@ internal static class DatabaseUtils
         resultWindow.ViewModel.ScrollTo(scrollTo);
         resultWindow.Construct();
         resultWindow.Show();
-        if (!record?.Locked is true)
+        if (record?.Locked is not true)
             record?.DB?.Lock(record.UUID, true);
 
         EventBus.Publish(new NotesChangedEvent(record?.DB));
@@ -318,20 +318,29 @@ internal static class DatabaseUtils
             tab.ViewModel.Dispose();
         }
 
-        var panel = Concurrent(GetCurrentTabControl)!;
+        var panel = Concurrent(GetDatabasesPanel)!;
         foreach (TabItem item in panel.Items)
         {
-            if (item.Content is not NoteTab tab)
+            if (item.Content is not DatabaseControl dbControl)
                 continue;
 
-            if (tab.ViewModel.Record.Equals(record))
+            if (!DatabaseControl.GetDatabase(dbControl).Equals(record?.DB))
+                continue;
+
+            foreach (TabItem subitem in dbControl.Controller.Items)
             {
-                panel.Items.Remove(item);
+                if (subitem.Content is not NoteTab tab)
+                    continue;
+
+                if (!tab.ViewModel.Record.Equals(record))
+                    continue;
+
+                dbControl.Controller.Items.Remove(subitem);
                 break;
             }
         }
 
-        if (panel.SelectedItem is TabItem { Name: "PlusTab" })
+        if (GetCurrentTabControl()!.SelectedItem is TabItem { Name: "PlusTab" })
             GetCurrentDatabaseControl()?.RecentNotesBox.Focus();
 
         EventBus.Publish(new NotesChangedEvent(CurrentDatabase));

@@ -26,7 +26,7 @@ internal sealed class LinkedStack<T> : IEnumerable<T>
     internal T? Peek(int depth = 0)
     {
         int index = _collection.Count - 1 - depth;
-        if (index < 0)
+        if (index < 0 || index >= _collection.Count)
             return default;
 
         T item = _collection[index];
@@ -52,15 +52,24 @@ internal sealed class LinkedStack<T> : IEnumerable<T>
     /// </summary>
     internal void Push(T item) => _collection.Add(item);
 
-    internal void Remove(T item) => _collection.Remove(item);
+    internal bool Remove(T item) => _collection.Remove(item);
 
-    internal void RemoveAt(int index) => _collection.RemoveAt(index);
+    internal void RemoveAt(int index)
+    {
+        if (index < 0 || index >= _collection.Count)
+            return;
+
+        _collection.RemoveAt(index);
+    }
 
     /// <summary>
     /// Return an item a certain number of steps from the bottom of the stack, without affecting the stack.
     /// </summary>
     internal T? Seek(int depth = 0)
     {
+        if (depth < 0 || depth >= _collection.Count)
+            return default;
+
         T item = _collection[depth];
         return item;
     }

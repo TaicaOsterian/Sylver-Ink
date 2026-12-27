@@ -104,15 +104,17 @@ internal static class FlowDocumentUtils
     /// <summary>
     /// Advance a <seealso cref="RichTextBox"/>'s caret to a certain position demarcated by a search string within its <seealso cref="FlowDocument"/>.
     /// </summary>
-    internal static int ScrollToText(FlowDocument? document, string? text, LogicalDirection direction = LogicalDirection.Forward)
+    internal static int ScrollToText(FlowDocument? document, string? text, bool regex = false, LogicalDirection direction = LogicalDirection.Forward)
     {
         if (document is null || string.IsNullOrEmpty(text) || document.Parent is not RichTextBox box)
             return 0;
 
-        var escaped = Regex.Escape(text);
+        if (!regex)
+            text = Regex.Escape(text);
+
         var fullRange = new TextRange(document.ContentStart, document.ContentEnd);
         var rangeText = fullRange.Text.ReplaceLineEndings(string.Empty);
-        int findCount = Regex.Count(rangeText, escaped, RegexOptions.IgnoreCase);
+        int findCount = Regex.Count(rangeText, text, RegexOptions.IgnoreCase);
 
         if (findCount == 0)
             return 0;
