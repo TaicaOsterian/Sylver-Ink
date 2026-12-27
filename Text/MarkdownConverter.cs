@@ -21,6 +21,33 @@ internal sealed partial class MarkdownConverter : ITextConverter
         internal List<string> ImageEmbeds = [];
     }
 
+    [Flags]
+    private enum InlineStyle
+    {
+        None = 0,
+        Bold = 1 << 0,
+        Italic = 1 << 1,
+        Strike = 1 << 2,
+        Underline = 1 << 3,
+        Superscript = 1 << 4,
+        Subscript = 1 << 5
+    }
+
+    private readonly (string Open, InlineStyle Style)[] SimpleTags =
+    [
+        ("<u>", InlineStyle.Underline),
+        ("<sup>", InlineStyle.Superscript),
+        ("<sub>", InlineStyle.Subscript),
+    ];
+
+    private readonly (string item, InlineStyle style)[] StyleTags = [
+        ("***", InlineStyle.Bold | InlineStyle.Italic),
+        ("**", InlineStyle.Bold),
+        ("*", InlineStyle.Italic),
+        ("__", InlineStyle.Bold),
+        ("~~", InlineStyle.Strike),
+    ];
+
     private ParseContext pContext;
     private SaveContext sContext;
 
@@ -117,8 +144,8 @@ internal sealed partial class MarkdownConverter : ITextConverter
 
         string text = run.Text;
 
-        bool italic = run.ReadLocalValue(Run.FontStyleProperty) is FontStyle fs && fs == FontStyles.Italic;
-        bool bold = run.ReadLocalValue(Run.FontWeightProperty) is FontWeight fw
+        bool italic = run.ReadLocalValue(TextElement.FontStyleProperty) is FontStyle fs && fs == FontStyles.Italic;
+        bool bold = run.ReadLocalValue(TextElement.FontWeightProperty) is FontWeight fw
             && fw.ToOpenTypeWeight() > FontWeights.Normal.ToOpenTypeWeight();
         bool strike = HasLocalDecoration(run, TextDecorationLocation.Strikethrough);
         bool underline = HasLocalDecoration(run, TextDecorationLocation.Underline);
@@ -161,7 +188,7 @@ internal sealed partial class MarkdownConverter : ITextConverter
 
     private static bool HasLocalDecoration(Run run, TextDecorationLocation location)
     {
-        if (run.ReadLocalValue(Run.TextDecorationsProperty) is not TextDecorationCollection decos)
+        if (run.ReadLocalValue(Inline.TextDecorationsProperty) is not TextDecorationCollection decos)
             return false;
         return decos.Any(d => d.Location == location);
     }
@@ -184,8 +211,8 @@ internal sealed partial class MarkdownConverter : ITextConverter
     {
         int i = 0, counter = 0;
         var buffer = new StringBuilder();
-        bool bold = false, italic = false, strike = false, superscript = false, subscript = false, underline = false;
         var spanStack = new Stack<Dictionary<string, string>>();
+        InlineStyle activeStyles = InlineStyle.None;
 
         void Flush()
         {
@@ -193,17 +220,17 @@ internal sealed partial class MarkdownConverter : ITextConverter
 
             var run = new Run(buffer.ToString());
 
-            if (italic)
+            if (activeStyles.HasFlag(InlineStyle.Italic))
                 run.FontStyle = FontStyles.Italic;
-            if (bold)
+            if (activeStyles.HasFlag(InlineStyle.Bold))
                 run.FontWeight = FontWeights.Bold;
 
-            if (strike || underline)
+            if (activeStyles.HasFlag(InlineStyle.Strike) || activeStyles.HasFlag(InlineStyle.Underline))
             {
                 var decos = new TextDecorationCollection();
-                if (strike)
+                if (activeStyles.HasFlag(InlineStyle.Strike))
                     decos.Add(TextDecorations.Strikethrough);
-                if (underline)
+                if (activeStyles.HasFlag(InlineStyle.Underline))
                     decos.Add(TextDecorations.Underline);
                 run.TextDecorations = decos;
             }
@@ -212,18 +239,47 @@ internal sealed partial class MarkdownConverter : ITextConverter
                 foreach (var kv in style)
                     ApplyStyle(run, kv.Key, kv.Value);
 
-            if (superscript || subscript)
+            if (activeStyles.HasFlag(InlineStyle.Superscript) || activeStyles.HasFlag(InlineStyle.Subscript))
             {
                 run.FontSize = Math.Round(run.FontSize * 1.35, MidpointRounding.AwayFromZero) * 0.5;
 
-                if (superscript)
+                if (activeStyles.HasFlag(InlineStyle.Superscript))
                     run.BaselineAlignment = BaselineAlignment.Superscript;
-                if (subscript)
+                if (activeStyles.HasFlag(InlineStyle.Subscript))
                     run.BaselineAlignment = BaselineAlignment.Subscript;
             }
 
             para.Inlines.Add(run);
             buffer.Clear();
+        }
+
+        bool TryParseFormatting((string, InlineStyle) item)
+        {
+            string delim = item.Item1;
+            var value = item.Item2;
+            if (i + delim.Length <= text.Length && text.AsSpan(i, delim.Length).SequenceEqual(delim))
+            {
+                if (activeStyles.HasFlag(value))
+                {
+                    Flush();
+                    activeStyles &= ~value;
+                    i += delim.Length;
+                    return true;
+                }
+
+                int nextIndex = i + delim.Length < text.Length
+                    ? text.IndexOf(delim, i + delim.Length, StringComparison.OrdinalIgnoreCase)
+                    : -1;
+
+                if (nextIndex != -1 && !char.IsWhiteSpace(text[nextIndex - 1]))
+                {
+                    Flush();
+                    activeStyles |= value;
+                    i += delim.Length;
+                    return true;
+                }
+            }
+            return false;
         }
 
         while (i < text.Length)
@@ -284,6 +340,26 @@ internal sealed partial class MarkdownConverter : ITextConverter
                 {
                     var tag = text.Substring(i, closeIdx - i + 1);
 
+                    if (Array.Exists(SimpleTags, item =>
+                    {
+                        if (tag.Equals(item.Open, StringComparison.OrdinalIgnoreCase))
+                        {
+                            Flush();
+                            activeStyles |= item.Style;
+                            i = closeIdx + 1;
+                            return true;
+                        }
+                        else if (tag.Equals($"</{item.Open[1..]}", StringComparison.OrdinalIgnoreCase))
+                        {
+                            Flush();
+                            activeStyles &= ~item.Style;
+                            i = closeIdx + 1;
+                            return true;
+                        }
+                        return false;
+                    }))
+                        continue;
+
                     if (tag.StartsWith("<span", StringComparison.OrdinalIgnoreCase))
                     {
                         Flush();
@@ -295,85 +371,8 @@ internal sealed partial class MarkdownConverter : ITextConverter
                     if (tag.Equals("</span>", StringComparison.OrdinalIgnoreCase))
                     {
                         Flush();
-                        if (spanStack.Count > 0) spanStack.Pop();
-                        i = closeIdx + 1;
-                        continue;
-                    }
-
-                    if (tag.Equals("<details>", StringComparison.OrdinalIgnoreCase))
-                    {
-                        Flush();
-                        i = closeIdx + 1;
-                        int summaryIdx = text.IndexOf("<summary>", i, StringComparison.OrdinalIgnoreCase);
-                        if (summaryIdx != -1)
-                        {
-                            i = summaryIdx + 9;
-                            closeIdx = text.IndexOf("</summary>", i, StringComparison.OrdinalIgnoreCase);
-                            if (closeIdx != -1)
-                            {
-                                string summary = text[i..closeIdx];
-                                i = closeIdx + 10;
-                                closeIdx = text.IndexOf("</details>", i, StringComparison.OrdinalIgnoreCase);
-                                if (closeIdx != -1)
-                                {
-                                    Section section = new();
-                                    int newCount = ParseObjects(text[i..closeIdx], section);
-
-                                    DetailsSection dSection = new(summary, section.Blocks);
-                                    para.SiblingBlocks.InsertAfter(para, dSection);
-
-                                    i = closeIdx + 10;
-                                    counter += newCount;
-                                }
-                            }
-                        }
-                        continue;
-                    }
-
-                    if (tag.Equals("<u>", StringComparison.OrdinalIgnoreCase))
-                    {
-                        Flush();
-                        underline = true;
-                        i = closeIdx + 1;
-                        continue;
-                    }
-
-                    if (tag.Equals("</u>", StringComparison.OrdinalIgnoreCase))
-                    {
-                        Flush();
-                        underline = false;
-                        i = closeIdx + 1;
-                        continue;
-                    }
-
-                    if (tag.Equals("<sup>", StringComparison.OrdinalIgnoreCase))
-                    {
-                        Flush();
-                        superscript = true;
-                        i = closeIdx + 1;
-                        continue;
-                    }
-
-                    if (tag.Equals("</sup>", StringComparison.OrdinalIgnoreCase))
-                    {
-                        Flush();
-                        superscript = false;
-                        i = closeIdx + 1;
-                        continue;
-                    }
-
-                    if (tag.Equals("<sub>", StringComparison.OrdinalIgnoreCase))
-                    {
-                        Flush();
-                        subscript = true;
-                        i = closeIdx + 1;
-                        continue;
-                    }
-
-                    if (tag.Equals("</sub>", StringComparison.OrdinalIgnoreCase))
-                    {
-                        Flush();
-                        subscript = false;
+                        if (spanStack.Count > 0)
+                            spanStack.Pop();
                         i = closeIdx + 1;
                         continue;
                     }
@@ -387,79 +386,42 @@ internal sealed partial class MarkdownConverter : ITextConverter
                         i = closeIdx + 1;
                         continue;
                     }
+
+                    if (tag.Equals("<details>", StringComparison.OrdinalIgnoreCase))
+                    {
+                        Flush();
+
+                        i = closeIdx + 1;
+                        int summaryIdx = text.IndexOf("<summary>", i, StringComparison.OrdinalIgnoreCase);
+                        if (summaryIdx == -1)
+                            continue;
+
+                        i = summaryIdx + 9;
+                        closeIdx = text.IndexOf("</summary>", i, StringComparison.OrdinalIgnoreCase);
+                        if (closeIdx == -1)
+                            continue;
+
+                        string summary = text[i..closeIdx];
+                        i = closeIdx + 10;
+                        closeIdx = text.IndexOf("</details>", i, StringComparison.OrdinalIgnoreCase);
+                        if (closeIdx == -1)
+                            continue;
+
+                        Section section = new();
+                        int newCount = ParseObjects(text[i..closeIdx], section);
+
+                        DetailsSection dSection = new(summary, section.Blocks);
+                        para.SiblingBlocks.InsertAfter(para, dSection);
+
+                        i = closeIdx + 10;
+                        counter += newCount;
+                        continue;
+                    }
                 }
             }
 
-            if (text[i] == '*')
-            {
-                // Bold + Italic
-                if (i + 2 < text.Length && text[i + 1] == '*' && text[i + 2] == '*')
-                {
-                    Flush();
-                    if (bold && italic) { bold = false; italic = false; }
-                    else { bold = true; italic = true; }
-                    i += 3;
-                    continue;
-                }
-
-                // Just Bold
-                if (i + 1 < text.Length && text[i + 1] == '*')
-                {
-                    Flush();
-                    bold = !bold;
-                    i += 2;
-                    continue;
-                }
-
-                // Just Italic
-                bool prevNonSpace = i > 0 && !char.IsWhiteSpace(text[i - 1]);
-                bool nextNonSpace = i + 1 < text.Length && !char.IsWhiteSpace(text[i + 1]);
-                if ((!italic && nextNonSpace) || (italic && prevNonSpace))
-                {
-                    Flush();
-                    italic = !italic;
-                    i++;
-                    continue;
-                }
-            }
-
-            // Underscore-bold
-            if (text[i] == '_' && i + 1 < text.Length && text[i + 1] == '_')
-            {
-                Flush();
-                bold = !bold;
-                i += 2;
+            if (StyleTags.Any(TryParseFormatting))
                 continue;
-            }
-
-            // Strikethrough
-            if (text[i] == '~' && i + 1 < text.Length && text[i + 1] == '~')
-            {
-                Flush();
-                strike = !strike;
-                i += 2;
-                continue;
-            }
-
-            // Header
-            if (text[i] == '#')
-            {
-                Flush();
-                int level = 0;
-                while (level < 3 && i + level < text.Length && text[i + level] == '#')
-                    level++;
-
-                para.FontSize = Settings.MainFontSize + level switch
-                {
-                    1 => 6.0,
-                    2 => 4.0,
-                    _ => 2.0,
-                };
-
-                i += level + 1; // To avoid the separating space.
-                para.Tag = text[i..].Replace(' ', '_');
-                continue;
-            }
 
             buffer.Append(text[i]);
             i++;
@@ -478,9 +440,40 @@ internal sealed partial class MarkdownConverter : ITextConverter
         while (counter < lines.Length)
         {
             var line = lines[counter];
+            var para = new Paragraph();
 
             if (string.IsNullOrWhiteSpace(line))
             {
+                counter++;
+                continue;
+            }
+
+            // Headers
+            var trimmed = line.TrimStart();
+            if (trimmed.StartsWith('#'))
+            {
+                int level = 1;
+                while (level < trimmed.Length && trimmed[level] == '#')
+                    level++;
+
+                para.FontSize = Math.Clamp(Settings.MainFontSize * level switch
+                {
+                    1 => 1.75,
+                    2 => 1.4,
+                    3 => 1.2,
+                    _ => 1.1,
+                }, 9.0, 32.0);
+
+                para.FontWeight = level switch
+                {
+                    1 => FontWeights.Normal,
+                    2 => FontWeights.Normal,
+                    3 => FontWeights.Normal,
+                    _ => FontWeights.Bold,
+                };
+
+                para.Tag = trimmed[level..].Trim().Replace(' ', '_');
+
                 counter++;
                 continue;
             }
@@ -522,7 +515,7 @@ internal sealed partial class MarkdownConverter : ITextConverter
                     }
                 }
 
-                var para = new Paragraph { TextAlignment = alignment };
+                para.TextAlignment = alignment;
                 collection.Add(para);
                 counter += ParseInlines(para, sb.ToString());
                 counter++;
@@ -543,7 +536,6 @@ internal sealed partial class MarkdownConverter : ITextConverter
                 {
                     var marker = TryParseListMarker(lines[counter], out _, out string itemText);
                     itemText = marker ? itemText : lines[counter];
-                    var para = new Paragraph();
 
                     if (marker)
                     {
@@ -581,9 +573,8 @@ internal sealed partial class MarkdownConverter : ITextConverter
                 counter++;
             }
 
-            var plain = new Paragraph();
-            collection.Add(plain);
-            counter += ParseInlines(plain, paraSb.ToString());
+            collection.Add(para);
+            counter += ParseInlines(para, paraSb.ToString());
             counter++;
             continue;
         }
