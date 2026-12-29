@@ -67,10 +67,6 @@ internal sealed class Database : IDisposable
         {
             App.LogException(e);
         }
-        finally
-        {
-            GC.Collect(2, GCCollectionMode.Optimized, blocking: false, compacting: true);
-        }
     }
 
     internal static async Task Create(string dbFile)
@@ -519,10 +515,6 @@ internal sealed class Database : IDisposable
         catch (Exception e)
         {
             App.LogException(e);
-        }
-        finally
-        {
-            GC.Collect(2, GCCollectionMode.Optimized, blocking: false, compacting: true);
         }
     }
 

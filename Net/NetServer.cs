@@ -230,8 +230,8 @@ internal sealed class NetServer : NetConnection
         try
         {
             DBServer = new(IPAddress.Any, TcpPort);
-            DBServer.Server.ReceiveBufferSize = int.MaxValue;
-            DBServer.Server.SendBufferSize = int.MaxValue;
+            DBServer.Server.ReceiveBufferSize = 65536;
+            DBServer.Server.SendBufferSize = 65536;
         }
         catch (Exception e)
         {

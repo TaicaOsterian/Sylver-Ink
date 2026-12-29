@@ -71,14 +71,6 @@ internal class NetConnection : IDisposable
 
     protected async Task<byte[]> ParseNetworkMessage(TcpClient client)
     {
-        int oldData;
-
-        do
-        {
-            oldData = client.Available;
-            Thread.Sleep(500);
-        } while (oldData != client.Available);
-
         var stream = client.GetStream();
         var outBuffer = new List<byte>();
 
@@ -90,41 +82,46 @@ internal class NetConnection : IDisposable
         byte[] textBuffer;
         var textCount = 0;
 
-        stream.ReadExactly(intBuffer, 0, 4);
+        await stream.ReadExactlyAsync(intBuffer, 0, 4);
         textCount = IntFromBytes(intBuffer);
-        textBuffer = new byte[textCount];
-        stream.ReadExactly(textBuffer, 0, textCount);
-        string recordUuidString = Encoding.UTF8.GetString(textBuffer);
-        if (!Guid.TryParse(recordUuidString, out var recordUuid))
-            recordUuid = MakeUUID(UUIDType.Record);
+        Guid recordUuid = new();
 
-        outBuffer.AddRange(textBuffer);
+        if (textCount > 0)
+        {
+            textBuffer = new byte[textCount];
+            await stream.ReadExactlyAsync(textBuffer, 0, textCount);
+            string recordUuidString = Encoding.UTF8.GetString(textBuffer);
+            if (!Guid.TryParse(recordUuidString, out recordUuid))
+                recordUuid = MakeUUID(UUIDType.Record);
+
+            outBuffer.AddRange(textBuffer);
+        }
 
         switch (type)
         {
             case MessageType.DatabaseInit:
-                stream.ReadExactly(intBuffer, 0, 4);
+                await stream.ReadExactlyAsync(intBuffer, 0, 4);
                 textCount = IntFromBytes(intBuffer);
                 outBuffer.AddRange(intBuffer);
 
                 if (textCount > 0)
                 {
                     textBuffer = new byte[textCount];
-                    stream.ReadExactly(textBuffer, 0, textCount);
+                    await stream.ReadExactlyAsync(textBuffer, 0, textCount);
                     outBuffer.AddRange(textBuffer);
 
                     Concurrent(DB.Load, textBuffer);
                 }
                 break;
             case MessageType.RecordAdd:
-                stream.ReadExactly(intBuffer, 0, 4);
+                await stream.ReadExactlyAsync(intBuffer, 0, 4);
                 textCount = IntFromBytes(intBuffer);
                 outBuffer.AddRange(intBuffer);
 
                 if (textCount > 0)
                 {
                     textBuffer = new byte[textCount];
-                    stream.ReadExactly(textBuffer, 0, textCount);
+                    await stream.ReadExactlyAsync(textBuffer, 0, textCount);
                     outBuffer.AddRange(textBuffer);
                     bufferString = Encoding.UTF8.GetString(textBuffer);
                 }
@@ -141,14 +138,14 @@ internal class NetConnection : IDisposable
                 Concurrent(DB.Unlock, recordUuid, false);
                 break;
             case MessageType.TextInsert:
-                stream.ReadExactly(intBuffer, 0, 4);
+                await stream.ReadExactlyAsync(intBuffer, 0, 4);
                 textCount = IntFromBytes(intBuffer);
                 outBuffer.AddRange(intBuffer);
 
                 if (textCount > 0)
                 {
                     textBuffer = new byte[textCount];
-                    stream.ReadExactly(textBuffer, 0, textCount);
+                    await stream.ReadExactlyAsync(textBuffer, 0, textCount);
                     outBuffer.AddRange(textBuffer);
                     bufferString = Encoding.UTF8.GetString(textBuffer);
                 }

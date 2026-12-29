@@ -8,7 +8,7 @@ internal sealed class Subscription(Delegate handler, bool marshalToUi)
     private readonly MethodInfo _method = handler.Method;
     private readonly WeakReference? _targetRef = handler.Target is not null ? new WeakReference(handler.Target) : null;
 
-    internal bool IsAlive => _targetRef?.IsAlive is true;
+    internal bool IsAlive => _targetRef is null || _targetRef.IsAlive;
     internal bool MarshalToUI { get; } = marshalToUi;
 
     internal void Invoke<T>(T message)

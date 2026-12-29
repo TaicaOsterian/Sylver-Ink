@@ -53,7 +53,7 @@ internal static class VisualUtils
         if (brush is not SolidColorBrush scb)
             return string.Empty;
 
-        if (!alpha || $"{scb.Color.A}" is "FF")
+        if (!alpha || scb.Color.A == 255)
             return $"{scb?.Color.R:X2}{scb?.Color.G:X2}{scb?.Color.B:X2}";
 
         return $"{scb?.Color.A:X2}{scb?.Color.R:X2}{scb?.Color.G:X2}{scb?.Color.B:X2}";

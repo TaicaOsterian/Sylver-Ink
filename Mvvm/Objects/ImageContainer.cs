@@ -614,10 +614,6 @@ public sealed class ImageContainer : Image, IDisposable
             App.LogException(ex);
             return container;
         }
-        finally
-        {
-            GC.Collect(2, GCCollectionMode.Optimized, blocking: false, compacting: true);
-        }
     }
 
     internal static ImageContainer FromStream(Stream stream)
@@ -630,10 +626,6 @@ public sealed class ImageContainer : Image, IDisposable
         {
             App.LogException(ex);
             return new();
-        }
-        finally
-        {
-            GC.Collect(2, GCCollectionMode.Optimized, blocking: false, compacting: true);
         }
     }
 

@@ -78,8 +78,8 @@ internal sealed class NetClient : NetConnection
 
         DBClient = new()
         {
-            ReceiveBufferSize = int.MaxValue,
-            SendBufferSize = int.MaxValue
+            ReceiveBufferSize = 65536,
+            SendBufferSize = 65536
         };
 
         EventBus.Publish<NetworkStatusChangedEvent>(new()

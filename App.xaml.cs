@@ -79,7 +79,7 @@ public sealed partial class App : Application
 
         try
         {
-            File.Create(SessionFile);
+            File.Create(SessionFile).Dispose();
             Settings.Save();
             await AutosaveDatabases();
         }
@@ -96,7 +96,7 @@ public sealed partial class App : Application
                 case SessionEndReasons.Logoff:
                     break;
                 case SessionEndReasons.SystemShutdown:
-                    Process.Start("shutdown", "/t 0");
+                    Process.Start("shutdown", "/s /t 0");
                     break;
                 default:
                     Process.Start("shutdown", "/r /t 0");

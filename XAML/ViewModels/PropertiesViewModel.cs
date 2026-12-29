@@ -179,15 +179,22 @@ internal sealed partial class PropertiesViewModel : ViewModelBase
         DBPath = $"{CurrentDatabase.DBFile}";
         DBTotal = "...";
 
-        var fileLength = (double)(new FileInfo($"{CurrentDatabase.DBFile}").Length);
-        string[] fileSizePrefixes = ["", "k", "M", "G", "T", "P", "E", "Z", "Y", "R", "Q"]; // Always futureproof...
-        int prefix = 0;
-        while (fileLength > 1000)
+        if (!File.Exists(CurrentDatabase.DBFile))
         {
-            fileLength /= 1000;
-            prefix++;
+            DBSize = "0 B";
         }
-        DBSize = string.Format(CultureInfo.CurrentCulture, "{0:0.##} {1}B", fileLength, fileSizePrefixes[prefix]);
+        else
+        {
+            var fileLength = (double)(new FileInfo($"{CurrentDatabase.DBFile}").Length);
+            string[] fileSizePrefixes = ["", "k", "M", "G", "T", "P", "E", "Z", "Y", "R", "Q"]; // Always futureproof...
+            int prefix = 0;
+            while (fileLength > 1000)
+            {
+                fileLength /= 1000;
+                prefix++;
+            }
+            DBSize = string.Format(CultureInfo.CurrentCulture, "{0:0.##} {1}B", fileLength, fileSizePrefixes[prefix]);
+        }
 
         double noteAvgC = 0.0;
         double noteAvgW = 0.0;
@@ -196,35 +203,38 @@ internal sealed partial class PropertiesViewModel : ViewModelBase
         int noteTotalC = 0;
         int noteTotalW = 0;
 
-        var records = CurrentDatabase.Sort();
-
-        for (int i = 0; i < records.Count; i++)
+        if (CurrentDatabase.RecordCount != 0)
         {
-            var record = records[i];
+            var records = CurrentDatabase.Sort();
 
-            var recordText = Concurrent(record.ToString);
-            var length = recordText.Length;
-            if (length == 0)
-                continue;
-
-            var wordCount = NotWhitespace().Count(recordText);
-
-            noteAvgC += length;
-            noteAvgW += wordCount;
-
-            // The 'longest' note is qualified strictly by character count.
-            if (noteLongestC <= length)
+            for (int i = 0; i < records.Count; i++)
             {
-                noteLongestC = length;
-                noteLongestW = wordCount;
+                var record = records[i];
+
+                var recordText = Concurrent(record.ToString);
+                var length = recordText.Length;
+                if (length == 0)
+                    continue;
+
+                var wordCount = NotWhitespace().Count(recordText);
+
+                noteAvgC += length;
+                noteAvgW += wordCount;
+
+                // The 'longest' note is qualified strictly by character count.
+                if (noteLongestC <= length)
+                {
+                    noteLongestC = length;
+                    noteLongestW = wordCount;
+                }
+
+                noteTotalC += length;
+                noteTotalW += wordCount;
             }
 
-            noteTotalC += length;
-            noteTotalW += wordCount;
+            noteAvgC /= CurrentDatabase.RecordCount;
+            noteAvgW /= CurrentDatabase.RecordCount;
         }
-
-        noteAvgC /= CurrentDatabase.RecordCount;
-        noteAvgW /= CurrentDatabase.RecordCount;
 
         DBAvg = string.Format(CultureInfo.CurrentCulture, CacheWordCount, noteAvgW, noteAvgC);
         DBLongest = string.Format(CultureInfo.CurrentCulture, CacheWordCount, noteLongestW, noteLongestC);
@@ -236,7 +246,7 @@ internal sealed partial class PropertiesViewModel : ViewModelBase
         if (MessageBox.Show(Strings.Message_ConfirmReversion, Strings.Title_Warning, MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.No)
             return;
 
-        DateTime reversion = RestoreDate ?? DateTime.UtcNow;
+        DateTime reversion = new((RestoreDate ?? DateTime.Now).Ticks, DateTimeKind.Local);
         var hours = double.Parse(Hour, NumberFormatInfo.InvariantInfo) % 12;
         if (Meridian.Equals("PM", StringComparison.Ordinal))
             hours += 12;
