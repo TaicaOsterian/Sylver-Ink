@@ -84,7 +84,7 @@ internal static class HotKeyUtils
             Modifiers = modifiers,
         };
 
-        if (command?.CanExecute(result) == true)
+        if (command?.CanExecute(result) is true)
             command.Execute(result);
 
         button.IsChecked = false;

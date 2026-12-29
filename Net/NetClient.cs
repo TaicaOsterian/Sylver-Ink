@@ -32,7 +32,7 @@ internal sealed class NetClient : NetConnection
                 {
                     Thread.Sleep(500);
 
-                    if (Connected == false)
+                    if (!Connected)
                         return;
 
                     if (DBClient.Available <= 0)

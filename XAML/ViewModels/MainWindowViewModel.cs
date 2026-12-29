@@ -9,10 +9,10 @@ internal sealed class MainWindowViewModel : ViewModelBase
     private double _viewportHeight;
     private double _viewportWidth;
 
-    public FileMenuViewModel FileMenu { get; private set; }
-    public DatabaseMenuViewModel DatabaseMenu { get; private set; }
-    public NetworkMenuViewModel NetworkMenu { get; private set; }
-    public HelpMenuViewModel HelpMenu { get; private set; }
+    public FileMenuViewModel FileMenu { get; }
+    public DatabaseMenuViewModel DatabaseMenu { get; }
+    public NetworkMenuViewModel NetworkMenu { get; }
+    public HelpMenuViewModel HelpMenu { get; }
 
     internal MainWindowViewModel()
     {

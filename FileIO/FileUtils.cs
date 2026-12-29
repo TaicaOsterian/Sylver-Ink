@@ -23,8 +23,8 @@ internal static class FileUtils
     internal static string SessionFile { get; } = Path.Join(LocalAppDataFolder, "session.lock"); // On a soft reboot (subscribed in App.xaml.cs), we touch this file. This indicates to the next session that it should silently reload an autosave delta without prompting the user.
     internal static string SettingsFile { get; private set; } = Path.Join(AppDataFolder, $"{Strings.Word_Settings!.ToLower(CultureInfo.CurrentCulture)}.sis");
     internal static Dictionary<Subfolder, string> Subfolders { get; } = new([
-        new(Subfolder.Backups, Path.Join(LocalAppDataFolder, Strings.Subfolder_Backups!)),
-        new(Subfolder.Databases, Path.Join(AppDataFolder, Strings.Subfolder_Databases!)),
+        new(Subfolder.Backups, Path.Join(LocalAppDataFolder, Strings.Subfolder_Backups)),
+        new(Subfolder.Databases, Path.Join(AppDataFolder, Strings.Subfolder_Databases)),
         ]);
 
     internal static string DialogDatabaseFileSelect(bool outgoing = false, int filterIndex = 3, string? defaultName = null)
@@ -143,7 +143,7 @@ internal static class FileUtils
             ErrorFile = Path.Join(AppDataFolder, "error.log");
             LocalizationFile = Path.Join(AppDataFolder, "loc.sis");
             SettingsFile = Path.Join(AppDataFolder, $"{Strings.Word_Settings!.ToLower(CultureInfo.CurrentCulture)}.sis");
-            Subfolders[Subfolder.Databases] = Path.Join(AppDataFolder, Strings.Subfolder_Databases!);
+            Subfolders[Subfolder.Databases] = Path.Join(AppDataFolder, Strings.Subfolder_Databases);
         }
 
         source ??= LocalizationFile;

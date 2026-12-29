@@ -108,7 +108,7 @@ internal static class MutexUtils
         {
             var client = new NamedPipeClientStream(MutexName);
             client.Connect(1000);
-            using (StreamWriter writer = new(client))
+            await using (StreamWriter writer = new(client))
                 writer.Write(string.Join("\t", args));
             ShellVerbs = args.Length;
         }

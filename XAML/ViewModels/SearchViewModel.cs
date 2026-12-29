@@ -75,7 +75,7 @@ internal sealed class SearchViewModel : ViewModelBase, IDisposable
         }
     }
 
-    internal async Task SearchCurrentDatabase(CancellationToken token) => await SearchDatabase(CurrentDatabase, token);
+    internal Task SearchCurrentDatabase(CancellationToken token) => SearchDatabase(CurrentDatabase, token);
 
     private async Task SearchDatabase(Database db, CancellationToken token)
     {

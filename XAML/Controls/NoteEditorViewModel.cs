@@ -289,7 +289,7 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
             return false;
 
         var pointer = NoteBox.Selection.Start;
-        while (pointer is not null && pointer.CompareTo(NoteBox.Selection.End) == -1)
+        while (pointer?.CompareTo(NoteBox.Selection.End) == -1)
         {
             if (pointer.GetAdjacentElement(LogicalDirection.Forward) is not InlineUIContainer uiContainer
                 || uiContainer.Child is not ImageContainer imgContainer)
@@ -365,7 +365,7 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
         Document = Record.GetDocument() ?? new();
         Document.Focus();
 
-        if (CaretPosition is null || !CaretPosition.IsInSameDocument(Document.ContentStart))
+        if (CaretPosition?.IsInSameDocument(Document.ContentStart) is not true)
             CaretPosition = Document.ContentStart;
 
         OriginalBlockCount = Document.Blocks.Count;
@@ -428,15 +428,25 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
                 break;
             case List list:
                 foreach (var item in list.ListItems)
+                {
                     foreach (var b in item.Blocks)
                         DisposeImagesIn(b);
+                }
+
                 break;
             case Table table:
                 foreach (var group in table.RowGroups)
+                {
                     foreach (var row in group.Rows)
+                    {
                         foreach (var cell in row.Cells)
+                        {
                             foreach (var b in cell.Blocks)
                                 DisposeImagesIn(b);
+                        }
+                    }
+                }
+
                 break;
             case Section section:
                 foreach (var b in section.Blocks)
@@ -473,8 +483,8 @@ internal class NoteEditorViewModel : PopoutViewModel, IDisposable
     {
         try
         {
-            using var stream = new FileStream(fileName, FileMode.Create, FileAccess.Write, FileShare.None);
-            using var writer = new StreamWriter(stream);
+            await using var stream = new FileStream(fileName, FileMode.Create, FileAccess.Write, FileShare.None);
+            await using var writer = new StreamWriter(stream);
 
             TextFormat format = fileName switch
             {

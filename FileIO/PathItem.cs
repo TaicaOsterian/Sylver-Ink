@@ -28,7 +28,7 @@ public sealed class PathItem() : IEquatable<PathItem>
                 return path;
 
             if (components.Count < 3 && path.Length >= MaxLength)
-                return string.Concat(path.AsSpan(0, MaxLength - 3), "...");
+                return $"{path.AsSpan(0, MaxLength - 3)}...";
 
             string TruncatedPath = path;
             while (TruncatedPath.Length > MaxLength)

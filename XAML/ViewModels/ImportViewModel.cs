@@ -318,7 +318,7 @@ internal sealed class ImportViewModel : ViewModelBase, IDisposable
                 if (matchCounts.ContainsKey(predicate))
                     continue;
 
-                var regex = new Regex($@"^{predicate.Replace("=", string.Empty)}");
+                var regex = new Regex($"^{predicate.Replace("=", string.Empty)}");
                 int matches = 0;
 
                 for (int i = 0; i < lineCount; i++)
@@ -351,7 +351,7 @@ internal sealed class ImportViewModel : ViewModelBase, IDisposable
                     continue;
 
                 // W(x) = log10(L / l(x)), where: x is a predicate; L is the total number of text lines; and l(x) is the number of text lines matching x.
-                double tfScore = Math.Log10(1.0 + (double)lineCount / matches);
+                double tfScore = Math.Log10(1.0 + ((double)lineCount / matches));
                 tfScores[predicate] = tfScore * weights.Sum(pair => Regex.Count(predicate, pair.Key) * pair.Value);
 
                 // Shannon entropy over class tokens.
@@ -366,7 +366,7 @@ internal sealed class ImportViewModel : ViewModelBase, IDisposable
                         continue;
 
                     if (!probabilities.TryAdd(wToken, 1.0))
-                        probabilities[wToken] += 1.0;
+                        probabilities[wToken]++;
                 }
 
                 // H(x) = -sum(p(x) * log2(p(x))), where: x is a predicate; and p(x) is the probability distribution of each single character (or in this case, token) within x.
@@ -399,7 +399,7 @@ internal sealed class ImportViewModel : ViewModelBase, IDisposable
                     return;
 
                 double factor = highestEntropy > 0
-                    ? 1.0 - entropies[predicate] / highestEntropy
+                    ? 1.0 - (entropies[predicate] / highestEntropy)
                     : 1.0;
 
                 double score = tfScore * factor;
@@ -432,7 +432,7 @@ internal sealed class ImportViewModel : ViewModelBase, IDisposable
                 var line = DataLines[i];
                 RunningAverage += line.Length;
 
-                if (!Regex.IsMatch(line, $@"^{AdaptivePredicate}"))
+                if (!Regex.IsMatch(line, $"^{AdaptivePredicate}"))
                 {
                     if (recordData.Length > 0)
                     {
@@ -536,7 +536,7 @@ internal sealed class ImportViewModel : ViewModelBase, IDisposable
                 // Adaptive
                 if (AdaptiveImport)
                 {
-                    if (recordData.Length > 0 && Regex.IsMatch(line, $@"^{AdaptivePredicate}"))
+                    if (recordData.Length > 0 && Regex.IsMatch(line, $"^{AdaptivePredicate}"))
                     {
                         CurrentDatabase.CreateRecord(recordData.ToString());
                         Imported++;

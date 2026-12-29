@@ -4,9 +4,8 @@ namespace SylverInk.XAML.ViewModels;
 
 internal sealed class ReferenceGuideViewModel : ViewModelBase
 {
-    private readonly Dictionary<string, FlowDocument> _helpDocuments = [];
 
-    internal Dictionary<string, FlowDocument> HelpDocuments => _helpDocuments;
+    internal Dictionary<string, FlowDocument> HelpDocuments { get; } = [];
     public ObservableCollection<TreeViewItem> HelpItems { get; } = [];
 
     public ICommand CloseCommand { get; }

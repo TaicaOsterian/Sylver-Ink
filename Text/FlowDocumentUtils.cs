@@ -36,13 +36,13 @@ internal static class FlowDocumentUtils
                     break;
                 case TextPointerContext.ElementEnd when direction == LogicalDirection.Forward:
                     if (current.GetAdjacentElement(LogicalDirection.Forward) is TableCell)
-                        remaining -= 1;
+                        remaining--;
 
                     current = current.GetNextContextPosition(direction);
                     break;
                 case TextPointerContext.ElementStart when direction == LogicalDirection.Backward:
                     if (current.GetAdjacentElement(LogicalDirection.Backward) is TableCell)
-                        remaining -= 1;
+                        remaining--;
 
                     current = current.GetNextContextPosition(direction);
                     break;

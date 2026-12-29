@@ -146,8 +146,10 @@ internal static class RichTextBoxUtils
     private static IEnumerable<InlineUIContainer> FindAllInlineUIContainers(FlowDocument document)
     {
         foreach (var block in document.Blocks)
+        {
             foreach (var container in FindInBlock(block))
                 yield return container;
+        }
     }
 
     private static IEnumerable<InlineUIContainer> FindInBlock(Block block)
@@ -156,27 +158,47 @@ internal static class RichTextBoxUtils
         {
             case Paragraph p:
                 foreach (var inline in p.Inlines)
+                {
                     foreach (var c in FindInInline(inline))
                         yield return c;
+                }
+
                 break;
             case List list:
                 foreach (var item in list.ListItems)
+                {
                     foreach (var b in item.Blocks)
+                    {
                         foreach (var c in FindInBlock(b))
                             yield return c;
+                    }
+                }
+
                 break;
             case Table table:
                 foreach (var group in table.RowGroups)
+                {
                     foreach (var row in group.Rows)
+                    {
                         foreach (var cell in row.Cells)
+                        {
                             foreach (var b in cell.Blocks)
+                            {
                                 foreach (var c in FindInBlock(b))
                                     yield return c;
+                            }
+                        }
+                    }
+                }
+
                 break;
             case Section section:
                 foreach (var b in section.Blocks)
+                {
                     foreach (var c in FindInBlock(b))
                         yield return c;
+                }
+
                 break;
         }
     }
@@ -190,8 +212,11 @@ internal static class RichTextBoxUtils
                 break;
             case Span span:
                 foreach (var child in span.Inlines)
+                {
                     foreach (var c in FindInInline(child))
                         yield return c;
+                }
+
                 break;
         }
     }
@@ -511,7 +536,9 @@ internal static class RichTextBoxUtils
         if (picker?.ViewModel.IsColorGridOpen is true
             || picker?.ViewModel.IsCustomSelectionOpen is true
             || vm.SearchOpen)
+        {
             return;
+        }
 
         if ((Keyboard.Modifiers & ModifierKeys.Control) == 0)
             return;
@@ -605,7 +632,7 @@ internal static class RichTextBoxUtils
         }
 
         var previousCaret = rtb.CaretPosition.GetInsertionPosition(LogicalDirection.Backward);
-        if (previousCaret is not null && previousCaret.Parent is Run previousRun && RunUtils.BrushesEqual(previousRun.Foreground, brush))
+        if (previousCaret?.Parent is Run previousRun && RunUtils.BrushesEqual(previousRun.Foreground, brush))
         {
             rtb.CaretPosition = previousCaret;
             if (brush is not null)

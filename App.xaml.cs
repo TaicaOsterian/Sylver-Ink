@@ -46,7 +46,7 @@ public sealed partial class App : Application
             sb.AppendLine(new string('-', 20));
 
 #if DEBUG
-            sb.AppendLine(CultureInfo.InvariantCulture, $"Stack trace:");
+            sb.AppendLine("Stack trace:");
             sb.AppendLine(CultureInfo.InvariantCulture, $"{ex.StackTrace}");
 
             sb.AppendLine(new string('-', 20));

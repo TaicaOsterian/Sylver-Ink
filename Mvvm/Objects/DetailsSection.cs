@@ -4,11 +4,10 @@ namespace SylverInk.Mvvm.Objects;
 
 internal sealed class DetailsSection : Section
 {
-    private readonly List<Block> _contentBlocks = [];
     private bool _isExpanded;
     private readonly ToggleButton _toggle;
 
-    public List<Block> ContentBlocks => _contentBlocks;
+    public List<Block> ContentBlocks { get; } = [];
     public string SummaryText { get; }
 
     public bool IsExpanded

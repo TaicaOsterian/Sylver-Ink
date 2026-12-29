@@ -180,7 +180,7 @@ public partial class Popout : Window, IDisposable
 
     protected void WindowDeactivated(object? sender, EventArgs e)
     {
-        Opacity = 1.0 - CommonUtils.Settings.NoteTransparency * 0.01;
+        Opacity = 1.0 - (CommonUtils.Settings.NoteTransparency * 0.01);
         ViewModel.IsFocused = false;
         SetClickThrough(true);
     }
@@ -229,7 +229,7 @@ public partial class Popout : Window, IDisposable
         }
 
         SetClickThrough(true);
-        BeginFade(1.0 - CommonUtils.Settings.NoteTransparency * 0.01);
+        BeginFade(1.0 - (CommonUtils.Settings.NoteTransparency * 0.01));
     }
 
     private void WindowMouseMonitor(object? sender, EventArgs e)

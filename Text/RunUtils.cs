@@ -96,8 +96,11 @@ internal static class RunUtils
 
             case List list:
                 foreach (ListItem item in list.ListItems)
+                {
                     foreach (Block child in item.Blocks)
                         ProcessBlock(child);
+                }
+
                 break;
         }
     }

@@ -117,7 +117,7 @@ internal static class VisualUtils
         linear = Math.Clamp(linear, 0.0, 1.0);
         return linear <= 0.0031308
             ? linear * 12.92
-            : 1.055 * Math.Pow(linear, 1.0 / 2.4) - 0.055;
+            : (1.055 * Math.Pow(linear, 1.0 / 2.4)) - 0.055;
     }
 
     private static double GetChannelLuminance(double channel) => channel <= 0.04045 ? channel / 12.92 : Math.Pow((channel + 0.055) / 1.055, 2.4);
@@ -125,9 +125,9 @@ internal static class VisualUtils
     internal static double GetRelativeLuminance(Color color)
     {
         const double i = 1.0 / 255.0;
-        return RsRGB * GetChannelLuminance(color.R * i)
-             + GsRGB * GetChannelLuminance(color.G * i)
-             + BsRGB * GetChannelLuminance(color.B * i);
+        return (RsRGB * GetChannelLuminance(color.R * i))
+             + (GsRGB * GetChannelLuminance(color.G * i))
+             + (BsRGB * GetChannelLuminance(color.B * i));
     }
 
     internal static uint HSVFromRGB(SolidColorBrush brush)
@@ -189,7 +189,7 @@ internal static class VisualUtils
         double r = GetChannelLuminance(color.R / 255.0);
         double g = GetChannelLuminance(color.G / 255.0);
         double b = GetChannelLuminance(color.B / 255.0);
-        double L = RsRGB * r + GsRGB * g + BsRGB * b;
+        double L = (RsRGB * r) + (GsRGB * g) + (BsRGB * b);
 
         double t;
         if (lighten)
@@ -200,12 +200,12 @@ internal static class VisualUtils
         else
         {
             if (L <= 0.0) return color;
-            t = Math.Clamp(1.0 - target / L, 0.0, 1.0);
+            t = Math.Clamp(1.0 - (target / L), 0.0, 1.0);
         }
 
-        double r2 = lighten ? r + t * (1.0 - r) : r * (1.0 - t);
-        double g2 = lighten ? g + t * (1.0 - g) : g * (1.0 - t);
-        double b2 = lighten ? b + t * (1.0 - b) : b * (1.0 - t);
+        double r2 = lighten ? r + (t * (1.0 - r)) : r * (1.0 - t);
+        double g2 = lighten ? g + (t * (1.0 - g)) : g * (1.0 - t);
+        double b2 = lighten ? b + (t * (1.0 - b)) : b * (1.0 - t);
 
         return Color.FromArgb(
             color.A,

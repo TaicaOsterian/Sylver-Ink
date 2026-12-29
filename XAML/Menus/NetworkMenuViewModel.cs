@@ -71,7 +71,7 @@ internal sealed class NetworkMenuViewModel : ViewModelBase
 
     private async void MenuServe(object? param)
     {
-        if (await CurrentDatabase.Server.Serve(0) is false)
+        if (!await CurrentDatabase.Server.Serve(0))
             return;
 
         ShowCodePopup();

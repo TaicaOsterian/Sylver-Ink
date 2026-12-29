@@ -70,7 +70,9 @@ public sealed partial class NoteTab : UserControl
         if (ViewModel.SearchOpen
             || TextColorPicker.ViewModel.IsColorGridOpen
             || TextColorPicker.ViewModel.IsCustomSelectionOpen)
+        {
             return;
+        }
 
         Dispatcher.BeginInvoke(() =>
         {

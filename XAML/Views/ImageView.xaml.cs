@@ -145,8 +145,8 @@ public sealed partial class ImageView : Popout
         double scaleDelta = (e.Delta > 0) ? 1.05 : 0.95;
 
         var p2 = matrix.Transform(new Point(0, 0));
-        var centerX = scaleCurrent * p.X + p2.X;
-        var centerY = scaleCurrent * p.Y + p2.Y;
+        var centerX = (scaleCurrent * p.X) + p2.X;
+        var centerY = (scaleCurrent * p.Y) + p2.Y;
 
         matrix.ScaleAt(scaleDelta, scaleDelta, centerX, centerY);
         mt.Matrix = matrix;

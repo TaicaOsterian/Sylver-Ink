@@ -221,7 +221,7 @@ internal sealed class NetServer : NetConnection
 
         if (Address.Equals(IPAddress.Loopback))
         {
-            MessageBox.Show(Strings.FailedDNSConnection!, Strings.Title_Error, MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(Strings.FailedDNSConnection, Strings.Title_Error, MessageBoxButton.OK, MessageBoxImage.Error);
             Active = false;
             Serving = false;
             return false;

@@ -9,25 +9,16 @@ public sealed class Theme(string name,
     Brush menuBg, Brush menuFg,
     Brush selectBg, Brush selectFg)
 {
-    private readonly Brush _accentBackground = accentBg;
-    private readonly Brush _accentForeground = accentFg;
-    private readonly Brush _listBackground = listBg;
-    private readonly Brush _listForeground = listFg;
-    private readonly Brush _menuBackground = menuBg;
-    private readonly Brush _menuForeground = menuFg;
-    private readonly Brush _selectionBackground = selectBg;
-    private readonly Brush _selectionForeground = selectFg;
-    private readonly string _name = name;
 
-    internal Brush AccentBackground => _accentBackground;
-    internal Brush AccentForeground => _accentForeground;
-    internal Brush ListBackground => _listBackground;
-    internal Brush ListForeground => _listForeground;
-    internal Brush MenuBackground => _menuBackground;
-    internal Brush MenuForeground => _menuForeground;
-    internal Brush SelectionBackground => _selectionBackground;
-    internal Brush SelectionForeground => _selectionForeground;
-    internal string Name => _name;
+    internal Brush AccentBackground { get; } = accentBg;
+    internal Brush AccentForeground { get; } = accentFg;
+    internal Brush ListBackground { get; } = listBg;
+    internal Brush ListForeground { get; } = listFg;
+    internal Brush MenuBackground { get; } = menuBg;
+    internal Brush MenuForeground { get; } = menuFg;
+    internal Brush SelectionBackground { get; } = selectBg;
+    internal Brush SelectionForeground { get; } = selectFg;
+    internal string Name { get; } = name;
 
     public override string ToString() => Name;
 }

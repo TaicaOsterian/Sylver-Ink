@@ -55,7 +55,9 @@ internal sealed class ImageViewViewModel : PopoutViewModel
 
         if (Source?.CompositedFrames.Count > 1 && !Path.GetExtension(path).Equals(".gif", SystemStringComparison)
             && MessageBox.Show(Strings.Message_ConfirmAnimatedImageExportLoss, Strings.Title_Warning, MessageBoxButton.YesNo) == MessageBoxResult.No)
+        {
             return;
+        }
 
         try
         {

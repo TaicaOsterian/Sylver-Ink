@@ -29,11 +29,13 @@ public sealed partial class ReferenceGuide : Window
         for (int i = 3; i < split.Length - 1; i++)
         {
             if (!_items.TryGetValue(tag, out var newItem))
+            {
                 newItem = new TreeViewItem()
                 {
                     Header = split[i],
                     Tag = tag,
                 };
+            }
 
             if (newItem.Parent is null && _items.TryGetValue(oldTag, out var oldItem))
                 oldItem?.Items.Add(newItem);
@@ -151,12 +153,9 @@ public sealed partial class ReferenceGuide : Window
             .ToList();
 
         var rawSplit = rawNames[0].Split('.');
-
         var prefix = $"{rawSplit[0]}.{rawSplit[1]}.{rawSplit[2]}.";
         var suffix = $".{rawSplit[^1]}";
-
-        var names = rawNames.Select(s => s.Replace(prefix, string.Empty).Replace(suffix, string.Empty))
-            .ToList();
+        var names = rawNames.ConvertAll(s => s.Replace(prefix, string.Empty).Replace(suffix, string.Empty));
 
         var leaves = new HashSet<string>(
             names.Where(name => !names.Any(other => other.StartsWith(name + ".", StringComparison.Ordinal))),

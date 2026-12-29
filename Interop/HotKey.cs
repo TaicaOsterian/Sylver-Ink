@@ -7,29 +7,13 @@ public sealed class HotKey
     [DllImport("user32.dll", CharSet = CharSet.Auto)]
     private static extern uint MapVirtualKey(uint uCode, uint uMapType);
 
-    private Key _key;
-    private int _keyID;
-    private ModifierKeys _modifiers;
-
     private const uint MAPVK_VK_TO_CHAR = 2;
 
-    internal Key Key
-    {
-        get => _key;
-        set => _key = value;
-    }
+    internal Key Key { get; set; }
 
-    internal int KeyID
-    {
-        get => _keyID;
-        set => _keyID = value;
-    }
+    internal int KeyID { get; set; }
 
-    internal ModifierKeys Modifiers
-    {
-        get => _modifiers;
-        set => _modifiers = value;
-    }
+    internal ModifierKeys Modifiers { get; set; }
 
     internal bool CombinationEquals(HotKey obj) => obj.Key.Equals(Key) && obj.Modifiers.Equals(Modifiers);
 

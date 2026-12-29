@@ -158,7 +158,7 @@ internal static class BitmapUtils
             throw new InvalidDataException("Truncated GIF header.");
 
         // Approximate capacity: original data + GCE per frame + loop extension.
-        var output = new List<byte>(gifData.Length + 19 + FrameTiming.Count * 8);
+        var output = new List<byte>(gifData.Length + 19 + (FrameTiming.Count * 8));
 
         // Copy GIF header, logical screen descriptor, and global color table.
         output.AddRange(gifData.AsSpan(0, position));

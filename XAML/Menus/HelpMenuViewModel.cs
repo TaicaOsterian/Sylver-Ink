@@ -36,7 +36,7 @@ internal sealed class HelpMenuViewModel : ViewModelBase
 
     internal void OpenChangelog(object? param)
     {
-        if (_changelog is null || _changelog.IsClosed)
+        if (_changelog?.IsClosed is not false)
         {
             _changelog?.Close();
             _changelog = new();
@@ -49,7 +49,7 @@ internal sealed class HelpMenuViewModel : ViewModelBase
 
     internal void OpenReferenceGuide(object? param)
     {
-        if (_referenceGuide is null || _referenceGuide.IsClosed)
+        if (_referenceGuide?.IsClosed is not false)
         {
             _referenceGuide?.Close();
             _referenceGuide = new();

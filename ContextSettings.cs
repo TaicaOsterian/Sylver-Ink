@@ -539,8 +539,8 @@ public sealed class ContextSettings : ViewModelBase
             if (currentRatio >= 7.0)
                 return;
 
-            double darkTarget = (Lfixed + 0.05) / 7.0 - 0.05;
-            double lightTarget = 7.0 * (Lfixed + 0.05) - 0.05;
+            double darkTarget = ((Lfixed + 0.05) / 7.0) - 0.05;
+            double lightTarget = (7.0 * (Lfixed + 0.05)) - 0.05;
 
             bool canDarken = darkTarget >= 0.0;
             bool canLighten = lightTarget <= 1.0;

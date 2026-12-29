@@ -56,11 +56,11 @@ internal sealed partial class MarkdownConverter : ITextConverter
         switch (property.ToLowerInvariant())
         {
             case "color":
-                try { run.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(value)!); }
+                try { run.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(value)); }
                 catch { /* ignore invalid colours */ }
                 break;
             case "background-color":
-                try { run.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(value)!); }
+                try { run.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(value)); }
                 catch { }
                 break;
             case "font-family":
@@ -75,8 +75,11 @@ internal sealed partial class MarkdownConverter : ITextConverter
                 break;
             case "font-weight":
                 if (value.Equals("bold", StringComparison.OrdinalIgnoreCase)
-                    || int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int w) && w >= 600)
+                    || (int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int w) && w >= 600))
+                {
                     run.FontWeight = FontWeights.Bold;
+                }
+
                 break;
             case "font-style":
                 if (value.Equals("italic", StringComparison.OrdinalIgnoreCase))
@@ -157,7 +160,7 @@ internal sealed partial class MarkdownConverter : ITextConverter
         if (string.IsNullOrWhiteSpace(text) && !strike && !underline && !hasBackground)
             return text;
 
-        var headerLevel = (int)Math.Ceiling(4.0 - (paragraph.FontSize - Settings.MainFontSize) / 2.0);
+        var headerLevel = (int)Math.Ceiling(4.0 - ((paragraph.FontSize - Settings.MainFontSize) / 2.0));
         switch (headerLevel)
         {
             case 1: text = $"# {text}"; break;
@@ -179,9 +182,9 @@ internal sealed partial class MarkdownConverter : ITextConverter
 
         if (strike) text = $"~~{text}~~";
 
-        if (bold && italic) text = $"***{text}***";
-        else if (bold) text = $"**{text}**";
-        else if (italic) text = $"*{text}*";
+        if (bold && italic) return $"***{text}***";
+        else if (bold) return $"**{text}**";
+        else if (italic) return $"*{text}*";
 
         return text;
     }
@@ -236,8 +239,10 @@ internal sealed partial class MarkdownConverter : ITextConverter
             }
 
             foreach (var style in spanStack.Reverse())
+            {
                 foreach (var kv in style)
                     ApplyStyle(run, kv.Key, kv.Value);
+            }
 
             if (activeStyles.HasFlag(InlineStyle.Superscript) || activeStyles.HasFlag(InlineStyle.Subscript))
             {
@@ -358,7 +363,9 @@ internal sealed partial class MarkdownConverter : ITextConverter
                         }
                         return false;
                     }))
+                    {
                         continue;
+                    }
 
                     if (tag.StartsWith("<span", StringComparison.OrdinalIgnoreCase))
                     {
@@ -561,9 +568,9 @@ internal sealed partial class MarkdownConverter : ITextConverter
             var paraSb = new StringBuilder();
             while (counter < lines.Length
                 && (pContext.CollapseLevel != 0
-                    || (!string.IsNullOrWhiteSpace(lines[counter]))
+                    || ((!string.IsNullOrWhiteSpace(lines[counter]))
                         && !AlignmentParagraphRegex().IsMatch(lines[counter])
-                        && !TryParseListMarker(lines[counter], out _, out _)))
+                        && !TryParseListMarker(lines[counter], out _, out _))))
             {
                 if (paraSb.Length > 0)
                     paraSb.Append('\n');

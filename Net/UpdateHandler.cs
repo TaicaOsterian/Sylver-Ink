@@ -166,6 +166,7 @@ internal static class UpdateHandler
             App.LogException(ex);
 
             if (ex is not OperationCanceledException)
+            {
                 MessageBox.Show(string.Format(
                         CultureInfo.CurrentCulture,
                         CacheUnableToUpdate,
@@ -173,6 +174,7 @@ internal static class UpdateHandler
                     Strings.Title_Error,
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
+            }
 
             GracefulExit = false;
             return;

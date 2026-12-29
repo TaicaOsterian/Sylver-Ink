@@ -326,7 +326,7 @@ public sealed partial class NoteRecord : ViewModelBase
         var recordObj = (NoteRecord?)obj;
         return base.Equals(obj)
             || ReferenceEquals(this, obj)
-            || UUID.Equals(recordObj?.UUID) is true;
+            || UUID.Equals(recordObj?.UUID);
     }
 
     internal void EraseAutosave()

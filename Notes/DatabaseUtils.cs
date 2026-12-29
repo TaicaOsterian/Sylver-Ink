@@ -285,7 +285,7 @@ internal static class DatabaseUtils
         if (delete)
         {
             var dbFolder = Path.GetDirectoryName(file);
-            if (dbFolder is not null && dbFolder.Contains(Subfolders[Subfolder.Databases]))
+            if (dbFolder?.Contains(Subfolders[Subfolder.Databases]) is true)
             {
                 Directory.Delete(dbFolder, true);
                 return;

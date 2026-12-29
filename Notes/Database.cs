@@ -18,7 +18,7 @@ internal sealed class Database : IDisposable
     internal int Format { get => Controller.Format; set => Controller.Format = value; }
     internal bool Loaded { get; private set; }
     internal string? Name { get => Controller.Name; set => Controller.Name = value; }
-    private LinkedStack<NoteRecord> PreviousOpenNotes { get; set; } = [];
+    private LinkedStack<NoteRecord> PreviousOpenNotes { get; } = [];
     internal int RecordCount => Controller.RecordCount;
     internal NetServer Server { get; }
     internal Guid UUID { get => Controller.UUID; set => Controller.UUID = value; }
@@ -102,7 +102,7 @@ internal sealed class Database : IDisposable
             var outBuffer = new List<byte>([0, 0, 0, 0, .. uuidBuffer.Length.ToByteArray(), .. uuidBuffer, .. entry.Length.ToByteArray()]);
 
             if (entry.Length > 0)
-                outBuffer.AddRange(Encoding.UTF8.GetBytes(entry.ToString()));
+                outBuffer.AddRange(Encoding.UTF8.GetBytes(entry));
 
             Transmit(MessageType.RecordAdd, [.. outBuffer]);
         }
@@ -122,7 +122,7 @@ internal sealed class Database : IDisposable
             var outBuffer = new List<byte>([0, 0, 0, 0, .. uuidBuffer.Length.ToByteArray(), .. uuidBuffer, .. entry.Length.ToByteArray()]);
 
             if (entry.Length > 0)
-                outBuffer.AddRange(Encoding.UTF8.GetBytes(entry.ToString()));
+                outBuffer.AddRange(Encoding.UTF8.GetBytes(entry));
 
             Transmit(MessageType.RecordAdd, [.. outBuffer]);
         }

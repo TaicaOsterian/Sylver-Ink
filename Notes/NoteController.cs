@@ -149,7 +149,7 @@ internal sealed partial class NoteController : IDisposable
 
     internal void DeserializeRecords()
     {
-        if (_serializer is null || !_serializer.IsOpen)
+        if (_serializer?.IsOpen is not true)
             return;
 
         Format = _serializer?.DatabaseFormat ?? HighestSIDBFormat;
@@ -335,8 +335,7 @@ internal sealed partial class NoteController : IDisposable
 
         IndexedRecords.Clear();
 
-        foreach (NoteRecord record in Records.Values)
-            IndexedRecords.Add(record);
+        IndexedRecords.AddRange(Records.Values);
 
         IndexedRecords.Sort((r1, r2) => r1.GetCreatedObject().CompareTo(r2.GetCreatedObject()));
 
@@ -486,8 +485,7 @@ internal sealed partial class NoteController : IDisposable
     {
         List<NoteRecord> orderedList = [];
 
-        foreach (NoteRecord record in Records.Values)
-            orderedList.Add(record);
+        orderedList.AddRange(Records.Values);
 
         orderedList.Sort(Sortings[type]);
 
